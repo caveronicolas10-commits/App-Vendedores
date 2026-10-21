@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import * as f from '@/lib/format';
+import * as v from '@/lib/validate';
+
+describe('formatos', () => {
+  it('pesos', () => {
+    assert.equal(f.formatMoney(1234567), '$ 1.234.567');
+    assert.equal(f.formatMoney(0), '$ 0');
+    assert.equal(f.moneyInput('$12500a'), '12.500');
+    assert.equal(f.parseMoney('12.500'), 12500);
+    assert.equal(f.parseMoney(''), null);
+  });
+
+  it('fechas', () => {
+    assert.equal(f.formatDate('2026-10-21'), '21/10/2026');
+    assert.equal(f.formatDateLong('2026-10-21'), 'miércoles 21 de octubre de 2026');
+    assert.equal(f.formatDateShort('2026-10-21'), 'Mié 21/10');
+    assert.equal(f.toIsoDate(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+  });
+
+  it('número de boleto y búsqueda sin tildes', () => {
+    assert.equal(f.formatTicketNumber(7), 'N° 0007');
+    assert.equal(f.normalize('  Pérez MUÑOZ '), 'perez munoz');
+  });
+});
+
+describe('validaciones', () => {
+  it('DNI argentino: 7 u 8 números, acepta puntos', () => {
+    assert.equal(v.dniError('30.123.456', 'Argentina'), null);
+    assert.equal(v.dniError('1234567', 'argentina'), null);
+    assert.notEqual(v.dniError('123', 'Argentina'), null);
+    assert.notEqual(v.dniError('', 'Argentina'), null);
+  });
+
+  it('documento extranjero: 5 a 15 letras o números', () => {
+    assert.equal(v.dniError('AB12345', 'Paraguaya'), null);
+    assert.notEqual(v.dniError('AB1', 'Paraguaya'), null);
+  });
+
+  it('celular: 8 a 15 números, opcional en el boleto', () => {
+    assert.equal(v.phoneError('11 2345-6789'), null);
+    assert.equal(v.phoneError('', false), null);
+    assert.notEqual(v.phoneError(''), null);
+    assert.notEqual(v.phoneError('1234'), null);
+    assert.equal(v.cleanPhone('+54 9 11 2345-6789'), '+5491123456789');
+  });
+
+  it('solo letras: apellido, nombre, origen y destino', () => {
+    assert.equal(v.lettersError("María José D'Ángelo-Núñez"), null);
+    assert.equal(v.lettersError('Gral. Roca'), null);
+    assert.equal(v.lettersError(''), null);
+    assert.notEqual(v.lettersError('Perez2'), null);
+    assert.notEqual(v.lettersError('Juan@'), null);
+    assert.notEqual(v.lettersError('9 de Julio'), null);
+  });
+
+  it('asiento: letras y números, sin símbolos', () => {
+    for (const ok of ['', '12', '12A', '12-B', 'Semicama', 'Cama 3']) {
+      assert.equal(v.seatError(ok), null, ok);
+    }
+    for (const bad of ['12#', '@', '1/2']) assert.notEqual(v.seatError(bad), null, bad);
+  });
+});

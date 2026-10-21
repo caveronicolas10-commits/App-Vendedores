@@ -1,0 +1,368 @@
+import { useSQLiteContext } from 'expo-sqlite';
+import { useState } from 'react';
+import { Alert, Pressable, Text } from 'react-native';
+
+import { findDniMatch, type PaymentDraft } from '@/db/tickets';
+import type { PaymentMethod, Sex, TicketInput } from '@/db/types';
+import { classifyDni, type DniNotice } from '@/lib/dni-check';
+import { formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
+import { useProfile } from '@/lib/profile-context';
+import { cleanDni, dniError, lettersError, phoneError, seatError } from '@/lib/validate';
+import { FormScreen } from './form-screen';
+import { METHOD_OPTIONS, PaymentList } from './payment-editor';
+import { Button, Chips, DateField, Field, Section, TimeField } from './ui';
+
+type FormState = Omit<TicketInput, 'price' | 'seat' | 'departure_date' | 'departure_time'> & {
+  departure_date: string | null;
+  departure_time: string | null;
+  seat: string;
+  price: string;
+};
+
+type Errors = Partial<Record<keyof FormState | 'payment', string | null>>;
+
+/** Validación de formato que se revisa mientras se escribe. */
+const LIVE_CHECKS: Partial<Record<keyof FormState, (text: string) => string | null>> = {
+  last_name: lettersError,
+  first_name: lettersError,
+  origin: lettersError,
+  destination: lettersError,
+  seat: seatError,
+};
+
+const SEX_OPTIONS: { value: Exclude<Sex, ''>; label: string }[] = [
+  { value: 'F', label: 'Femenino' },
+  { value: 'M', label: 'Masculino' },
+  { value: 'X', label: 'X' },
+];
+
+const EMPTY: FormState = {
+  last_name: '',
+  first_name: '',
+  dni: '',
+  phone: '',
+  nationality: 'Argentina',
+  sex: '',
+  departure_date: null,
+  departure_time: null,
+  company: '',
+  origin: '',
+  destination: '',
+  seat: '',
+  price: '',
+  notes: '',
+};
+
+type Props = {
+  /** Al editar: el boleto y sus pagos. */
+  initial?: TicketInput & { id: number };
+  initialPayments?: PaymentDraft[];
+  submitLabel: string;
+  onSubmit: (input: TicketInput, payments: PaymentDraft[]) => Promise<void>;
+};
+
+function confirm(title: string, message: string, okText: string) {
+  return new Promise<boolean>((resolve) =>
+    Alert.alert(
+      title,
+      message,
+      [
+        { text: 'Revisar', style: 'cancel', onPress: () => resolve(false) },
+        { text: okText, onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    ),
+  );
+}
+
+export function TicketForm({ initial, initialPayments = [], submitLabel, onSubmit }: Props) {
+  const db = useSQLiteContext();
+  const { accent } = useProfile();
+  const isNew = !initial;
+  const [form, setForm] = useState<FormState>(() =>
+    initial
+      ? { ...initial, seat: initial.seat ?? '', price: moneyInput(String(initial.price)) }
+      : EMPTY,
+  );
+  // Alta: un solo pago opcional. Edición: lista completa de pagos.
+  const [payAmount, setPayAmount] = useState('');
+  const [payMethod, setPayMethod] = useState<PaymentMethod>('efectivo');
+  const [payments, setPayments] = useState<PaymentDraft[]>(initialPayments);
+  const [errors, setErrors] = useState<Errors>({});
+  const [dniNotice, setDniNotice] = useState<DniNotice | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    const live = LIVE_CHECKS[key]?.(value as string) ?? null;
+    setErrors((e) => ({ ...e, [key]: live }));
+  };
+
+  /**
+   * Revisa si el DNI ya existe y decide el aviso (ver classifyDni). Al editar, solo se
+   * revisa lo que cambió: el cliente si cambió el DNI, el mismo día si cambió DNI o fecha.
+   */
+  const checkDni = async (date: string | null = form.departure_date) => {
+    const dniChanged = isNew || cleanDni(form.dni) !== cleanDni(initial.dni);
+    const dateChanged = isNew || date !== initial.departure_date;
+    if (dniError(form.dni, form.nationality) || (!dniChanged && !dateChanged)) {
+      setDniNotice(null);
+      return null;
+    }
+    const notice = classifyDni(await findDniMatch(db, form.dni, date, initial?.id), form, {
+      checkClient: dniChanged,
+      checkSameDay: dniChanged || dateChanged,
+    });
+    setDniNotice(notice);
+    return notice;
+  };
+
+  const required = (v: string | null, msg: string) => (v && v.trim() ? null : msg);
+  const text = (v: string, msg: string) => required(v, msg) ?? lettersError(v);
+
+  const submit = async () => {
+    const price = parseMoney(form.price);
+    const paying = parseMoney(payAmount) ?? 0;
+    const paidTotal = isNew ? paying : payments.reduce((s, p) => s + p.amount, 0);
+    const next: Errors = {
+      last_name: text(form.last_name, 'Ingresá el apellido'),
+      first_name: text(form.first_name, 'Ingresá el nombre'),
+      dni: dniError(form.dni, form.nationality),
+      phone: phoneError(form.phone, false),
+      sex: form.sex ? null : 'Elegí una opción',
+      departure_date: required(form.departure_date, 'Elegí la fecha de salida'),
+      departure_time: required(form.departure_time, 'Elegí la hora de salida'),
+      company: required(form.company, 'Ingresá la empresa'),
+      origin: text(form.origin, 'Ingresá el origen'),
+      destination: text(form.destination, 'Ingresá el destino'),
+      seat: seatError(form.seat),
+      price: !price
+        ? 'Ingresá el precio'
+        : !isNew && price < paidTotal
+          ? `No puede ser menor a lo pagado (${formatMoney(paidTotal)}). Corregí los pagos.`
+          : null,
+      payment: price && isNew && paying > price ? 'El pago no puede superar el precio' : null,
+    };
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) {
+      Alert.alert('Faltan datos', 'Revisá los campos marcados en rojo.');
+      return;
+    }
+
+    // El cliente que vuelve solo se informa; DNI con otro nombre o mismo día piden confirmar.
+    const notice = await checkDni();
+    if (notice?.tone === 'warn') {
+      const go = await confirm(
+        'Revisá el DNI',
+        `${notice.message}\n\nSi seguís, la ficha del cliente se actualiza con los datos de este boleto.`,
+        isNew ? 'Emitir igual' : 'Guardar igual',
+      );
+      if (!go) return;
+    }
+
+    setSaving(true);
+    try {
+      await onSubmit(
+        {
+          ...form,
+          departure_date: form.departure_date!,
+          departure_time: form.departure_time!,
+          seat: form.seat,
+          price: price!,
+        },
+        isNew
+          ? paying > 0
+            ? [{ amount: paying, method: payMethod, paid_on: toIsoDate(new Date()) }]
+            : []
+          : payments,
+      );
+    } catch (e) {
+      Alert.alert('No se pudo guardar', String(e));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <FormScreen
+      footer={
+        <Button
+          title={submitLabel}
+          icon="checkmark"
+          onPress={submit}
+          loading={saving}
+          style={{ flex: 1 }}
+        />
+      }>
+      <Section title="Pasajero">
+        <Field
+          label="Apellido"
+          required
+          value={form.last_name}
+          onChangeText={(t) => set('last_name', t)}
+          onBlur={() => form.dni && checkDni()}
+          error={errors.last_name}
+          autoCapitalize="words"
+        />
+        <Field
+          label="Nombre"
+          required
+          value={form.first_name}
+          onChangeText={(t) => set('first_name', t)}
+          onBlur={() => form.dni && checkDni()}
+          error={errors.first_name}
+          autoCapitalize="words"
+        />
+        <Field
+          label="DNI"
+          required
+          value={form.dni}
+          onChangeText={(t) => {
+            set('dni', t);
+            setDniNotice(null);
+          }}
+          onBlur={() => checkDni()}
+          error={errors.dni}
+          notice={dniNotice}
+          keyboardType={/^argentin/i.test(form.nationality.trim()) ? 'number-pad' : 'default'}
+          autoCapitalize="characters"
+        />
+        <Field
+          label="Contacto (celular)"
+          value={form.phone}
+          onChangeText={(t) => set('phone', t)}
+          error={errors.phone}
+          keyboardType="phone-pad"
+        />
+        <Field
+          label="Nacionalidad"
+          value={form.nationality}
+          onChangeText={(t) => set('nationality', t)}
+          autoCapitalize="words"
+        />
+        <Chips
+          label="Sexo"
+          options={SEX_OPTIONS}
+          value={form.sex || null}
+          onChange={(v) => set('sex', v)}
+          error={errors.sex}
+        />
+      </Section>
+
+      <Section title="Viaje">
+        <DateField
+          label="Fecha de salida"
+          required
+          value={form.departure_date}
+          onChange={(v) => {
+            set('departure_date', v);
+            checkDni(v);
+          }}
+          error={errors.departure_date}
+        />
+        <TimeField
+          label="Hora de salida"
+          required
+          value={form.departure_time}
+          onChange={(v) => set('departure_time', v)}
+          error={errors.departure_time}
+        />
+        <Field
+          label="Empresa"
+          required
+          value={form.company}
+          onChangeText={(t) => set('company', t)}
+          error={errors.company}
+          autoCapitalize="words"
+        />
+        <Field
+          label="Origen"
+          required
+          value={form.origin}
+          onChangeText={(t) => set('origin', t)}
+          error={errors.origin}
+          autoCapitalize="words"
+        />
+        <Field
+          label="Destino"
+          required
+          value={form.destination}
+          onChangeText={(t) => set('destination', t)}
+          error={errors.destination}
+          autoCapitalize="words"
+        />
+        <Field
+          label="Asiento"
+          value={form.seat}
+          onChangeText={(t) => set('seat', t)}
+          error={errors.seat}
+          hint="Opcional. Si queda vacío no aparece en el boleto."
+        />
+      </Section>
+
+      <Section title={isNew ? 'Precio' : 'Precio y pagos'}>
+        <Field
+          label="Precio total ($)"
+          required
+          value={form.price}
+          onChangeText={(t) => set('price', moneyInput(t))}
+          error={errors.price}
+          keyboardType="number-pad"
+          placeholder="0"
+        />
+        {isNew ? (
+          <>
+            <Field
+              label="Pagado ahora ($)"
+              value={payAmount}
+              onChangeText={(t) => {
+                setPayAmount(moneyInput(t));
+                setErrors((e) => ({ ...e, payment: null }));
+              }}
+              error={errors.payment}
+              keyboardType="number-pad"
+              placeholder="0"
+              hint="Seña o pago total. Dejalo vacío si todavía no pagó."
+            />
+            {form.price ? (
+              <Pressable
+                onPress={() => setPayAmount(form.price)}
+                hitSlop={8}
+                style={{ marginTop: -6, marginBottom: 12 }}>
+                <Text style={{ color: accent, fontWeight: '700', fontSize: 15 }}>
+                  Pagó el total
+                </Text>
+              </Pressable>
+            ) : null}
+            {parseMoney(payAmount) ? (
+              <Chips
+                label="Medio de pago"
+                options={METHOD_OPTIONS}
+                value={payMethod}
+                onChange={setPayMethod}
+              />
+            ) : null}
+          </>
+        ) : (
+          <PaymentList
+            price={parseMoney(form.price) ?? 0}
+            payments={payments}
+            onChange={(p) => {
+              setPayments(p);
+              setErrors((e) => ({ ...e, price: null }));
+            }}
+          />
+        )}
+      </Section>
+
+      <Section title="Observaciones">
+        <Field
+          label="Observaciones"
+          value={form.notes}
+          onChangeText={(t) => set('notes', t)}
+          multiline
+          style={{ minHeight: 80, textAlignVertical: 'top' }}
+        />
+      </Section>
+    </FormScreen>
+  );
+}

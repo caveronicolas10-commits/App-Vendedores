@@ -1,0 +1,279 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { normalize, nowIso } from '@/lib/format';
+import { cleanDni, cleanPhone } from '@/lib/validate';
+import type { Payment, PaymentMethod, Ticket, TicketInput } from './types';
+
+const TICKET_COLUMNS = `
+  t.id, t.number, t.client_id, t.last_name, t.first_name, t.dni, t.phone, t.nationality, t.sex,
+  t.departure_date, t.departure_time, t.company, t.origin, t.destination, t.seat, t.price,
+  t.notes, t.created_at, t.updated_at, t.voided_at,
+  COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.ticket_id = t.id), 0) AS paid`;
+
+function clean(input: TicketInput): TicketInput {
+  const seat = input.seat?.trim() ?? '';
+  return {
+    ...input,
+    last_name: input.last_name.trim(),
+    first_name: input.first_name.trim(),
+    dni: cleanDni(input.dni),
+    phone: cleanPhone(input.phone),
+    nationality: input.nationality.trim(),
+    company: input.company.trim(),
+    origin: input.origin.trim(),
+    destination: input.destination.trim(),
+    seat: seat === '' ? null : seat,
+    notes: input.notes.trim(),
+  };
+}
+
+/** Crea o actualiza la ficha del cliente con los últimos datos escritos. Devuelve su id. */
+async function upsertClient(db: SQLiteDatabase, t: TicketInput): Promise<number> {
+  const now = nowIso();
+  const row = await db.getFirstAsync<{ id: number }>(
+    `INSERT INTO clients (dni, last_name, first_name, last_name_norm, phone, nationality, sex,
+                          created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (dni) DO UPDATE SET
+       last_name = excluded.last_name,
+       first_name = excluded.first_name,
+       last_name_norm = excluded.last_name_norm,
+       phone = excluded.phone,
+       nationality = excluded.nationality,
+       sex = excluded.sex,
+       updated_at = excluded.updated_at
+     RETURNING id`,
+    t.dni,
+    t.last_name,
+    t.first_name,
+    normalize(t.last_name),
+    t.phone,
+    t.nationality,
+    t.sex,
+    now,
+    now,
+  );
+  if (!row) throw new Error('No se pudo guardar el cliente');
+  return row.id;
+}
+
+/** Pago tal como está en el formulario; sin id es nuevo. */
+export type PaymentDraft = { id?: number; amount: number; paid_on: string; method: PaymentMethod };
+
+/** Deja los pagos del boleto exactamente como la lista: borra, actualiza e inserta. */
+async function syncPayments(db: SQLiteDatabase, ticketId: number, payments: PaymentDraft[]) {
+  const keep = payments.filter((p) => p.id).map((p) => p.id as number);
+  if (keep.length) {
+    await db.runAsync(
+      `DELETE FROM payments WHERE ticket_id = ? AND id NOT IN (${keep.map(() => '?').join(',')})`,
+      ticketId,
+      ...keep,
+    );
+  } else {
+    await db.runAsync(`DELETE FROM payments WHERE ticket_id = ?`, ticketId);
+  }
+  const now = nowIso();
+  for (const p of payments) {
+    if (p.id) {
+      await db.runAsync(
+        `UPDATE payments SET amount = ?, paid_on = ?, method = ? WHERE id = ? AND ticket_id = ?`,
+        p.amount,
+        p.paid_on,
+        p.method,
+        p.id,
+        ticketId,
+      );
+    } else {
+      await db.runAsync(
+        `INSERT INTO payments (ticket_id, amount, paid_on, method, created_at) VALUES (?, ?, ?, ?, ?)`,
+        ticketId,
+        p.amount,
+        p.paid_on,
+        p.method,
+        now,
+      );
+    }
+  }
+}
+
+export async function listPayments(db: SQLiteDatabase, ticketId: number): Promise<Payment[]> {
+  return db.getAllAsync<Payment>(
+    `SELECT id, ticket_id, amount, paid_on, method, created_at FROM payments
+      WHERE ticket_id = ? ORDER BY paid_on, id`,
+    ticketId,
+  );
+}
+
+export async function createTicket(
+  db: SQLiteDatabase,
+  raw: TicketInput,
+  payments: PaymentDraft[],
+): Promise<number> {
+  const t = clean(raw);
+  let ticketId = 0;
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const counter = await txn.getFirstAsync<{ value: string }>(
+      `SELECT value FROM meta WHERE key = 'next_ticket_number'`,
+    );
+    const number = parseInt(counter?.value ?? '1', 10);
+    await txn.runAsync(
+      `UPDATE meta SET value = ? WHERE key = 'next_ticket_number'`,
+      String(number + 1),
+    );
+
+    const clientId = await upsertClient(txn, t);
+    const now = nowIso();
+    const result = await txn.runAsync(
+      `INSERT INTO tickets (number, client_id, last_name, first_name, last_name_norm, dni, phone,
+                            nationality, sex, departure_date, departure_time, company, origin,
+                            destination, seat, price, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      number,
+      clientId,
+      t.last_name,
+      t.first_name,
+      normalize(t.last_name),
+      t.dni,
+      t.phone,
+      t.nationality,
+      t.sex,
+      t.departure_date,
+      t.departure_time,
+      t.company,
+      t.origin,
+      t.destination,
+      t.seat,
+      t.price,
+      t.notes,
+      now,
+      now,
+    );
+    ticketId = result.lastInsertRowId;
+    await syncPayments(txn, ticketId, payments);
+  });
+  return ticketId;
+}
+
+export async function updateTicket(
+  db: SQLiteDatabase,
+  id: number,
+  raw: TicketInput,
+  payments: PaymentDraft[],
+) {
+  const t = clean(raw);
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const clientId = await upsertClient(txn, t);
+    await txn.runAsync(
+      `UPDATE tickets SET
+         client_id = ?, last_name = ?, first_name = ?, last_name_norm = ?, dni = ?, phone = ?,
+         nationality = ?, sex = ?, departure_date = ?, departure_time = ?, company = ?,
+         origin = ?, destination = ?, seat = ?, price = ?, notes = ?, updated_at = ?
+       WHERE id = ?`,
+      clientId,
+      t.last_name,
+      t.first_name,
+      normalize(t.last_name),
+      t.dni,
+      t.phone,
+      t.nationality,
+      t.sex,
+      t.departure_date,
+      t.departure_time,
+      t.company,
+      t.origin,
+      t.destination,
+      t.seat,
+      t.price,
+      t.notes,
+      nowIso(),
+      id,
+    );
+    await syncPayments(txn, id, payments);
+  });
+}
+
+export type DniMatch = {
+  client: { last_name: string; first_name: string; ticket_count: number } | null;
+  /** Boletos de ese DNI con la misma fecha de salida (posible duplicado). */
+  sameDay: Ticket[];
+};
+
+/** Para avisar si ya existe un pasajero con ese DNI. excludeTicketId: el boleto que se edita. */
+export async function findDniMatch(
+  db: SQLiteDatabase,
+  rawDni: string,
+  date: string | null,
+  excludeTicketId?: number,
+): Promise<DniMatch> {
+  const dni = cleanDni(rawDni);
+  const client = await db.getFirstAsync<DniMatch['client'] & {}>(
+    `SELECT c.last_name, c.first_name,
+            (SELECT COUNT(*) FROM tickets t
+              WHERE t.client_id = c.id AND t.voided_at IS NULL AND t.id <> ?) AS ticket_count
+       FROM clients c WHERE c.dni = ?`,
+    excludeTicketId ?? 0,
+    dni,
+  );
+  const sameDay = date
+    ? await db.getAllAsync<Ticket>(
+        `SELECT ${TICKET_COLUMNS} FROM tickets t
+          WHERE t.dni = ? AND t.departure_date = ? AND t.voided_at IS NULL AND t.id <> ?`,
+        dni,
+        date,
+        excludeTicketId ?? 0,
+      )
+    : [];
+  return { client: client && client.ticket_count > 0 ? client : null, sameDay };
+}
+
+export async function getTicket(db: SQLiteDatabase, id: number): Promise<Ticket | null> {
+  return db.getFirstAsync<Ticket>(`SELECT ${TICKET_COLUMNS} FROM tickets t WHERE t.id = ?`, id);
+}
+
+/**
+ * Busca por apellido, DNI o fecha de salida ("21/10" o "21/10/2026").
+ * Sin texto devuelve los últimos emitidos.
+ */
+export async function searchTickets(db: SQLiteDatabase, query: string): Promise<Ticket[]> {
+  const q = query.trim();
+  const base = `SELECT ${TICKET_COLUMNS} FROM tickets t WHERE t.voided_at IS NULL`;
+  const order = `ORDER BY t.number DESC LIMIT 300`;
+
+  if (!q) return db.getAllAsync<Ticket>(`${base} ${order}`);
+
+  const date = q.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2}|\d{4}))?$/);
+  if (date) {
+    const dd = date[1].padStart(2, '0');
+    const mm = date[2].padStart(2, '0');
+    if (date[3]) {
+      const yyyy = date[3].length === 2 ? `20${date[3]}` : date[3];
+      return db.getAllAsync<Ticket>(
+        `${base} AND t.departure_date = ? ${order}`,
+        `${yyyy}-${mm}-${dd}`,
+      );
+    }
+    return db.getAllAsync<Ticket>(
+      `${base} AND substr(t.departure_date, 6) = ? ${order}`,
+      `${mm}-${dd}`,
+    );
+  }
+
+  const dni = cleanDni(q);
+  if (/^\d+$/.test(dni)) {
+    return db.getAllAsync<Ticket>(`${base} AND t.dni LIKE ? ${order}`, `%${dni}%`);
+  }
+
+  return db.getAllAsync<Ticket>(
+    `${base} AND t.last_name_norm LIKE ? ${order}`,
+    `%${normalize(q)}%`,
+  );
+}
+
+export async function listTicketsByClient(db: SQLiteDatabase, clientId: number) {
+  return db.getAllAsync<Ticket>(
+    `SELECT ${TICKET_COLUMNS} FROM tickets t
+      WHERE t.client_id = ? AND t.voided_at IS NULL
+      ORDER BY t.departure_date DESC, t.number DESC`,
+    clientId,
+  );
+}

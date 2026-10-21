@@ -1,0 +1,37 @@
+// Base SQLite en memoria (la de Node) con la misma API que usa la app de expo-sqlite.
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { migrateDb } from '@/db/schema';
+
+type Params = SQLInputValue[] | [Record<string, SQLInputValue>];
+
+export async function createTestDb(): Promise<SQLiteDatabase> {
+  const raw = new DatabaseSync(':memory:');
+  const db = {
+    execAsync: async (sql: string) => raw.exec(sql),
+    runAsync: async (sql: string, ...p: Params) => {
+      const r = raw.prepare(sql).run(...(p as SQLInputValue[]));
+      return { lastInsertRowId: Number(r.lastInsertRowid), changes: Number(r.changes) };
+    },
+    getFirstAsync: async (sql: string, ...p: Params) =>
+      raw.prepare(sql).get(...(p as SQLInputValue[])) ?? null,
+    getAllAsync: async (sql: string, ...p: Params) =>
+      raw.prepare(sql).all(...(p as SQLInputValue[])),
+    withTransactionAsync: async (fn: () => Promise<void>) => {
+      raw.exec('BEGIN');
+      try {
+        await fn();
+        raw.exec('COMMIT');
+      } catch (e) {
+        raw.exec('ROLLBACK');
+        throw e;
+      }
+    },
+    withExclusiveTransactionAsync: async (fn: (txn: unknown) => Promise<void>) =>
+      db.withTransactionAsync(() => fn(db)),
+  };
+  const typed = db as unknown as SQLiteDatabase;
+  await migrateDb(typed);
+  return typed;
+}
