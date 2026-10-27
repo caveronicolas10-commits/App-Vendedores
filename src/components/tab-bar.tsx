@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useProfile } from '@/lib/profile-context';
 import { alpha, colors, shadows, tint } from '@/lib/theme';
@@ -35,10 +36,10 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
           if (!focused && !event.defaultPrevented) navigateToTab(route.key);
         }}
         style={styles.tab}>
-        <Ionicons
+        <TabIcon
           name={focused ? meta.iconActive : meta.icon}
-          size={24}
           color={focused ? accent : colors.subtle}
+          focused={focused}
         />
         <Text style={[styles.label, focused && { color: accent, fontWeight: '700' }]}>
           {meta.label}
@@ -75,6 +76,26 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
         </Pressable>
       </View>
     </View>
+  );
+}
+
+/** Ícono de pestaña que rebota un poco al quedar elegido. */
+function TabIcon({ name, color, focused }: { name: IconName; color: string; focused: boolean }) {
+  const [scale] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!focused) return;
+    scale.setValue(0.8);
+    Animated.spring(scale, {
+      toValue: 1,
+      friction: 4,
+      tension: 160,
+      useNativeDriver: true,
+    }).start();
+  }, [focused, scale]);
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Ionicons name={name} size={24} color={color} />
+    </Animated.View>
   );
 }
 

@@ -2,8 +2,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-
+import { IntroOverlay } from '@/components/intro-overlay';
 import { DATABASE_NAME, migrateDb } from '@/db/schema';
 import { ProfileProvider, useProfile } from '@/lib/profile-context';
 import { colors } from '@/lib/theme';
@@ -23,39 +22,41 @@ export default function RootLayout() {
 function RootStack() {
   const { loaded, profile } = useProfile();
 
-  useEffect(() => {
-    if (loaded) SplashScreen.hideAsync();
-  }, [loaded]);
-
-  if (!loaded) return null;
-
+  // La animación de entrada queda siempre en el mismo lugar para no reiniciarse al cargar.
   return (
     <>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.background },
-          headerShadowVisible: false,
-          headerTintColor: colors.text,
-          headerTitleStyle: { fontWeight: '700', fontSize: 18 },
-          contentStyle: { backgroundColor: colors.background },
-        }}>
-        {/* Sin perfil cargado solo se puede ver la bienvenida. */}
-        <Stack.Protected guard={!!profile}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="dia/[fecha]" options={{ title: 'Pasajeros del día' }} />
-          <Stack.Screen name="boletos" options={{ title: 'Todos los boletos' }} />
-          <Stack.Screen name="boleto/nuevo" options={{ title: 'Nuevo boleto' }} />
-          <Stack.Screen name="boleto/[id]" options={{ title: 'Boleto' }} />
-          <Stack.Screen name="boleto/editar/[id]" options={{ title: 'Editar boleto' }} />
-          <Stack.Screen name="cliente/[id]" options={{ title: 'Cliente' }} />
-          <Stack.Screen name="perfil" options={{ title: 'Perfil del negocio' }} />
-          <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!profile}>
-          <Stack.Screen name="bienvenida" options={{ title: 'Bienvenido' }} />
-        </Stack.Protected>
-      </Stack>
+      {loaded ? <AppStack hasProfile={!!profile} /> : null}
+      <IntroOverlay />
     </>
+  );
+}
+
+function AppStack({ hasProfile }: { hasProfile: boolean }) {
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
+        headerTintColor: colors.text,
+        headerTitleStyle: { fontWeight: '700', fontSize: 18 },
+        contentStyle: { backgroundColor: colors.background },
+      }}>
+      {/* Sin perfil cargado solo se puede ver la bienvenida. */}
+      <Stack.Protected guard={hasProfile}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="dia/[fecha]" options={{ title: 'Pasajeros del día' }} />
+        <Stack.Screen name="boletos" options={{ title: 'Todos los boletos' }} />
+        <Stack.Screen name="boleto/nuevo" options={{ title: 'Nuevo boleto' }} />
+        <Stack.Screen name="boleto/[id]" options={{ title: 'Boleto' }} />
+        <Stack.Screen name="boleto/editar/[id]" options={{ title: 'Editar boleto' }} />
+        <Stack.Screen name="cliente/[id]" options={{ title: 'Cliente' }} />
+        <Stack.Screen name="perfil" options={{ title: 'Perfil del negocio' }} />
+        <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!hasProfile}>
+        <Stack.Screen name="bienvenida" options={{ title: 'Bienvenido' }} />
+      </Stack.Protected>
+    </Stack>
   );
 }

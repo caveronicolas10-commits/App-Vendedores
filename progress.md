@@ -239,3 +239,6 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
   calendario y la lista del día. Nuevas dependencias: `react-native-share`,
   `expo-build-properties`.
 - Boleto estilo talonario (feature 14) y migración 2 de la base.
+- Animaciones (feature 15): entrada con logo/micro mientras carga el perfil (mínimo 600 ms, sin
+  esperas fijas; `intro-overlay.tsx` reemplaza la pantalla de inicio nativa) y fundido entre
+  Calendario y Clientes con rebote del ícono activo (`tab-bar.tsx`). ⏳ Falta verlas en el celular.
