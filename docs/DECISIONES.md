@@ -163,8 +163,37 @@ Las reglas de formato se marcan en rojo mientras se escribe y no dejan guardar.
 - Compatibilidad: un respaldo de una versión **anterior** de la base se restaura (las columnas
   nuevas quedan con su valor por defecto). Por eso las migraciones nuevas deben agregar
   columnas con valor por defecto; si alguna transforma datos, hay que adaptar `restoreBackup`.
-- Pendiente de decidir: la pantalla de recordatorio cada 7 días sin respaldo (plan) no está
-  hecha.
+- El archivo **no** incluye la configuración de este teléfono (cuenta de Drive, frecuencia,
+  fechas de respaldo, recordatorio): de `meta` solo viaja `next_ticket_number`
+  (`DATA_META_KEYS` en `src/db/settings.ts`). Restaurar no la pisa.
+
+### Respaldo automático en Google Drive (decidido el 2026-10-27; el plan lo dejaba para v2)
+
+- Opcional. En Ajustes → Respaldo: "Conectar Google Drive" (elige cuenta y acepta el permiso
+  `drive.file`: la app solo ve sus propios archivos). La configuración de Google Cloud la hace
+  una vez el dueño del proyecto (`docs/GOOGLE_DRIVE.md`); el vendedor solo conecta su cuenta.
+- Al conectar se sube el primer respaldo enseguida.
+- **Frecuencia elegida por el vendedor: cada 1, 3 o 7 días** (por defecto 1). Se sube **al
+  abrir la app o volver a ella** cuando corresponde (días de calendario: "cada 1 día" = la
+  primera apertura de cada día). No se usan tareas en segundo plano (Android las posterga).
+- Carpeta **"Mis Pasajeros"** en el Drive del vendedor; se guardan **los últimos 10**.
+- Sin internet o con error: no molesta, guarda el error (se muestra en la pantalla de
+  Respaldo) y reintenta en la próxima apertura.
+- "Subir ahora", "Restaurar de Drive" (lista con fecha/hora; misma confirmación que el
+  archivo) y "Desconectar" (no borra lo que ya está en Drive).
+- Usa `react-native-nitro-google-signin` (nativo): funciona en el APK y en la build de
+  desarrollo, **no en Expo Go** (ahí la sección lo explica). El plugin de la librería no se
+  usa: solo agrega datos de iOS.
+
+### Recordatorio de respaldo
+
+- Si pasaron **7 días sin ningún respaldo** (archivo o Drive), al abrir la app aparece una
+  pantalla con "Hacer respaldo ahora" y "Recordarme mañana".
+- Si nunca hubo respaldo, los 7 días se cuentan desde la primera vez que se abrió la app.
+- **"Recordarme mañana" lo oculta hasta el día siguiente**; después vuelve a aparecer al abrir
+  hasta que se haga un respaldo (decisión del usuario).
+- "Hacer respaldo ahora": con Drive conectado sube a Drive; si no se puede, guarda el archivo
+  y abre el menú de compartir.
 
 ## Calidad
 

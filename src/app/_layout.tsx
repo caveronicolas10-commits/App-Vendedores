@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
+import { BackupWatcher } from '@/components/backup-watcher';
 import { IntroOverlay } from '@/components/intro-overlay';
 import { DATABASE_NAME, migrateDb } from '@/db/schema';
 import { purgeExpiredTrash } from '@/db/tickets';
@@ -35,6 +36,8 @@ function RootStack() {
     <>
       <StatusBar style="dark" />
       {loaded ? <AppStack hasProfile={!!profile} /> : null}
+      {/* Respaldo automático a Drive y recordatorio: solo con el perfil ya cargado. */}
+      {loaded && profile ? <BackupWatcher /> : null}
       <IntroOverlay />
     </>
   );

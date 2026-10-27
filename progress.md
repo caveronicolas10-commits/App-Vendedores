@@ -23,11 +23,15 @@ celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1
    la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
    el chat del pasajero con la imagen (eso no funciona en Expo Go).
    - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
-3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV** y la **pantalla de
-   respaldo cada 7 días** (preguntar al usuario: no la pidió todavía y el plan es ambiguo con
-   "Recordarme mañana"). Ya hechos: pagos, calendario, lista del día, papelera (16) y
-   respaldo/recuperación por archivo (17).
+3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**. Ya hechos: pagos,
+   calendario, lista del día, papelera (16), respaldo por archivo (17), Drive + recordatorio (18).
 4. [ ] El usuario prueba en el celular: anular/restaurar (16) y respaldo → restaurar (17).
+5. [ ] **Google Drive (18)**: el usuario configura Google Cloud siguiendo
+   `docs/GOOGLE_DRIVE.md` y pasa el ID de cliente web → va en `app.json`
+   (`extra.googleWebClientId`). Registrar los SHA-1 de `com.mispasajeros.app` y
+   `com.mispasajeros.app.dev`. Después probar en la **build de desarrollo**.
+6. [ ] Preguntar si aplicar los 5 parches menores de Expo que marca `expo-doctor` antes del
+   próximo APK (no se aplicaron: no fue pedido).
 
 ---
 
@@ -37,7 +41,7 @@ celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 67 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 93 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -239,11 +243,39 @@ muestra logo y nombre del negocio.
   respaldo.
 - ⏳ Probar en el celular: crear respaldo, mandarlo por WhatsApp y restaurarlo.
 
+### 18. Respaldo automático en Google Drive + recordatorio ✅ 🧪 ⏳
+- Pedido del usuario (2026-10-27): respaldo automático a Drive cada X días además del manual
+  (opción A). Decisiones: el vendedor elige **1, 3 o 7 días** (por defecto 1); se guardan los
+  **últimos 10**; se mantiene el **recordatorio** cada 7 días; "Recordarme mañana" lo oculta
+  hasta el día siguiente. El plan dejaba Drive para v2: el usuario decidió hacerlo ahora.
+- Archivos: `src/lib/drive.ts` (cliente REST de Drive v3 con `fetch`, permiso `drive.file`),
+  `src/lib/drive-backup.ts` (subir, automático al abrir, listar/bajar, recordatorio),
+  `src/lib/backup-schedule.ts` (cuándo toca), `src/db/settings.ts` (config del teléfono en
+  `meta`, **fuera del respaldo**), `src/lib/google.ts` (inicio de sesión,
+  `react-native-nitro-google-signin`, carga solo si existe el módulo nativo),
+  `src/components/backup-watcher.tsx` (al abrir/volver a la app + pantalla de recordatorio),
+  sección Drive en `src/app/respaldo.tsx`.
+- Build de desarrollo: `app.config.ts` (APP_VARIANT=development → paquete
+  `com.mispasajeros.app.dev`, nombre "Mis Pasajeros (dev)"), perfil `development` en
+  `eas.json`, `expo-dev-client`. El plugin de la librería de Google se quitó de `app.json`:
+  sin Firebase solo agrega datos de iOS y exigía un esquema de iOS.
+- Riesgo conocido: la librería de Google declara compatibilidad probada hasta React Native
+  0.87 (usamos 0.88, salió el 15/10). Se confirma con la build de desarrollo; si falla, la
+  alternativa es `@react-native-google-signin/google-signin`.
+- 🧪 `tests/drive.test.ts` (26) con un Drive falso en memoria (`tests/fake-drive.ts`): días de
+  calendario, frecuencias 1/3/7, recordatorio (primera apertura, último respaldo, "mañana",
+  fin de mes), carpeta única y recreada si se borra, subir/listar/bajar/borrar, token en cada
+  pedido, reintento con 401, errores de red, **quedan los 10 más nuevos**, cuerpo multipart,
+  automático al abrir (no conectado, mismo día, cada 3 días), **el archivo subido se restaura
+  idéntico en otro teléfono**, sin internet guarda error y reintenta, Drive cuenta para el
+  recordatorio, desconectar, **la configuración del teléfono no viaja en el respaldo**.
+- ⏳ Configurar Google Cloud (`docs/GOOGLE_DRIVE.md`) y probar en la build de desarrollo.
+
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 67 pruebas en 18 grupos, todas pasando (2026-10-27):
+`npm test` — 93 pruebas en 23 grupos, todas pasando (2026-10-27):
 
 | Archivo | Grupos |
 |---|---|
@@ -253,6 +285,7 @@ muestra logo y nombre del negocio.
 | `tests/agenda.test.ts` | calendario · viajes del día · celular para WhatsApp |
 | `tests/trash.test.ts` | papelera |
 | `tests/backup.test.ts` | crear respaldo · restaurar respaldo · aviso de datos que se pierden · archivos que no sirven |
+| `tests/drive.test.ts` | cuándo toca el respaldo automático · recordatorio · cliente de Google Drive · respaldo automático a Drive · configuración fuera del respaldo |
 
 Regla: toda lógica nueva de base o validación lleva su prueba.
 
@@ -284,3 +317,5 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 - Respaldo y recuperación por archivo (feature 17). Regla nueva del usuario en `AGENTS.md`: si
   algo no está claro, revisar código y conversación y, si sigue la duda, preguntar; no inventar
   requisitos ni hacer cambios fuera de lo pedido.
+- Respaldo automático en Google Drive + recordatorio (feature 18), build de desarrollo
+  preparada y guía `docs/GOOGLE_DRIVE.md`.

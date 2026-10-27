@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { normalize } from '@/lib/format';
 import { MIGRATIONS } from './schema';
+import { DATA_META_KEYS } from './settings';
 
 /**
  * Respaldo = un archivo JSON con todas las tablas. Sin contraseña (pedido del plan), para
@@ -45,6 +46,8 @@ export async function createBackup(db: SQLiteDatabase, now: Date = new Date()): 
   for (const table of TABLES) {
     tables[table] = await db.getAllAsync<Row>(`SELECT * FROM ${table} ORDER BY rowid`);
   }
+  // De `meta` solo viajan los datos del negocio, no la configuración de este teléfono.
+  tables.meta = tables.meta.filter((m) => isDataMetaKey(m.key));
   return {
     app: BACKUP_APP,
     format: BACKUP_FORMAT,
@@ -54,11 +57,18 @@ export async function createBackup(db: SQLiteDatabase, now: Date = new Date()): 
   };
 }
 
-/** "respaldo-mis-pasajeros-2026-10-27.json" (fecha local). */
-export function backupFileName(createdAt: string): string {
+const isDataMetaKey = (key: unknown) => (DATA_META_KEYS as readonly unknown[]).includes(key);
+
+/**
+ * "respaldo-mis-pasajeros-2026-10-27.json" (fecha local). Con hora para Drive, donde se guardan
+ * varios: "respaldo-mis-pasajeros-2026-10-27-1935.json".
+ */
+export function backupFileName(createdAt: string, withTime = false): string {
   const d = new Date(createdAt);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `respaldo-mis-pasajeros-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const time = withTime ? `-${pad(d.getHours())}${pad(d.getMinutes())}` : '';
+  return `respaldo-mis-pasajeros-${date}${time}.json`;
 }
 
 export class BackupError extends Error {}
@@ -141,14 +151,22 @@ export async function ticketsLostOnRestore(db: SQLiteDatabase, b: Backup): Promi
  */
 export async function restoreBackup(db: SQLiteDatabase, b: Backup): Promise<void> {
   await db.withExclusiveTransactionAsync(async (txn) => {
+    const dataKeys = DATA_META_KEYS.map(() => '?').join(', ');
     for (const table of [...TABLES].reverse()) {
-      await txn.runAsync(`DELETE FROM ${table}`);
+      // La configuración de este teléfono (Drive, recordatorio) se conserva.
+      if (table === 'meta') {
+        await txn.runAsync(`DELETE FROM meta WHERE key IN (${dataKeys})`, ...DATA_META_KEYS);
+      } else {
+        await txn.runAsync(`DELETE FROM ${table}`);
+      }
     }
     for (const table of TABLES) {
       // Solo columnas que existen en esta versión de la base (los nombres vienen del archivo).
       const info = await txn.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
       const known = new Set(info.map((c) => c.name));
-      for (const row of b.tables[table]) {
+      const rows =
+        table === 'meta' ? b.tables.meta.filter((m) => isDataMetaKey(m.key)) : b.tables[table];
+      for (const row of rows) {
         const cols = Object.keys(row).filter((c) => known.has(c));
         if (cols.length === 0) continue;
         await txn.runAsync(

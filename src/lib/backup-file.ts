@@ -3,6 +3,7 @@ import * as Sharing from 'expo-sharing';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { backupFileName, createBackup, parseBackup, type Backup } from '@/db/backup';
+import { markManualBackup } from './drive-backup';
 
 /**
  * Guarda el respaldo en un archivo y abre el menú de compartir: el vendedor elige dónde
@@ -20,6 +21,8 @@ export async function exportBackupFile(db: SQLiteDatabase): Promise<void> {
     mimeType: 'application/json',
     dialogTitle: 'Guardar o enviar respaldo',
   });
+  // Cuenta para el recordatorio de 7 días.
+  await markManualBackup(db);
 }
 
 /**

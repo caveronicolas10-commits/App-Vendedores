@@ -12,6 +12,9 @@ App Android para vendedores de pasajes de micro. Todo en español (UI, comentari
   Lógica nueva de base o validaciones lleva su prueba.
 - Base de datos: nunca editar una migración publicada en `src/db/schema.ts`; agregar una nueva.
 - No cambiar `android.package` en `app.json`: rompe la instalación encima de APKs anteriores.
+  La build de desarrollo usa otro paquete (`com.mispasajeros.app.dev`, ver `app.config.ts`).
+- Probar en el celular: Expo Go no tiene WhatsApp directo ni Google Drive; para eso está la
+  build de desarrollo (`eas build --profile development`, luego `npx expo start` sin `--go`).
 - Windows + PowerShell 5.1: no reescribir archivos con `Get-Content`/`Set-Content` (rompe las
   tildes); usar las herramientas de edición.
 - Expo Go de Play Store puede atrasarse respecto del SDK; el APK oficial está en

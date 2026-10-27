@@ -44,7 +44,10 @@
       [
         "react-native-share",
         {
-          "android": ["com.whatsapp", "com.whatsapp.w4b"]
+          "android": [
+            "com.whatsapp",
+            "com.whatsapp.w4b"
+          ]
         }
       ]
     ],
@@ -60,7 +63,8 @@
       },
       "eas": {
         "projectId": "5b646219-5bc9-48ec-b414-1c3f8326582e"
-      }
+      },
+      "googleWebClientId": ""
     },
     "owner": "carp1713"
   }
