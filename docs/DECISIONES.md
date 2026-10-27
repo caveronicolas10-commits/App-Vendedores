@@ -145,6 +145,27 @@ Las reglas de formato se marcan en rojo mientras se escribe y no dejan guardar.
   y el botón "Restaurar boleto".
 - No hay "vaciar papelera" ni borrado manual: solo el automático de los 30 días.
 
+## Respaldo y recuperación
+
+- **Ajustes → Respaldo.** "Hacer respaldo ahora" guarda todo en un archivo JSON **sin
+  contraseña** (`respaldo-mis-pasajeros-AAAA-MM-DD.json`) y abre el menú de compartir
+  (WhatsApp, mail, Drive…). Incluye perfil (con logo), clientes, boletos (también los de la
+  papelera), pagos y el contador de numeración.
+- "Restaurar desde un archivo" abre el selector de archivos (acepta cualquier tipo: el contenido
+  se valida). Antes de restaurar muestra: negocio, **fecha y hora** del respaldo, **pasajeros y
+  viajes**, clientes y boletos en la papelera, que se **reemplaza todo**, y **cuántos boletos de
+  este teléfono no están en el respaldo y se perderían** (comparados por número).
+- Restaurar es **todo o nada** (una transacción): si el archivo falla a mitad, el teléfono queda
+  como estaba.
+- Después de restaurar, el próximo número de boleto es siempre mayor que todos los del respaldo.
+- Archivos rechazados con mensaje: no son de la app, están dañados o incompletos (sin perfil), o
+  son de una versión más nueva de la app.
+- Compatibilidad: un respaldo de una versión **anterior** de la base se restaura (las columnas
+  nuevas quedan con su valor por defecto). Por eso las migraciones nuevas deben agregar
+  columnas con valor por defecto; si alguna transforma datos, hay que adaptar `restoreBackup`.
+- Pendiente de decidir: la pantalla de recordatorio cada 7 días sin respaldo (plan) no está
+  hecha.
+
 ## Calidad
 
 - `npm run check` corre typecheck, lint y las pruebas automáticas (`tests/`). Se corre antes de

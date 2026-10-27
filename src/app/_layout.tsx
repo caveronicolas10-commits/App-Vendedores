@@ -62,6 +62,7 @@ function AppStack({ hasProfile }: { hasProfile: boolean }) {
         <Stack.Screen name="perfil" options={{ title: 'Perfil del negocio' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="papelera" options={{ title: 'Papelera' }} />
+        <Stack.Screen name="respaldo" options={{ title: 'Respaldo' }} />
       </Stack.Protected>
       <Stack.Protected guard={!hasProfile}>
         <Stack.Screen name="bienvenida" options={{ title: 'Bienvenido' }} />

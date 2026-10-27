@@ -23,8 +23,11 @@ celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1
    la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
    el chat del pasajero con la imagen (eso no funciona en Expo Go).
    - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
-3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**, respaldo y
-   pantalla de respaldo cada 7 días. Ya hechos: pagos, calendario, lista del día y papelera (feature 16).
+3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV** y la **pantalla de
+   respaldo cada 7 días** (preguntar al usuario: no la pidió todavía y el plan es ambiguo con
+   "Recordarme mañana"). Ya hechos: pagos, calendario, lista del día, papelera (16) y
+   respaldo/recuperación por archivo (17).
+4. [ ] El usuario prueba en el celular: anular/restaurar (16) y respaldo → restaurar (17).
 
 ---
 
@@ -34,7 +37,7 @@ celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 50 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 67 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -217,11 +220,30 @@ muestra logo y nombre del negocio.
   sus pagos; no toca activos; número no reutilizado; días restantes.
 - ⏳ Falta que el usuario la pruebe en el celular.
 
+### 17. Respaldo y recuperación por archivo ✅ 🧪 ⏳ (Etapa 2)
+- Pedido del usuario (2026-10-27): "respaldo y recuperación por archivo" con sus pruebas.
+  Según el plan: sin contraseña, compartible por WhatsApp o mail; restaurar reemplaza todo con
+  confirmación (fecha, pasajeros, viajes) y aviso de datos que se pierden.
+- Lógica en `src/db/backup.ts` (crear, validar, resumir, boletos que se perderían, restaurar en
+  una transacción); archivos en `src/lib/backup-file.ts` (`File.write` + `expo-sharing`;
+  `File.pickFileAsync` acepta cualquier tipo). Pantalla `src/app/respaldo.tsx` (Ajustes →
+  Respaldo). Formato: JSON con `app`, `format`, `schema_version`, `created_at` y todas las tablas.
+- 🧪 `tests/backup.test.ts` (17): contenido completo (papelera, pagos, logo, contador); resumen
+  (pasajeros, viajes, clientes, papelera); nombre del archivo; **ida y vuelta por archivo deja el
+  otro teléfono idéntico**; reemplaza todo; la numeración sigue sin repetir (y corrige un
+  contador atrasado); restaurado funciona en búsqueda/calendario/papelera/pagos; **archivo dañado
+  no toca nada**; respaldo de la base versión 1 (APK v1.0.0); columnas desconocidas; aviso de
+  boletos que se pierden; rechazos (no es JSON, otra app, versión más nueva, incompleto, sin
+  perfil, fecha inválida).
+- No se hizo (no pedido): pantalla de recordatorio cada 7 días ni guardar la fecha del último
+  respaldo.
+- ⏳ Probar en el celular: crear respaldo, mandarlo por WhatsApp y restaurarlo.
+
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 50 pruebas en 14 grupos, todas pasando (2026-10-27):
+`npm test` — 67 pruebas en 18 grupos, todas pasando (2026-10-27):
 
 | Archivo | Grupos |
 |---|---|
@@ -230,6 +252,7 @@ muestra logo y nombre del negocio.
 | `tests/format-validate.test.ts` | formatos · validaciones |
 | `tests/agenda.test.ts` | calendario · viajes del día · celular para WhatsApp |
 | `tests/trash.test.ts` | papelera |
+| `tests/backup.test.ts` | crear respaldo · restaurar respaldo · aviso de datos que se pierden · archivos que no sirven |
 
 Regla: toda lógica nueva de base o validación lleva su prueba.
 
@@ -258,3 +281,6 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
   esperas fijas; `intro-overlay.tsx` reemplaza la pantalla de inicio nativa) y fundido entre
   Calendario y Clientes con rebote del ícono activo (`tab-bar.tsx`). ⏳ Falta verlas en el celular.
 - Papelera (feature 16), primera pieza restante de la Etapa 2.
+- Respaldo y recuperación por archivo (feature 17). Regla nueva del usuario en `AGENTS.md`: si
+  algo no está claro, revisar código y conversación y, si sigue la duda, preguntar; no inventar
+  requisitos ni hacer cambios fuera de lo pedido.

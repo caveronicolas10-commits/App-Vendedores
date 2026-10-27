@@ -46,6 +46,16 @@ export default function Ajustes() {
       </Section>
 
       <Section title="Datos">
+        <Pressable
+          onPress={() => router.push('/respaldo')}
+          style={[styles.item, styles.itemBorder]}>
+          <Ionicons name="cloud-upload-outline" size={22} color={accent} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.itemTitle, { color: colors.text }]}>Respaldo</Text>
+            <Text style={styles.meta}>Guardar o restaurar tus datos en un archivo</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </Pressable>
         <Pressable onPress={() => router.push('/papelera')} style={styles.item}>
           <Ionicons name="trash-outline" size={22} color={accent} />
           <View style={{ flex: 1 }}>
@@ -62,11 +72,6 @@ export default function Ajustes() {
       </Section>
 
       <Section title="Próximamente">
-        <Upcoming
-          icon="cloud-upload-outline"
-          title="Respaldo"
-          text="Exportar e importar tus datos"
-        />
         <Upcoming
           icon="notifications-outline"
           title="Avisos"
