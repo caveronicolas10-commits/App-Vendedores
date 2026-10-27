@@ -4,7 +4,12 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TICKET_WIDTH, TicketView, type TicketViewRef } from '@/components/ticket-view';
+import {
+  TICKET_FRAME,
+  TICKET_WIDTH,
+  TicketView,
+  type TicketViewRef,
+} from '@/components/ticket-view';
 import { Button } from '@/components/ui';
 import { getTicket } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
@@ -14,7 +19,7 @@ import { captureTicket, sendToWhatsApp, shareImage } from '@/lib/share';
 import { colors, shadows } from '@/lib/theme';
 
 /** Ancho del boleto con su marco (ver TicketView). */
-const FRAMED_WIDTH = TICKET_WIDTH + 24;
+const FRAMED_WIDTH = TICKET_WIDTH + TICKET_FRAME * 2;
 
 export default function BoletoDetalle() {
   const db = useSQLiteContext();

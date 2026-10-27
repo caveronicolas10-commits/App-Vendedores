@@ -13,7 +13,7 @@ import { cleanPhone, phoneError } from '@/lib/validate';
 import { Button, Field, Section } from './ui';
 import { FormScreen } from './form-screen';
 
-export const DEFAULT_FOOTER = '¡Gracias por viajar con nosotros! Buen viaje.';
+export const DEFAULT_FOOTER = 'El valor de los equipajes no está incluido en el pasaje.';
 
 const EMPTY: Profile = {
   business_name: '',
@@ -24,6 +24,8 @@ const EMPTY: Profile = {
   primary_color: DEFAULT_BRAND_COLOR,
   document_title: 'Boleto',
   footer_text: DEFAULT_FOOTER,
+  tagline: 'Servicio de transporte',
+  routes: '',
 };
 
 type Errors = Partial<Record<keyof Profile, string | null>>;
@@ -89,6 +91,8 @@ export function ProfileForm({
         payment_alias: form.payment_alias.trim(),
         document_title: form.document_title.trim(),
         footer_text: form.footer_text.trim(),
+        tagline: form.tagline.trim(),
+        routes: form.routes.trim(),
       });
       await reload();
       onSaved();
@@ -145,7 +149,7 @@ export function ProfileForm({
           onChangeText={(t) => set('payment_alias', t)}
           placeholder="Ej: pasajes.carlos.mp"
           autoCapitalize="none"
-          hint="Aparece en el boleto para que te transfieran."
+          hint="Para tus cobros. El boleto actual no lo muestra."
         />
       </Section>
 
@@ -179,7 +183,7 @@ export function ProfileForm({
           </View>
         </View>
 
-        <Text style={[styles.label, { marginTop: 16 }]}>Color principal</Text>
+        <Text style={[styles.label, { marginTop: 16 }]}>Color de la app</Text>
         <View style={styles.swatches}>
           {BRAND_COLORS.map((c) => (
             <Pressable
@@ -194,7 +198,24 @@ export function ProfileForm({
           ))}
         </View>
 
+        <Text style={styles.hintText}>El boleto sale en blanco y negro, como un talonario.</Text>
+
         <View style={{ height: 16 }} />
+        <Field
+          label="Subtítulo"
+          value={form.tagline}
+          onChangeText={(t) => set('tagline', t)}
+          placeholder="Ej: Servicio de transporte"
+          hint="Va debajo del nombre del negocio."
+        />
+        <Field
+          label="Recorridos"
+          value={form.routes}
+          onChangeText={(t) => set('routes', t)}
+          placeholder="Ej: Buenos Aires – Salta – Tucumán – Jujuy"
+          multiline
+          hint="Las ciudades que cubrís. Van debajo del encabezado."
+        />
         <Field
           label="Título del documento"
           required
@@ -202,6 +223,7 @@ export function ProfileForm({
           onChangeText={(t) => set('document_title', t)}
           error={errors.document_title}
           placeholder="Boleto"
+          hint='Va junto al número: "BOLETO N° 0012".'
         />
         <Field
           label="Texto final"
@@ -209,7 +231,7 @@ export function ProfileForm({
           onChangeText={(t) => set('footer_text', t)}
           placeholder={DEFAULT_FOOTER}
           multiline
-          hint="Se muestra al pie del boleto."
+          hint="Se muestra al pie del boleto, entre comillas."
         />
       </Section>
     </FormScreen>
@@ -218,6 +240,7 @@ export function ProfileForm({
 
 const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 8 },
+  hintText: { fontSize: 13, color: colors.muted, marginTop: 8 },
   logoRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
   logoBox: {
     width: 96,

@@ -48,9 +48,11 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 
 - Se completa en el primer arranque; sin perfil solo se ve la pantalla de bienvenida.
 - Obligatorios: nombre del negocio, nombre del vendedor, celular, título del documento
-  (por defecto "Boleto"). Opcionales: alias de cobro, logo, texto final.
-- Color principal a elegir entre 10 colores fijos (el primero, `#0066FF`, es el del diseño);
-  tiñe la app y el boleto.
+  (por defecto "Boleto"). Opcionales: alias de cobro, logo, subtítulo (por defecto "Servicio
+  de transporte"), recorridos, texto final (por defecto sobre el equipaje).
+- Subtítulo y recorridos se agregaron con la **migración 2** (columnas `tagline`, `routes`).
+- Color de la app a elegir entre 10 colores fijos (el primero, `#0066FF`, es el del diseño).
+  El boleto no lo usa: sale en blanco y negro.
 - Es editable desde Ajustes. Al reenviar un boleto se dibuja con el perfil **actual**.
 
 ## Boleto
@@ -62,7 +64,18 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 - Cada boleto se escribe completo: **no hay autocompletado** desde la ficha del cliente.
 - Se envía como **imagen PNG** (ver "WhatsApp"). El PDF se quitó a pedido.
 - La imagen lleva un marco gris opaco: WhatsApp convierte las transparencias en negro.
-- Muestra total, pagado y saldo; con saldo 0 aparece el sello **PAGADO**.
+- **Diseño talonario** (referencia del usuario, 2026-10-27): apaisado (560 dp de ancho), en
+  **blanco y negro**, valores en letra de máquina sobre líneas punteadas.
+  - Encabezado: círculo con el logo (o las iniciales del negocio), nombre del negocio, subtítulo,
+    "TEL:" con el celular del perfil y "BOLETO N° 0012" (título del documento + número).
+  - Línea de recorridos del perfil.
+  - Campos: apellido y nombre, DNI, fecha de viaje, hora, origen, destino, empresa, asiento
+    (si hay), seña (= pagado), saldo, precio unitario y total (**unitario = total**: un pasaje
+    por boleto), observaciones (si hay).
+  - Sello verde **PAGADO** con saldo 0. Firmas "pasajero" y del negocio. Texto final entre
+    comillas al pie.
+  - **Sin QR** y **sin fecha de regreso** (decisión del usuario).
+  - No salen en la imagen (se siguen guardando): contacto, nacionalidad, sexo, alias de cobro.
 
 ### Campos y validaciones
 

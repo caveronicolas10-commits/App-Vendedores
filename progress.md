@@ -11,20 +11,19 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-10-27)
 
-**Etapa 1 (Base) completa. Rediseño "MisPasajes" implementado (calendario, lista del día,
-WhatsApp directo): falta que el usuario lo pruebe en el celular.** APK v1.0.0 compilado (con
-el diseño anterior).
+**Etapa 1 (Base) completa. Rediseño "MisPasajes" (calendario, lista del día, WhatsApp
+directo) y boleto estilo talonario implementados: falta que el usuario los pruebe en el
+celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1).
 
 ### Próximos pasos
 
-1. [ ] El usuario prueba el rediseño en Expo Go (ver "Feature 10" abajo) y pide ajustes.
-2. [ ] Compilar APK **v1.0.1** con el rediseño e instalarlo **encima** del v1.0.0 (sin
-   desinstalar): verifica a la vez que se conservan los datos y que el botón WhatsApp abre el
-   chat del pasajero con la imagen (eso no funciona en Expo Go).
+1. [ ] El usuario prueba en Expo Go el rediseño (features 10–12) y el boleto talonario
+   (feature 14): completar Subtítulo y Recorridos en ⋮ → Perfil.
+2. [ ] Compilar APK **v1.0.1** e instalarlo **encima** del v1.0.0 (sin desinstalar): verifica a
+   la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
+   el chat del pasajero con la imagen (eso no funciona en Expo Go).
    - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
-3. [ ] El boleto (imagen) todavía tiene el diseño anterior: la referencia no lo incluye.
-   Preguntar si quiere adaptarlo.
-4. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**, papelera, respaldo y
+3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**, papelera, respaldo y
    pantalla de respaldo cada 7 días. Ya hechos por adelantado: pagos, calendario y lista del día.
 
 ---
@@ -35,7 +34,7 @@ el diseño anterior).
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 42 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 43 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -190,11 +189,25 @@ muestra logo y nombre del negocio.
   🐛 Las pruebas detectaron que "15 2345 6789" se aceptaba como número válido: corregido.
 - ⏳ Verificar en el APK v1.0.1 que abre el chat correcto con la imagen adjunta.
 
+### 14. Boleto estilo talonario ✅ 🧪 ⏳
+- Referencia del usuario: imagen "CAMILA VIAJES" (formulario impreso). Decisiones: sin QR, sin
+  fecha de regreso, precio unitario = total, blanco y negro; se mantienen N° de boleto, empresa
+  y asiento, observaciones y sello PAGADO.
+- `ticket-view.tsx` reescrito: 560 dp de ancho (en pantalla se achica; la imagen sale
+  completa), círculo con logo o iniciales, TEL del perfil, "BOLETO N° 0012", recorridos,
+  campos sobre líneas punteadas, firmas y texto final entre comillas.
+- Perfil: campos nuevos **Subtítulo** y **Recorridos** → **migración 2** (`tagline`, `routes`).
+  "Color principal" pasa a llamarse "Color de la app".
+- 🧪 "el perfil se crea y se edita" (con los campos nuevos) y **"actualizar desde la base del
+  APK v1.0.0 conserva perfil, boletos y pagos"** (simula el teléfono con la versión 1).
+- ⏳ Falta ver la imagen real en el celular (líneas punteadas: Android puede dibujarlas
+  continuas) y probar el envío.
+
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 42 pruebas en 13 grupos, todas pasando (2026-10-27):
+`npm test` — 43 pruebas en 13 grupos, todas pasando (2026-10-27):
 
 | Archivo | Grupos |
 |---|---|
@@ -225,3 +238,4 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 - Rediseño según la referencia del usuario (features 10–13). Se adelantan de la Etapa 2 el
   calendario y la lista del día. Nuevas dependencias: `react-native-share`,
   `expo-build-properties`.
+- Boleto estilo talonario (feature 14) y migración 2 de la base.

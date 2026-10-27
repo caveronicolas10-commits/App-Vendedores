@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import * as clients from '@/db/clients';
 import { getProfile, saveProfile } from '@/db/profile';
-import { migrateDb } from '@/db/schema';
+import { MIGRATIONS, migrateDb } from '@/db/schema';
 import * as tickets from '@/db/tickets';
 import type { PaymentMethod, TicketInput } from '@/db/types';
 import { createTestDb } from './sqlite';
@@ -53,10 +53,39 @@ describe('base y perfil', () => {
       primary_color: '#1E6FD9',
       document_title: 'Boleto',
       footer_text: '',
+      tagline: 'Servicio de transporte',
+      routes: 'Buenos Aires – Jujuy',
     };
     await saveProfile(db, p);
-    await saveProfile(db, { ...p, seller_name: 'Ana B' });
-    assert.equal((await getProfile(db))?.seller_name, 'Ana B');
+    await saveProfile(db, { ...p, seller_name: 'Ana B', routes: 'Salta – Orán' });
+    const saved = await getProfile(db);
+    assert.equal(saved?.seller_name, 'Ana B');
+    assert.equal(saved?.tagline, 'Servicio de transporte');
+    assert.equal(saved?.routes, 'Salta – Orán');
+  });
+
+  it('actualizar desde la base del APK v1.0.0 conserva perfil, boletos y pagos', async () => {
+    // Teléfono con la versión 1 de la base (la del primer APK) y datos cargados.
+    const old = await createTestDb({ migrate: false });
+    await MIGRATIONS[0](old);
+    await old.execAsync('PRAGMA user_version = 1');
+    await old.runAsync(
+      `INSERT INTO profile (id, business_name, seller_name, phone, primary_color, updated_at)
+       VALUES (1, 'Camila Viajes', 'Camila', '1161060670', '#1E6FD9', '2026-10-21')`,
+    );
+    const id = await tickets.createTicket(old, BASE, pay(15000));
+
+    await migrateDb(old); // la app nueva arranca encima
+
+    const row = await old.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+    assert.equal(row?.user_version, MIGRATIONS.length);
+    const p = await getProfile(old);
+    assert.equal(p?.business_name, 'Camila Viajes');
+    assert.equal(p?.tagline, '');
+    assert.equal(p?.routes, '');
+    const t = await tickets.getTicket(old, id);
+    assert.equal(t?.number, 1);
+    assert.equal(t?.paid, 15000);
   });
 });
 

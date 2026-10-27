@@ -6,7 +6,7 @@ import type { Profile } from './types';
 export async function getProfile(db: SQLiteDatabase): Promise<Profile | null> {
   return db.getFirstAsync<Profile>(
     `SELECT business_name, seller_name, phone, payment_alias, logo, primary_color,
-            document_title, footer_text
+            document_title, footer_text, tagline, routes
        FROM profile WHERE id = 1`,
   );
 }
@@ -14,8 +14,9 @@ export async function getProfile(db: SQLiteDatabase): Promise<Profile | null> {
 export async function saveProfile(db: SQLiteDatabase, p: Profile): Promise<void> {
   await db.runAsync(
     `INSERT INTO profile (id, business_name, seller_name, phone, payment_alias, logo,
-                          primary_color, document_title, footer_text, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                          primary_color, document_title, footer_text, tagline, routes,
+                          updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        business_name = excluded.business_name,
        seller_name = excluded.seller_name,
@@ -25,6 +26,8 @@ export async function saveProfile(db: SQLiteDatabase, p: Profile): Promise<void>
        primary_color = excluded.primary_color,
        document_title = excluded.document_title,
        footer_text = excluded.footer_text,
+       tagline = excluded.tagline,
+       routes = excluded.routes,
        updated_at = excluded.updated_at`,
     p.business_name,
     p.seller_name,
@@ -34,6 +37,8 @@ export async function saveProfile(db: SQLiteDatabase, p: Profile): Promise<void>
     p.primary_color,
     p.document_title,
     p.footer_text,
+    p.tagline,
+    p.routes,
     nowIso(),
   );
 }

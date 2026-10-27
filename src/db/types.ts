@@ -8,6 +8,10 @@ export type Profile = {
   primary_color: string;
   document_title: string;
   footer_text: string;
+  /** Subtítulo bajo el nombre del negocio: "Servicio de transporte". */
+  tagline: string;
+  /** Recorridos que hace el negocio: "Buenos Aires – Salta – Jujuy". */
+  routes: string;
 };
 
 export type Sex = 'F' | 'M' | 'X' | '';

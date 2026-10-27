@@ -6,7 +6,8 @@ import { migrateDb } from '@/db/schema';
 
 type Params = SQLInputValue[] | [Record<string, SQLInputValue>];
 
-export async function createTestDb(): Promise<SQLiteDatabase> {
+/** migrate: false deja la base vacía, para simular versiones viejas de la app. */
+export async function createTestDb({ migrate = true } = {}): Promise<SQLiteDatabase> {
   const raw = new DatabaseSync(':memory:');
   const db = {
     execAsync: async (sql: string) => raw.exec(sql),
@@ -32,6 +33,6 @@ export async function createTestDb(): Promise<SQLiteDatabase> {
       db.withTransactionAsync(() => fn(db)),
   };
   const typed = db as unknown as SQLiteDatabase;
-  await migrateDb(typed);
+  if (migrate) await migrateDb(typed);
   return typed;
 }

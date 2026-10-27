@@ -6,7 +6,7 @@ export const DATABASE_NAME = 'mispasajeros.db';
  * Migraciones versionadas con PRAGMA user_version. Cada APK nuevo se instala encima
  * del anterior: NUNCA modificar una migración ya publicada, solo agregar la siguiente.
  */
-const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
+export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
   // 1 — Etapa 1. Incluye pagos y papelera (voided_at) para no rehacer la base en la Etapa 2.
   async (db) => {
     await db.execAsync(`
@@ -81,6 +81,14 @@ const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
         created_at TEXT NOT NULL
       );
       CREATE INDEX idx_payments_ticket ON payments (ticket_id);
+    `);
+  },
+
+  // 2 — Boleto estilo talonario: subtítulo del negocio y línea de recorridos.
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE profile ADD COLUMN tagline TEXT NOT NULL DEFAULT '';
+      ALTER TABLE profile ADD COLUMN routes TEXT NOT NULL DEFAULT '';
     `);
   },
 ];
