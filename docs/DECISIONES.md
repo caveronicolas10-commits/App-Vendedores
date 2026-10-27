@@ -131,6 +131,20 @@ Las reglas de formato se marcan en rojo mientras se escribe y no dejan guardar.
   Sin texto: últimos emitidos primero.
 - Lista del día: filtro local por nombre o apellido, DNI o número de boleto (`#12`, `0012`).
 
+## Papelera
+
+- **Anular** (botón rojo al pie del detalle del boleto, con confirmación) manda el boleto con
+  sus pagos a la papelera (`tickets.voided_at`). Deja de aparecer en calendario, lista del día,
+  búsqueda, ficha del cliente y avisos de DNI.
+- La papelera está en **Ajustes → Papelera** (con contador) y muestra los días que le quedan a
+  cada boleto (naranja; rojo con 3 días o menos). Cada uno se puede **restaurar** con sus pagos.
+- A los **30 días** de anulado se borra definitivamente con sus pagos. Se revisa cada vez que se
+  abre la app (`purgeExpiredTrash` en el arranque de la base).
+- El número del boleto borrado **nunca se reutiliza**.
+- Un boleto anulado se puede abrir (desde la papelera) pero no editar ni enviar; muestra un aviso
+  y el botón "Restaurar boleto".
+- No hay "vaciar papelera" ni borrado manual: solo el automático de los 30 días.
+
 ## Calidad
 
 - `npm run check` corre typecheck, lint y las pruebas automáticas (`tests/`). Se corre antes de

@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { normalize, nowIso } from '@/lib/format';
+import { trashCutoff } from '@/lib/trash';
 import { cleanDni, cleanPhone } from '@/lib/validate';
 import type { Payment, PaymentMethod, Ticket, TicketInput } from './types';
 
@@ -267,6 +268,53 @@ export async function searchTickets(db: SQLiteDatabase, query: string): Promise<
     `${base} AND t.last_name_norm LIKE ? ${order}`,
     `%${normalize(q)}%`,
   );
+}
+
+/** Anula el boleto: va a la papelera con sus pagos. El número no se reutiliza nunca. */
+export async function voidTicket(db: SQLiteDatabase, id: number, now: Date = new Date()) {
+  await db.runAsync(
+    `UPDATE tickets SET voided_at = ?, updated_at = ? WHERE id = ? AND voided_at IS NULL`,
+    now.toISOString(),
+    now.toISOString(),
+    id,
+  );
+}
+
+/** Saca el boleto de la papelera, con sus pagos como estaban. */
+export async function restoreTicket(db: SQLiteDatabase, id: number) {
+  await db.runAsync(
+    `UPDATE tickets SET voided_at = NULL, updated_at = ? WHERE id = ?`,
+    nowIso(),
+    id,
+  );
+}
+
+/** Boletos en la papelera, los anulados más recientemente primero. */
+export async function listTrash(db: SQLiteDatabase): Promise<Ticket[]> {
+  return db.getAllAsync<Ticket>(
+    `SELECT ${TICKET_COLUMNS} FROM tickets t
+      WHERE t.voided_at IS NOT NULL
+      ORDER BY t.voided_at DESC`,
+  );
+}
+
+export async function countTrash(db: SQLiteDatabase): Promise<number> {
+  const row = await db.getFirstAsync<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM tickets WHERE voided_at IS NOT NULL`,
+  );
+  return row?.n ?? 0;
+}
+
+/**
+ * Borra definitivamente los anulados hace más de 30 días (sus pagos se borran en cascada).
+ * Se corre cada vez que se abre la app. Devuelve cuántos borró.
+ */
+export async function purgeExpiredTrash(db: SQLiteDatabase, now: Date = new Date()) {
+  const result = await db.runAsync(
+    `DELETE FROM tickets WHERE voided_at IS NOT NULL AND voided_at <= ?`,
+    trashCutoff(now),
+  );
+  return result.changes;
 }
 
 export type DaySummary = {

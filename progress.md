@@ -23,8 +23,8 @@ celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1
    la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
    el chat del pasajero con la imagen (eso no funciona en Expo Go).
    - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
-3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**, papelera, respaldo y
-   pantalla de respaldo cada 7 días. Ya hechos por adelantado: pagos, calendario y lista del día.
+3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**, respaldo y
+   pantalla de respaldo cada 7 días. Ya hechos: pagos, calendario, lista del día y papelera (feature 16).
 
 ---
 
@@ -34,7 +34,7 @@ celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 43 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 50 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -203,11 +203,25 @@ muestra logo y nombre del negocio.
 - ⏳ Falta ver la imagen real en el celular (líneas punteadas: Android puede dibujarlas
   continuas) y probar el envío.
 
+### 16. Papelera ✅ 🧪 ⏳ (Etapa 2)
+- Pedido del usuario (2026-10-27). Sin migración: `tickets.voided_at` y el borrado en cascada
+  de pagos existían desde la migración 1.
+- Detalle del boleto: "Anular boleto" (rojo, con confirmación) → papelera. Un boleto anulado
+  muestra aviso con los días que le quedan y "Restaurar boleto"; no se edita ni se envía.
+- `src/app/papelera.tsx` (Ajustes → Papelera, con contador): tarjetas con días restantes
+  (naranja, rojo con ≤ 3) y botón "Restaurar".
+- Borrado automático a los 30 días al abrir la app (`purgeExpiredTrash` en `initDb` del layout
+  raíz). Lógica de fechas en `src/lib/trash.ts`.
+- 🧪 `tests/trash.test.ts` (7): anulado no aparece en búsqueda/calendario/día/cliente/avisos de
+  DNI; orden de la papelera; restaurar con pagos y número; borrado a los 30 días (no antes) con
+  sus pagos; no toca activos; número no reutilizado; días restantes.
+- ⏳ Falta que el usuario la pruebe en el celular.
+
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 43 pruebas en 13 grupos, todas pasando (2026-10-27):
+`npm test` — 50 pruebas en 14 grupos, todas pasando (2026-10-27):
 
 | Archivo | Grupos |
 |---|---|
@@ -215,6 +229,7 @@ muestra logo y nombre del negocio.
 | `tests/dni-check.test.ts` | avisos de DNI repetido · comparación de nombres |
 | `tests/format-validate.test.ts` | formatos · validaciones |
 | `tests/agenda.test.ts` | calendario · viajes del día · celular para WhatsApp |
+| `tests/trash.test.ts` | papelera |
 
 Regla: toda lógica nueva de base o validación lleva su prueba.
 
@@ -242,3 +257,4 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 - Animaciones (feature 15): entrada con logo/micro mientras carga el perfil (mínimo 600 ms, sin
   esperas fijas; `intro-overlay.tsx` reemplaza la pantalla de inicio nativa) y fundido entre
   Calendario y Clientes con rebote del ícono activo (`tab-bar.tsx`). ⏳ Falta verlas en el celular.
+- Papelera (feature 16), primera pieza restante de la Etapa 2.

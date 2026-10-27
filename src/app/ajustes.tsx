@@ -1,14 +1,27 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Section, type IconName } from '@/components/ui';
+import { countTrash } from '@/db/tickets';
 import { useProfile } from '@/lib/profile-context';
 import { colors, tint } from '@/lib/theme';
+import { TRASH_DAYS } from '@/lib/trash';
 
 export default function Ajustes() {
+  const db = useSQLiteContext();
   const { profile, accent } = useProfile();
+  const [trash, setTrash] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      countTrash(db).then(setTrash);
+    }, [db]),
+  );
+
   if (!profile) return null;
 
   return (
@@ -32,8 +45,23 @@ export default function Ajustes() {
         </Pressable>
       </Section>
 
+      <Section title="Datos">
+        <Pressable onPress={() => router.push('/papelera')} style={styles.item}>
+          <Ionicons name="trash-outline" size={22} color={accent} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.itemTitle, { color: colors.text }]}>Papelera</Text>
+            <Text style={styles.meta}>Boletos anulados, se borran a los {TRASH_DAYS} días</Text>
+          </View>
+          {trash > 0 ? (
+            <View style={[styles.count, { backgroundColor: tint(accent, 0.9) }]}>
+              <Text style={[styles.countText, { color: accent }]}>{trash}</Text>
+            </View>
+          ) : null}
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </Pressable>
+      </Section>
+
       <Section title="Próximamente">
-        <Upcoming icon="trash-outline" title="Papelera" text="Boletos anulados (30 días)" />
         <Upcoming
           icon="cloud-upload-outline"
           title="Respaldo"
@@ -90,5 +118,7 @@ const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   itemTitle: { fontSize: 16, fontWeight: '600' },
+  count: { minWidth: 26, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  countText: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
   version: { textAlign: 'center', color: colors.muted, fontSize: 13, marginTop: 8 },
 });

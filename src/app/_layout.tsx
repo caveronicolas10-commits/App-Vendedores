@@ -1,17 +1,25 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+
 import { IntroOverlay } from '@/components/intro-overlay';
 import { DATABASE_NAME, migrateDb } from '@/db/schema';
+import { purgeExpiredTrash } from '@/db/tickets';
 import { ProfileProvider, useProfile } from '@/lib/profile-context';
 import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Al abrir la app: actualiza la base y borra los anulados hace más de 30 días. */
+async function initDb(db: SQLiteDatabase) {
+  await migrateDb(db);
+  await purgeExpiredTrash(db);
+}
+
 export default function RootLayout() {
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDb}>
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDb}>
       <ProfileProvider>
         <RootStack />
       </ProfileProvider>
@@ -53,6 +61,7 @@ function AppStack({ hasProfile }: { hasProfile: boolean }) {
         <Stack.Screen name="cliente/[id]" options={{ title: 'Cliente' }} />
         <Stack.Screen name="perfil" options={{ title: 'Perfil del negocio' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+        <Stack.Screen name="papelera" options={{ title: 'Papelera' }} />
       </Stack.Protected>
       <Stack.Protected guard={!hasProfile}>
         <Stack.Screen name="bienvenida" options={{ title: 'Bienvenido' }} />
