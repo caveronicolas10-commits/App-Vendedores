@@ -4,6 +4,8 @@
 
 App Android para vendedores de pasajes de micro. Todo en español (UI, comentarios, docs).
 
+- **Al empezar una sesión, leer `progress.md`** (estado, próximos pasos, builds). Actualizarlo
+  con cada feature, prueba (automática o del usuario en el celular), build o decisión.
 - Reglas de negocio acordadas: `docs/DECISIONES.md`. Si cambia una regla, actualizarlo en el
   mismo cambio.
 - Antes de dar algo por terminado: `npm run check` (typecheck + lint + pruebas en `tests/`).
