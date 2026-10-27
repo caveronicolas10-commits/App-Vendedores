@@ -150,6 +150,36 @@ describe('clientes', () => {
   });
 });
 
+describe('agenda', () => {
+  it('resumen por día: pasajeros, pagados y con saldo', async () => {
+    await tickets.createTicket(db, BASE, pay(45000));
+    await tickets.createTicket(db, BASE, pay(10000));
+    await tickets.createTicket(db, BASE, []);
+    await tickets.createTicket(db, { ...BASE, departure_date: '2026-10-30' }, pay(45000));
+    await tickets.createTicket(db, { ...BASE, departure_date: '2026-12-01' }, []);
+    const days = await tickets.getDaySummaries(db, '2026-10-01', '2026-10-31');
+    assert.deepEqual(
+      days.map((d) => ({ ...d })),
+      [
+        { date: '2026-10-25', passengers: 3, paid: 1, owing: 2 },
+        { date: '2026-10-30', passengers: 1, paid: 1, owing: 0 },
+      ],
+    );
+  });
+
+  it('lista del día ordenada por hora y apellido', async () => {
+    await tickets.createTicket(db, { ...BASE, last_name: 'Zárate', departure_time: '08:00' }, []);
+    await tickets.createTicket(db, { ...BASE, last_name: 'Álvarez' }, []);
+    await tickets.createTicket(db, { ...BASE, last_name: 'Benítez', departure_time: '08:00' }, []);
+    await tickets.createTicket(db, { ...BASE, departure_date: '2026-10-26' }, []);
+    const list = await tickets.listTicketsByDate(db, '2026-10-25');
+    assert.deepEqual(
+      list.map((t) => t.last_name),
+      ['Benítez', 'Zárate', 'Álvarez'],
+    );
+  });
+});
+
 describe('búsqueda', () => {
   beforeEach(async () => {
     await tickets.createTicket(db, BASE, []);

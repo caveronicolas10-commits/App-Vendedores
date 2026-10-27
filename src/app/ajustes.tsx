@@ -65,7 +65,7 @@ function Upcoming({
 }) {
   return (
     <View style={[styles.item, !last && styles.itemBorder]}>
-      <Ionicons name={icon} size={22} color="#B8BEC6" />
+      <Ionicons name={icon} size={22} color={colors.faint} />
       <View style={{ flex: 1 }}>
         <Text style={[styles.itemTitle, { color: colors.muted }]}>{title}</Text>
         <Text style={styles.meta}>{text}</Text>
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   business: { fontSize: 17, fontWeight: '700', color: colors.text },
   meta: { fontSize: 14, color: colors.muted, marginTop: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  itemBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   itemTitle: { fontSize: 16, fontWeight: '600' },
   version: { textAlign: 'center', color: colors.muted, fontSize: 13, marginTop: 8 },
 });

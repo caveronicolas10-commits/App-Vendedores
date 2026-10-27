@@ -39,6 +39,13 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
+      ],
+      "expo-build-properties",
+      [
+        "react-native-share",
+        {
+          "android": ["com.whatsapp", "com.whatsapp.w4b"]
+        }
       ]
     ],
     "experiments": {

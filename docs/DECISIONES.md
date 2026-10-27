@@ -14,12 +14,43 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 - El logo se guarda dentro de la base (como imagen PNG codificada), para que el respaldo sea un
   solo archivo.
 
+## Diseño y navegación
+
+- Referencia visual: carpetas `screen_principal_and_calendar` y `screen_for_day` (en
+  `OneDrive\Escritorio\MisPasajes`), estilo "MisPasajes": fondo claro, tarjetas blancas,
+  textos azul marino `#0F2942`, verde/naranja/rojo para estados de pago.
+- **El color del perfil tiñe toda la app** (botones, calendario, +, filtros); por defecto
+  `#0066FF`, el azul del diseño. El resto de la paleta es fija (`src/lib/theme.ts`).
+- Encabezado de las pantallas principales: **logo y nombre del negocio** (si no hay logo, ícono
+  de micro), lupa (todos los boletos) y menú ⋮ (Todos los boletos, Perfil, Ajustes).
+- Barra inferior: **Calendario · (+) emitir · Clientes**.
+- Pantalla principal = **calendario mensual** (lunes a domingo). Puntos por día: verde = hay
+  pasajeros pagados, naranja = hay saldos por cobrar. Días pasados: gris si todo está pagado,
+  naranja si quedó saldo. Hoy va en un círculo del color del perfil. Se cambia de mes con las
+  flechas, deslizando o tocando el nombre del mes.
+- Tocar un día abre la **lista de pasajeros del día**: búsqueda (nombre, DNI o N° de boleto),
+  filtros Todos / Cobrados / Con saldo con contador, tarjetas con trayecto, salida, asiento y
+  estado de pago. Si ese día hay más de un viaje, se separan por viaje (origen → destino · hora).
+  Un día vacío ofrece "Emitir boleto para este día" con la fecha ya cargada.
+- El dato opcional del boleto se sigue llamando **"Asiento"** (no "Categoría").
+
+## WhatsApp
+
+- El botón **WhatsApp** abre el chat del pasajero (su celular del boleto) **con la imagen del
+  boleto adjunta**. Usa `react-native-share` (nativo): funciona en el APK, **no en Expo Go**.
+- Si no se puede (Expo Go, sin celular cargado, número incompleto, sin WhatsApp instalado), abre
+  el menú de compartir para elegir el contacto a mano.
+- El celular se convierte al formato de WhatsApp (`src/lib/phone.ts`): Argentina → 549 +
+  característica + número, sacando 0 y 15. Con "+" se respeta el código de país.
+- En el detalle del boleto hay además **Compartir** (menú de Android, para cualquier contacto).
+
 ## Perfil
 
 - Se completa en el primer arranque; sin perfil solo se ve la pantalla de bienvenida.
 - Obligatorios: nombre del negocio, nombre del vendedor, celular, título del documento
   (por defecto "Boleto"). Opcionales: alias de cobro, logo, texto final.
-- Color principal a elegir entre 10 colores fijos; también tiñe la app.
+- Color principal a elegir entre 10 colores fijos (el primero, `#0066FF`, es el del diseño);
+  tiñe la app y el boleto.
 - Es editable desde Ajustes. Al reenviar un boleto se dibuja con el perfil **actual**.
 
 ## Boleto
@@ -29,7 +60,7 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 - El boleto guarda una **copia** de los datos del pasajero tal como se escribieron. Editar la
   ficha del cliente no cambia boletos ya emitidos.
 - Cada boleto se escribe completo: **no hay autocompletado** desde la ficha del cliente.
-- Se comparte como **imagen PNG** (botón "Enviar boleto"). El PDF se quitó a pedido.
+- Se envía como **imagen PNG** (ver "WhatsApp"). El PDF se quitó a pedido.
 - La imagen lleva un marco gris opaco: WhatsApp convierte las transparencias en negro.
 - Muestra total, pagado y saldo; con saldo 0 aparece el sello **PAGADO**.
 
@@ -82,9 +113,10 @@ Las reglas de formato se marcan en rojo mientras se escribe y no dejan guardar.
 
 ## Búsqueda
 
-- Un solo campo: apellido (parcial, sin tildes), DNI (desde 1 número, parcial) o fecha de
-  salida (`25/10` cualquier año, `25/10/2026` exacta).
-- Sin texto: últimos emitidos primero.
+- "Todos los boletos" (lupa del encabezado): apellido (parcial, sin tildes), DNI (desde 1
+  número, parcial) o fecha de salida (`25/10` cualquier año, `25/10/2026` exacta).
+  Sin texto: últimos emitidos primero.
+- Lista del día: filtro local por nombre o apellido, DNI o número de boleto (`#12`, `0012`).
 
 ## Calidad
 

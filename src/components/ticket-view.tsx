@@ -1,4 +1,4 @@
-import type { ComponentRef, Ref } from 'react';
+import { useRef, type ComponentRef, type Ref } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { SEX_LABELS, type Profile, type Ticket } from '@/db/types';
@@ -16,26 +16,38 @@ export const TICKET_WIDTH = 360;
 
 export type TicketViewRef = ComponentRef<typeof View>;
 
-type Props = { ticket: Ticket; profile: Profile; ref?: Ref<TicketViewRef> };
+type Props = {
+  ticket: Ticket;
+  profile: Profile;
+  ref?: Ref<TicketViewRef>;
+  /** Se llama cuando el boleto ya está dibujado (y el logo cargado): se puede capturar. */
+  onReady?: () => void;
+};
 
 /**
  * Diseño único del boleto. Se dibuja siempre con el perfil actual; los datos del
  * pasajero y el precio salen del boleto guardado.
  */
-export function TicketView({ ticket, profile, ref }: Props) {
+export function TicketView({ ticket, profile, ref, onReady }: Props) {
   const color = profile.primary_color;
   const balance = Math.max(ticket.price - ticket.paid, 0);
   const isPaid = balance === 0;
   const sex = ticket.sex ? SEX_LABELS[ticket.sex] : '';
+  // Pendientes antes de poder capturar: el dibujado y, si hay, el logo.
+  const pending = useRef(profile.logo ? 2 : 1);
+  const done = () => {
+    pending.current -= 1;
+    if (pending.current === 0) onReady?.();
+  };
 
   return (
-    <View ref={ref} collapsable={false} style={styles.frame}>
+    <View ref={ref} collapsable={false} style={styles.frame} onLayout={done}>
       <View style={styles.ticket}>
         {/* Encabezado */}
         <View style={[styles.header, { backgroundColor: color }]}>
           {profile.logo ? (
             <View style={styles.logoBox}>
-              <Image source={{ uri: profile.logo }} style={styles.logo} />
+              <Image source={{ uri: profile.logo }} style={styles.logo} onLoadEnd={done} />
             </View>
           ) : null}
           <View style={{ flex: 1 }}>

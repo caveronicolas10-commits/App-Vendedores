@@ -1,0 +1,53 @@
+import type { Ticket } from '@/db/types';
+import { normalize } from './format';
+
+export type PayStatus = 'paid' | 'partial' | 'unpaid';
+
+/** Pagado (saldo 0), seña (pagó algo) o sin pago. */
+export function payStatus(t: Pick<Ticket, 'price' | 'paid'>): PayStatus {
+  if (t.price - t.paid <= 0) return 'paid';
+  return t.paid > 0 ? 'partial' : 'unpaid';
+}
+
+export type Trip = {
+  key: string;
+  departure_time: string;
+  origin: string;
+  destination: string;
+  tickets: Ticket[];
+};
+
+/**
+ * No existe la entidad "viaje": un viaje es fecha + origen + destino + hora de salida.
+ * Agrupa los boletos de un mismo día respetando el orden en que vienen.
+ */
+export function groupTrips(tickets: Ticket[]): Trip[] {
+  const trips = new Map<string, Trip>();
+  for (const t of tickets) {
+    const key = `${t.departure_time}|${normalize(t.origin)}|${normalize(t.destination)}`;
+    let trip = trips.get(key);
+    if (!trip) {
+      trip = {
+        key,
+        departure_time: t.departure_time,
+        origin: t.origin,
+        destination: t.destination,
+        tickets: [],
+      };
+      trips.set(key, trip);
+    }
+    trip.tickets.push(t);
+  }
+  return [...trips.values()];
+}
+
+/** Filtro local de la lista del día: nombre, apellido, DNI o número de boleto. */
+export function matchesQuery(t: Ticket, query: string): boolean {
+  const q = normalize(query).replace(/^#/, '');
+  if (!q) return true;
+  const digits = q.replace(/[.\s-]/g, '');
+  if (/^\d+$/.test(digits)) {
+    return t.dni.includes(digits) || String(t.number) === String(Number(digits));
+  }
+  return normalize(`${t.first_name} ${t.last_name}`).includes(q);
+}

@@ -81,6 +81,11 @@ export function fromTime(hhmm: string): Date {
   return d;
 }
 
+/** DNI argentino con puntos: "32456789" -> "32.456.789". Otros documentos quedan igual. */
+export function formatDni(dni: string): string {
+  return /^\d{7,8}$/.test(dni) ? dni.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : dni;
+}
+
 export function formatTicketNumber(n: number): string {
   return `N° ${pad(n, 4)}`;
 }

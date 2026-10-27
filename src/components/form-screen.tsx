@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '@/lib/theme';
+import { colors, shadows } from '@/lib/theme';
 
 /** Pantalla con scroll que se corre cuando aparece el teclado, y botones fijos abajo. */
 export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -29,8 +29,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     backgroundColor: colors.card,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    boxShadow: shadows.bar,
     flexDirection: 'row',
     gap: 10,
   },

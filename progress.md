@@ -11,21 +11,21 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-10-27)
 
-**Etapa 1 (Base): código completo, probado en Expo Go. Primer APK compilado (v1.0.0).**
-
-En curso: prueba de actualización de APK (que una versión nueva instalada encima conserve los
-datos).
+**Etapa 1 (Base) completa. Rediseño "MisPasajes" implementado (calendario, lista del día,
+WhatsApp directo): falta que el usuario lo pruebe en el celular.** APK v1.0.0 compilado (con
+el diseño anterior).
 
 ### Próximos pasos
 
-1. [ ] El usuario instala el APK v1.0.0, carga perfil y 2–3 boletos (con seña, pagado y sin
-   pago) y envía uno por WhatsApp.
-2. [ ] Subir `version` a `1.0.1` en `app.json`, compilar y que el usuario lo instale **encima**
-   (sin desinstalar). Verificar que perfil, boletos y pagos sigan, y que Ajustes diga 1.0.1.
-3. [ ] Diseño: el usuario tiene una referencia visual para adaptar boleto y app (se trabaja en
-   Expo Go, sin compilar).
-4. [ ] Etapa 2 (Control): agenda por día, lista del día con CSV, papelera, respaldo y pantalla
-   de respaldo cada 7 días. Los pagos ya están hechos (se adelantaron).
+1. [ ] El usuario prueba el rediseño en Expo Go (ver "Feature 10" abajo) y pide ajustes.
+2. [ ] Compilar APK **v1.0.1** con el rediseño e instalarlo **encima** del v1.0.0 (sin
+   desinstalar): verifica a la vez que se conservan los datos y que el botón WhatsApp abre el
+   chat del pasajero con la imagen (eso no funciona en Expo Go).
+   - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
+3. [ ] El boleto (imagen) todavía tiene el diseño anterior: la referencia no lo incluye.
+   Preguntar si quiere adaptarlo.
+4. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**, papelera, respaldo y
+   pantalla de respaldo cada 7 días. Ya hechos por adelantado: pagos, calendario y lista del día.
 
 ---
 
@@ -34,8 +34,8 @@ datos).
 | Qué | Cómo |
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
-| Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5**. La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 31 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
+| Verificar | `npm run check` (typecheck + lint + 42 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -56,7 +56,7 @@ datos).
 | Expo SDK | 58 (React Native 0.88, React 19.3, Expo Router 58) |
 | Node / npm | 24.16 / 11.13 |
 | Base de datos | `expo-sqlite`, archivo `mispasajeros.db`, `PRAGMA user_version = 1` |
-| Librerías principales | expo-sqlite, expo-router, react-native-view-shot (PNG), expo-sharing, expo-image-picker, expo-image-manipulator (logo), @react-native-community/datetimepicker, expo-file-system |
+| Librerías principales | expo-sqlite, expo-router, react-native-view-shot (PNG), expo-sharing, expo-image-picker, expo-image-manipulator (logo), @react-native-community/datetimepicker, expo-file-system, react-native-share (WhatsApp directo, solo APK), expo-build-properties |
 | Pruebas | Runner nativo de Node (`node --test`) con `node:sqlite` en memoria (`tests/sqlite.ts` imita la API de expo-sqlite) |
 
 ---
@@ -149,15 +149,59 @@ celular · ⏳ pendiente de probar en el celular
 
 ---
 
+## Features — Rediseño "MisPasajes" (2026-10-27)
+
+Referencia del usuario: `screen_principal_and_calendar` y `screen_for_day` (capturas + HTML +
+`DESIGN.md`). Decisiones (preguntadas al usuario): color del perfil tiñe toda la app; WhatsApp
+abre el chat del pasajero con la imagen; el campo sigue llamándose "Asiento"; el encabezado
+muestra logo y nombre del negocio.
+
+### 10. Navegación y estilo ✅ ⏳
+- Barra inferior propia (`src/components/tab-bar.tsx`): Calendario · (+) · Clientes. El (+)
+  sobresale de la barra: el contenedor incluye esa franja porque en Android lo que sale del
+  contenedor no recibe toques.
+- Encabezado propio (`app-header.tsx`): logo/nombre del negocio, lupa → "Todos los boletos",
+  menú ⋮ → Todos los boletos / Perfil / Ajustes. Ajustes dejó de ser pestaña.
+- Paleta y sombras en `src/lib/theme.ts`; componentes base restilizados (`ui.tsx`); encabezados
+  de pantallas en fondo claro con título azul marino.
+- ⏳ Falta que el usuario lo vea en el celular.
+
+### 11. Calendario (pantalla principal) ✅ 🧪 ⏳
+- `month-calendar.tsx` + `getDaySummaries` (cuenta pasajeros, pagados y con saldo por día).
+- Puntos verde/naranja; días pasados en gris (naranja si quedó saldo); hoy en círculo del color
+  del perfil; flechas, deslizar o selector de mes/año; botón "Hoy".
+- 🧪 "calendario" (3: octubre 2026, febrero 2027, nombres y cambio de año), "resumen por día".
+
+### 12. Lista de pasajeros del día ✅ 🧪 ⏳
+- `src/app/dia/[fecha].tsx`: búsqueda (nombre, DNI, N° boleto), filtros Todos / Cobrados /
+  Con saldo con contador, tarjetas `passenger-card.tsx`, separación por viaje si hay más de uno,
+  día vacío con "Emitir boleto para este día" (pre-carga la fecha).
+- 🧪 "lista del día ordenada por hora y apellido", "viajes del día" (estado de pago, agrupar
+  viajes, filtro).
+
+### 13. WhatsApp directo al pasajero ✅ 🧪 ⏳ (solo APK)
+- `src/lib/share.ts` + `react-native-share` (plugin con `expo-build-properties` para que
+  Android 11+ vea `com.whatsapp` y `com.whatsapp.w4b`). Se carga solo si el módulo nativo existe
+  (`TurboModuleRegistry.get('RNShare')`): en Expo Go cae al menú de compartir.
+- Desde listas, el boleto se dibuja fuera de pantalla (`ticket-sender.tsx`) y se captura cuando
+  `TicketView` avisa `onReady` (dibujado + logo cargado).
+- Detalle del boleto: botones **Compartir** y **WhatsApp**.
+- 🧪 "celular para WhatsApp" (números argentinos con 0/15/+54, extranjeros, incompletos).
+  🐛 Las pruebas detectaron que "15 2345 6789" se aceptaba como número válido: corregido.
+- ⏳ Verificar en el APK v1.0.1 que abre el chat correcto con la imagen adjunta.
+
+---
+
 ## Pruebas automáticas
 
-`npm test` — 31 pruebas en 9 grupos, todas pasando (2026-10-27):
+`npm test` — 42 pruebas en 13 grupos, todas pasando (2026-10-27):
 
 | Archivo | Grupos |
 |---|---|
-| `tests/db.test.ts` | base y perfil · boletos · pagos · clientes · búsqueda |
+| `tests/db.test.ts` | base y perfil · boletos · pagos · clientes · agenda · búsqueda |
 | `tests/dni-check.test.ts` | avisos de DNI repetido · comparación de nombres |
 | `tests/format-validate.test.ts` | formatos · validaciones |
+| `tests/agenda.test.ts` | calendario · viajes del día · celular para WhatsApp |
 
 Regla: toda lógica nueva de base o validación lleva su prueba.
 
@@ -178,3 +222,6 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 
 ### 2026-10-27
 - Se crea este `progress.md` a pedido del usuario.
+- Rediseño según la referencia del usuario (features 10–13). Se adelantan de la Etapa 2 el
+  calendario y la lista del día. Nuevas dependencias: `react-native-share`,
+  `expo-build-properties`.

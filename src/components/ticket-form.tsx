@@ -57,6 +57,8 @@ type Props = {
   /** Al editar: el boleto y sus pagos. */
   initial?: TicketInput & { id: number };
   initialPayments?: PaymentDraft[];
+  /** Al emitir: fecha de salida ya elegida (desde el calendario). */
+  initialDate?: string;
   submitLabel: string;
   onSubmit: (input: TicketInput, payments: PaymentDraft[]) => Promise<void>;
 };
@@ -75,14 +77,20 @@ function confirm(title: string, message: string, okText: string) {
   );
 }
 
-export function TicketForm({ initial, initialPayments = [], submitLabel, onSubmit }: Props) {
+export function TicketForm({
+  initial,
+  initialPayments = [],
+  initialDate,
+  submitLabel,
+  onSubmit,
+}: Props) {
   const db = useSQLiteContext();
   const { accent } = useProfile();
   const isNew = !initial;
   const [form, setForm] = useState<FormState>(() =>
     initial
       ? { ...initial, seat: initial.seat ?? '', price: moneyInput(String(initial.price)) }
-      : EMPTY,
+      : { ...EMPTY, departure_date: initialDate ?? null },
   );
   // Alta: un solo pago opcional. Edición: lista completa de pagos.
   const [payAmount, setPayAmount] = useState('');

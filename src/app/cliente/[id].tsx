@@ -4,11 +4,13 @@ import { useCallback, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
-import { TicketRow } from '@/components/ticket-row';
-import { Button, Chips, Field, InfoRow, Section } from '@/components/ui';
+import { PassengerCard } from '@/components/passenger-card';
+import { useTicketSender } from '@/components/ticket-sender';
+import { Button, Chips, Field, InfoRow, Section, styles as uiStyles } from '@/components/ui';
 import { dniTakenByOther, getClient, updateClient } from '@/db/clients';
 import { listTicketsByClient } from '@/db/tickets';
 import { SEX_LABELS, type Client, type Sex, type Ticket } from '@/db/types';
+import { formatDni } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { dniError, lettersError, phoneError } from '@/lib/validate';
 
@@ -30,6 +32,7 @@ export default function ClienteFicha() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string | null>>>({});
   const [saving, setSaving] = useState(false);
+  const sender = useTicketSender();
 
   const load = useCallback(async () => {
     setClient(await getClient(db, Number(id)));
@@ -161,11 +164,12 @@ export default function ClienteFicha() {
 
   return (
     <FormScreen>
-      <Stack.Screen options={{ title: `${client.last_name}, ${client.first_name}` }} />
+      <Stack.Screen options={{ title: `${client.first_name} ${client.last_name}` }} />
+      {sender.element}
       <Section title="Datos">
         <InfoRow label="Apellido" value={client.last_name} />
         <InfoRow label="Nombre" value={client.first_name} />
-        <InfoRow label="DNI" value={client.dni} />
+        <InfoRow label="DNI" value={formatDni(client.dni)} />
         <InfoRow label="Contacto" value={client.phone || '—'} />
         <InfoRow label="Nacionalidad" value={client.nationality || '—'} />
         <InfoRow label="Sexo" value={client.sex ? SEX_LABELS[client.sex] : '—'} />
@@ -190,19 +194,17 @@ export default function ClienteFicha() {
         </View>
       </Section>
 
-      <Text
-        style={{
-          fontSize: 13,
-          fontWeight: '700',
-          color: colors.muted,
-          marginBottom: 8,
-          marginLeft: 4,
-        }}>
-        BOLETOS ({tickets.length})
-      </Text>
-      <View style={{ gap: 10 }}>
+      <Text style={uiStyles.sectionTitle}>Boletos ({tickets.length})</Text>
+      <View style={{ gap: 12 }}>
         {tickets.map((t) => (
-          <TicketRow key={t.id} ticket={t} onPress={() => router.push(`/boleto/${t.id}`)} />
+          <PassengerCard
+            key={t.id}
+            ticket={t}
+            showDate
+            onOpen={() => router.push(`/boleto/${t.id}`)}
+            onWhatsApp={() => sender.send(t, 'whatsapp')}
+            sending={sender.sendingId === t.id}
+          />
         ))}
       </View>
     </FormScreen>

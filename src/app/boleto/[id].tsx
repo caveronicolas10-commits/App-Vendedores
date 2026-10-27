@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -8,9 +8,10 @@ import { TICKET_WIDTH, TicketView, type TicketViewRef } from '@/components/ticke
 import { Button } from '@/components/ui';
 import { getTicket } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
+import { formatTicketNumber } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
-import { shareTicketPng } from '@/lib/share';
-import { colors } from '@/lib/theme';
+import { captureTicket, sendToWhatsApp, shareImage } from '@/lib/share';
+import { colors, shadows } from '@/lib/theme';
 
 /** Ancho del boleto con su marco (ver TicketView). */
 const FRAMED_WIDTH = TICKET_WIDTH + 24;
@@ -20,7 +21,7 @@ export default function BoletoDetalle() {
   const { profile } = useProfile();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [ticket, setTicket] = useState<Ticket | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'whatsapp' | 'share' | null>(null);
   const [height, setHeight] = useState(0);
   const ticketRef = useRef<TicketViewRef>(null);
   const { width } = useWindowDimensions();
@@ -37,19 +38,23 @@ export default function BoletoDetalle() {
   // En pantallas angostas el boleto se achica solo en la vista previa; la imagen sale completa.
   const scale = Math.min(1, (width - 8) / FRAMED_WIDTH);
 
-  const send = async () => {
-    setBusy(true);
+  const send = async (mode: 'whatsapp' | 'share') => {
+    if (!ticketRef.current) return;
+    setBusy(mode);
     try {
-      await shareTicketPng(ticketRef, ticket, profile);
+      const uri = await captureTicket(ticketRef.current, ticket, profile);
+      if (mode === 'whatsapp') await sendToWhatsApp(uri, ticket.phone);
+      else await shareImage(uri);
     } catch (e) {
       Alert.alert('No se pudo enviar', String(e));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
   return (
     <View style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: `Boleto ${formatTicketNumber(ticket.number)}` }} />
       <ScrollView contentContainerStyle={styles.content}>
         <View
           style={{
@@ -93,11 +98,22 @@ export default function BoletoDetalle() {
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
         <Button
-          title="Enviar boleto"
-          icon="share-social"
-          onPress={send}
-          loading={busy}
+          title="Compartir"
+          icon="share-social-outline"
+          variant="soft"
+          onPress={() => send('share')}
+          loading={busy === 'share'}
+          disabled={busy !== null}
           style={{ flex: 1 }}
+        />
+        <Button
+          title="WhatsApp"
+          icon="logo-whatsapp"
+          color={colors.success}
+          onPress={() => send('whatsapp')}
+          loading={busy === 'whatsapp'}
+          disabled={busy !== null}
+          style={{ flex: 1.3 }}
         />
       </View>
     </View>
@@ -120,7 +136,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     backgroundColor: colors.card,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    boxShadow: shadows.bar,
   },
 });

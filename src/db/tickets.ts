@@ -269,6 +269,46 @@ export async function searchTickets(db: SQLiteDatabase, query: string): Promise<
   );
 }
 
+export type DaySummary = {
+  date: string;
+  passengers: number;
+  /** Boletos sin saldo. */
+  paid: number;
+  /** Boletos con saldo por cobrar. */
+  owing: number;
+};
+
+/** Resumen por día de salida entre dos fechas (inclusive), para los puntos del calendario. */
+export async function getDaySummaries(
+  db: SQLiteDatabase,
+  from: string,
+  to: string,
+): Promise<DaySummary[]> {
+  return db.getAllAsync<DaySummary>(
+    `SELECT departure_date AS date,
+            COUNT(*) AS passengers,
+            SUM(CASE WHEN price - paid <= 0 THEN 1 ELSE 0 END) AS paid,
+            SUM(CASE WHEN price - paid > 0 THEN 1 ELSE 0 END) AS owing
+       FROM (SELECT t.departure_date, t.price,
+                    COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.ticket_id = t.id), 0) AS paid
+               FROM tickets t
+              WHERE t.voided_at IS NULL AND t.departure_date BETWEEN ? AND ?)
+      GROUP BY departure_date`,
+    from,
+    to,
+  );
+}
+
+/** Pasajeros de un día, ordenados por viaje (hora, origen, destino) y apellido. */
+export async function listTicketsByDate(db: SQLiteDatabase, date: string): Promise<Ticket[]> {
+  return db.getAllAsync<Ticket>(
+    `SELECT ${TICKET_COLUMNS} FROM tickets t
+      WHERE t.departure_date = ? AND t.voided_at IS NULL
+      ORDER BY t.departure_time, t.origin, t.destination, t.last_name_norm, t.first_name`,
+    date,
+  );
+}
+
 export async function listTicketsByClient(db: SQLiteDatabase, clientId: number) {
   return db.getAllAsync<Ticket>(
     `SELECT ${TICKET_COLUMNS} FROM tickets t
