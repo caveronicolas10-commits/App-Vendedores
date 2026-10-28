@@ -20,6 +20,14 @@ describe('formatos', () => {
     assert.equal(f.toIsoDate(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
   });
 
+  it('celular para mostrar', () => {
+    assert.equal(f.formatPhone('1161060670'), '11 6106-0670');
+    assert.equal(f.formatPhone('3514123456'), '351 412-3456');
+    assert.equal(f.formatPhone('+5491161060670'), '+5491161060670');
+    assert.equal(f.formatPhone('12345678'), '12345678');
+    assert.equal(f.formatPhone(''), '');
+  });
+
   it('número de boleto y búsqueda sin tildes', () => {
     assert.equal(f.formatTicketNumber(7), 'N° 0007');
     assert.equal(f.normalize('  Pérez MUÑOZ '), 'perez munoz');

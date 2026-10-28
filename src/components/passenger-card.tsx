@@ -113,7 +113,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { fontSize: 16, fontWeight: '700', color: colors.strong, flexShrink: 1 },
-  number: { fontSize: 11, fontWeight: '700', color: colors.subtle },
+  // Etiquetas y número en gris medio (antes gris claro): se leían mal con sol.
+  number: { fontSize: 11, fontWeight: '700', color: colors.muted },
   dni: { fontSize: 13, fontWeight: '500', color: colors.muted, marginTop: 2 },
   box: {
     marginTop: 10,
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  rowLabel: { fontSize: 13, color: colors.subtle, fontWeight: '500' },
+  rowLabel: { fontSize: 13, color: colors.muted, fontWeight: '500' },
   rowValue: { fontSize: 13, color: colors.strong, fontWeight: '500', flexShrink: 1 },
   rowStrong: { fontWeight: '600' },
   statusRow: {

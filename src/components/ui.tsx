@@ -227,17 +227,18 @@ export function FilterChip({
   count?: number;
   selected: boolean;
   onPress: () => void;
-  /** Color del texto y del borde cuando no está elegido (ej. naranja para "Con saldo"). */
+  /** Color propio del filtro (ej. rojo para "Con saldo"); elegido, se llena con `fg`. */
   tone?: { fg: string; border: string };
 }) {
   const { accent } = useProfile();
+  const fill = tone?.fg ?? accent;
   return (
     <Pressable
       onPress={onPress}
       style={[
         styles.filter,
         tone && { borderColor: tone.border },
-        selected && { backgroundColor: accent, borderColor: accent },
+        selected && { backgroundColor: fill, borderColor: fill },
       ]}>
       <Text
         style={[

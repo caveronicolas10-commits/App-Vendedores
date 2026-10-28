@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
+import { AvisosWatcher } from '@/components/avisos-watcher';
 import { BackupWatcher } from '@/components/backup-watcher';
 import { IntroOverlay } from '@/components/intro-overlay';
 import { DATABASE_NAME, migrateDb } from '@/db/schema';
@@ -36,8 +37,9 @@ function RootStack() {
     <>
       <StatusBar style="dark" />
       {loaded ? <AppStack hasProfile={!!profile} /> : null}
-      {/* Respaldo automático a Drive y recordatorio: solo con el perfil ya cargado. */}
+      {/* Respaldo automático a Drive, recordatorio y avisos: solo con el perfil ya cargado. */}
       {loaded && profile ? <BackupWatcher /> : null}
+      {loaded && profile ? <AvisosWatcher /> : null}
       <IntroOverlay />
     </>
   );
@@ -66,6 +68,7 @@ function AppStack({ hasProfile }: { hasProfile: boolean }) {
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="papelera" options={{ title: 'Papelera' }} />
         <Stack.Screen name="respaldo" options={{ title: 'Respaldo' }} />
+        <Stack.Screen name="avisos" options={{ title: 'Avisos' }} />
       </Stack.Protected>
       <Stack.Protected guard={!hasProfile}>
         <Stack.Screen name="bienvenida" options={{ title: 'Bienvenido' }} />

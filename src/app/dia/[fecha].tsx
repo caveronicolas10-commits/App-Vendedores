@@ -99,7 +99,7 @@ export default function DiaPasajeros() {
                   count={searched.length - paidCount}
                   selected={filter === 'saldo'}
                   onPress={() => setFilter('saldo')}
-                  tone={{ fg: colors.warning, border: colors.warningBorder }}
+                  tone={{ fg: colors.danger, border: colors.dangerBorder }}
                 />
               </ScrollView>
               <View style={styles.listTitle}>

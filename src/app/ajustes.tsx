@@ -5,7 +5,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Section, type IconName } from '@/components/ui';
+import { Section } from '@/components/ui';
 import { countTrash } from '@/db/tickets';
 import { useProfile } from '@/lib/profile-context';
 import { colors, tint } from '@/lib/theme';
@@ -52,7 +52,7 @@ export default function Ajustes() {
           <Ionicons name="cloud-upload-outline" size={22} color={accent} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.itemTitle, { color: colors.text }]}>Respaldo</Text>
-            <Text style={styles.meta}>Guardar o restaurar tus datos en un archivo</Text>
+            <Text style={styles.meta}>En Google Drive o en un archivo</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.faint} />
         </Pressable>
@@ -71,39 +71,19 @@ export default function Ajustes() {
         </Pressable>
       </Section>
 
-      <Section title="Próximamente">
-        <Upcoming
-          icon="notifications-outline"
-          title="Avisos"
-          text="Resumen del día y recordatorios"
-          last
-        />
+      <Section title="Notificaciones">
+        <Pressable onPress={() => router.push('/avisos')} style={styles.item}>
+          <Ionicons name="notifications-outline" size={22} color={accent} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.itemTitle, { color: colors.text }]}>Avisos</Text>
+            <Text style={styles.meta}>Resumen del día y saldos de mañana</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </Pressable>
       </Section>
 
       <Text style={styles.version}>Mis Pasajeros · versión {Constants.expoConfig?.version}</Text>
     </ScrollView>
-  );
-}
-
-function Upcoming({
-  icon,
-  title,
-  text,
-  last,
-}: {
-  icon: IconName;
-  title: string;
-  text: string;
-  last?: boolean;
-}) {
-  return (
-    <View style={[styles.item, !last && styles.itemBorder]}>
-      <Ionicons name={icon} size={22} color={colors.faint} />
-      <View style={{ flex: 1 }}>
-        <Text style={[styles.itemTitle, { color: colors.muted }]}>{title}</Text>
-        <Text style={styles.meta}>{text}</Text>
-      </View>
-    </View>
   );
 }
 

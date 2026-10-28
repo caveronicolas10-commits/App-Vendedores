@@ -1,5 +1,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import {
+  DEFAULT_RESUMEN_TIME,
+  DEFAULT_SALDOS_TIME,
+  type AvisosConfig,
+} from '@/lib/avisos';
+
 /**
  * Valores sueltos guardados en la tabla `meta`.
  *
@@ -25,6 +31,11 @@ export const SETTINGS = {
   firstOpenAt: 'first_open_at',
   /** "Recordarme mañana": fecha (AAAA-MM-DD) desde la que el recordatorio vuelve a salir. */
   reminderSnoozedUntil: 'backup_reminder_snoozed_until',
+  /** Avisos: hora "HH:MM" o "off". Sin valor = encendido a la hora por defecto. */
+  avisoResumen: 'aviso_resumen',
+  avisoSaldos: 'aviso_saldos',
+  /** "1" si ya se pidió el permiso de notificaciones al abrir la app (se pide una sola vez). */
+  avisoPermissionAsked: 'aviso_permission_asked',
 } as const;
 
 export type SettingKey = (typeof SETTINGS)[keyof typeof SETTINGS];
@@ -35,6 +46,31 @@ export async function getSetting(db: SQLiteDatabase, key: SettingKey): Promise<s
     key,
   );
   return row?.value ?? null;
+}
+
+const AVISO_OFF = 'off';
+
+function parseAvisoTime(value: string | null, fallback: string): string | null {
+  if (value === AVISO_OFF) return null;
+  return value && /^\d{2}:\d{2}$/.test(value) ? value : fallback;
+}
+
+/** Avisos de este teléfono: encendidos a la hora por defecto hasta que el vendedor los cambie. */
+export async function getAvisosConfig(db: SQLiteDatabase): Promise<AvisosConfig> {
+  return {
+    resumen: parseAvisoTime(await getSetting(db, SETTINGS.avisoResumen), DEFAULT_RESUMEN_TIME),
+    saldos: parseAvisoTime(await getSetting(db, SETTINGS.avisoSaldos), DEFAULT_SALDOS_TIME),
+  };
+}
+
+/** Hora "HH:MM" del aviso, o null para apagarlo. */
+export async function setAvisoTime(
+  db: SQLiteDatabase,
+  which: keyof AvisosConfig,
+  time: string | null,
+) {
+  const key = which === 'resumen' ? SETTINGS.avisoResumen : SETTINGS.avisoSaldos;
+  await setSetting(db, key, time ?? AVISO_OFF);
 }
 
 export async function setSetting(db: SQLiteDatabase, key: SettingKey, value: string | null) {

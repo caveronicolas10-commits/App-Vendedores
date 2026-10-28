@@ -17,7 +17,11 @@ type Props = {
   onSelectDay: (iso: string) => void;
 };
 
-/** Calendario mensual: puntos verdes (pagados) y naranjas (saldos por cobrar) por día. */
+// Saldo en rojo (no naranja): el naranja se confundía con el color de la app.
+const DOT_PAID = '#10B981';
+const DOT_OWING = '#EF4444';
+
+/** Calendario mensual: puntos verdes (pagados) y rojos (saldos por cobrar) por día. */
 export function MonthCalendar({
   year,
   month,
@@ -100,11 +104,11 @@ export function MonthCalendar({
               if (info) {
                 if (past) {
                   // Lo ya viajado: gris, salvo que quede plata por cobrar.
-                  if (info.owing > 0) dots.push('#F59E0B');
+                  if (info.owing > 0) dots.push(DOT_OWING);
                   else dots.push(colors.faint);
                 } else {
-                  if (info.paid > 0) dots.push('#10B981');
-                  if (info.owing > 0) dots.push('#F59E0B');
+                  if (info.paid > 0) dots.push(DOT_PAID);
+                  if (info.owing > 0) dots.push(DOT_OWING);
                 }
               }
               const numberColor = !d.inMonth
@@ -133,25 +137,23 @@ export function MonthCalendar({
                         },
                       ]}>
                       <Text style={styles.todayNumber}>{d.day}</Text>
-                      {info ? <View style={[styles.dot, { backgroundColor: '#FFFFFF' }]} /> : null}
                     </View>
                   ) : (
-                    <>
-                      <Text
-                        style={[
-                          styles.number,
-                          { color: numberColor },
-                          info && !past && { fontWeight: '700' },
-                        ]}>
-                        {d.day}
-                      </Text>
-                      <View style={styles.dots}>
-                        {dots.map((c, i) => (
-                          <View key={i} style={[styles.dot, { backgroundColor: c }]} />
-                        ))}
-                      </View>
-                    </>
+                    <Text
+                      style={[
+                        styles.number,
+                        { color: numberColor },
+                        info && !past && { fontWeight: '700' },
+                      ]}>
+                      {d.day}
+                    </Text>
                   )}
+                  {/* Hoy también lleva sus puntos debajo del círculo, con sus colores. */}
+                  <View style={[styles.dots, isToday && styles.todayDots]}>
+                    {dots.map((c, i) => (
+                      <View key={i} style={[styles.dot, { backgroundColor: c }]} />
+                    ))}
+                  </View>
                 </Pressable>
               );
             })}
@@ -160,8 +162,8 @@ export function MonthCalendar({
       </View>
 
       <View style={styles.legend}>
-        <Legend color="#10B981" text="Pagados" />
-        <Legend color="#F59E0B" text="Saldos por cobrar" />
+        <Legend color={DOT_PAID} text="Pagados" />
+        <Legend color={DOT_OWING} text="Saldos por cobrar" />
       </View>
 
       <MonthPicker
@@ -287,6 +289,8 @@ const styles = StyleSheet.create({
   number: { fontSize: 15, fontWeight: '500' },
   dots: { flexDirection: 'row', gap: 3, height: 6, marginTop: 4 },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  // Más separación: el círculo de hoy tiene un contorno de 4 px por fuera.
+  todayDots: { marginTop: 7 },
   todayCircle: {
     width: 42,
     height: 42,
@@ -296,7 +300,6 @@ const styles = StyleSheet.create({
     outlineWidth: 2,
     outlineStyle: 'solid',
     outlineOffset: 2,
-    gap: 2,
   },
   todayNumber: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   legend: {

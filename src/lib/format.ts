@@ -86,6 +86,18 @@ export function formatDni(dni: string): string {
   return /^\d{7,8}$/.test(dni) ? dni.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : dni;
 }
 
+/**
+ * Celular argentino de 10 números, para mostrar: "1161060670" -> "11 6106-0670";
+ * "3514123456" -> "351 412-3456" (sin tabla de características, el resto se agrupa como 3).
+ * Con "+" u otro largo queda igual.
+ */
+export function formatPhone(phone: string): string {
+  if (!/^\d{10}$/.test(phone)) return phone;
+  return phone.startsWith('11')
+    ? `11 ${phone.slice(2, 6)}-${phone.slice(6)}`
+    : `${phone.slice(0, 3)} ${phone.slice(3, 6)}-${phone.slice(6)}`;
+}
+
 export function formatTicketNumber(n: number): string {
   return `N° ${pad(n, 4)}`;
 }

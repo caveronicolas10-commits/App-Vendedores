@@ -11,12 +11,13 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-10-28)
 
-**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (93) y
+**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (102) y
 probadas por el usuario en la build de desarrollo** (rediseño, talonario, WhatsApp directo,
 animaciones, papelera, respaldo por archivo, Drive con respaldo automático diario). Sin probar
 en el celular: ficha de clientes (8) y recordatorio de 7 días (18). APK v1.0.0 compilado (con
 el diseño anterior y la base en versión 1). Google Cloud configurado y **publicado "En
-producción"**. Siguiente: APK v1.0.1, cuando el usuario dé el OK.
+producción"**. Nuevo: **Avisos (19)**, con pruebas automáticas y probado en el celular (build
+de desarrollo 8ba47ac7). Siguiente: APK v1.0.1, cuando el usuario dé el OK.
 
 **Respuestas del usuario (2026-10-27):** aplicar primero los parches de Expo y después lanzar
 la build de desarrollo. Parches aplicados (`npx expo install --fix`: expo 58.0.20,
@@ -30,6 +31,13 @@ expo-file-system 58.0.12, expo-font 58.0.10, expo-router 58.0.27, expo-sqlite 58
    directo, calendario, lista del día, papelera (restaurar), respaldo por archivo,
    validaciones, pagos y DNI repetido. Único cambio pedido: saldo pendiente en rojo en la
    tarjeta (hecho). Siguiente: con el OK del usuario, compilar el APK v1.0.1.
+2b. [x] Ajustes de diseño pedidos tras ver capturas (2026-10-28), hechos y vistos por el
+   usuario en el celular ("se ven bien"): puntos de pago de **hoy** visibles debajo del círculo (antes un punto
+   blanco), **saldo en rojo** también en el calendario (puntos y leyenda) y en el filtro "Con
+   saldo", texto de Ajustes → Respaldo "En Google Drive o en un archivo", etiquetas de la
+   tarjeta más oscuras, celular agrupado en Clientes y ficha (`formatPhone`, con prueba).
+   Propuestos y no pedidos: calendario más compacto con resumen de hoy, sacar "Próximamente:
+   Avisos", sacar el rojo de los colores de la app, totales del día en la lista.
    - Si el celular no conecta al servidor ("Host unreachable"): celular y PC en distinta
      Wi-Fi. La IP de la PC cambia según la red (usar la que muestra `npx expo start`).
 2. [ ] Compilar APK **v1.0.1** e instalarlo **encima** del v1.0.0 (sin desinstalar): verifica a
@@ -62,7 +70,7 @@ expo-file-system 58.0.12, expo-font 58.0.10, expo-router 58.0.27, expo-sqlite 58
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 93 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 102 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -94,6 +102,7 @@ expo-file-system 58.0.12, expo-font 58.0.10, expo-router 58.0.27, expo-sqlite 58
 |---|---|---|---|---|---|
 | 2026-10-21 | 1.0.0 | 2 | [80517061](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/80517061-354a-48fe-ad7f-04b8b37c3b0f) | ✅ Compilado | Primera build. Firma (keystore) generada en la nube de Expo, guardada en la cuenta. versionCode lo incrementa EAS solo (`appVersionSource: remote`). Instalación en el celular: pendiente de confirmar. |
 | 2026-10-27 | 1.0.0 (dev) | — | [57afd0f2](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/57afd0f2-8318-4156-955c-4377907b9af8) | ✅ Compilado | Build de desarrollo (`com.mispasajeros.app.dev`, "Mis Pasajeros (dev)") con los parches de Expo. Keystore propio generado en EAS. Para probar Drive y WhatsApp directo. |
+| 2026-10-28 | 1.0.0 (dev) | — | [8ba47ac7](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/8ba47ac7-e3ec-48ff-bd94-963daf1f5fad) | ✅ Compilado | Build de desarrollo con `expo-notifications` (Avisos, feature 19). Incluye los cambios sin commitear (EAS sube el directorio de trabajo). Sin los 10 parches nuevos de Expo. |
 
 ---
 
@@ -308,11 +317,29 @@ muestra logo y nombre del negocio.
 - ⏳ Falta probar en el celular: el recordatorio de 7 días (solo aparece sin ningún respaldo
   en 7 días).
 
+### 19. Avisos: resumen del día y saldos de mañana ✅ 🧪 📱
+- Pedido del usuario (2026-10-28): implementar la sección Avisos (antes "Próximamente") con
+  notificaciones. Elegidos: **resumen del día** y **saldos de mañana**, con **hora elegida por
+  el vendedor** (no se eligieron: aviso antes de cada salida, respaldo como notificación).
+- `src/lib/avisos.ts` (qué programar, puro), `src/lib/notifications.ts` (`expo-notifications`,
+  canal "Avisos", permiso, reprogramar, toque), `src/components/avisos-watcher.tsx` (al abrir,
+  volver y dejar la app; tocar → lista del día), `src/app/avisos.tsx` (Ajustes → Avisos),
+  config en `meta` (`aviso_resumen`, `aviso_saldos`, `aviso_permission_asked`), consulta
+  `listTicketsBetween`. Plugin `expo-notifications` en `app.json` (ícono monocromo, azul).
+- 🧪 `tests/avisos.test.ts` (8): textos del resumen (con saldo y todos pagos, singular), saldos
+  la noche anterior y solo si alguien debe, lo pasado no se programa, ventana de 14 días y
+  orden, apagados, resumen desde la base (viajes, saldos, sin anulados), configuración por
+  defecto/cambio/apagado y que no viaja en el respaldo.
+- 📱 Probado por el usuario en la build de desarrollo 8ba47ac7 (2026-10-28): los avisos
+  llegaron bien. Es nativo: en builds sin el módulo la pantalla dice que llega con la próxima
+  actualización. `expo install` trajo `expo-notifications` 58.1.7 y `expo-doctor` marca 10
+  parches nuevos de Expo (no aplicados).
+
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 93 pruebas en 23 grupos, todas pasando (2026-10-27):
+`npm test` — 102 pruebas en 25 grupos, todas pasando (2026-10-28):
 
 | Archivo | Grupos |
 |---|---|
@@ -323,6 +350,7 @@ muestra logo y nombre del negocio.
 | `tests/trash.test.ts` | papelera |
 | `tests/backup.test.ts` | crear respaldo · restaurar respaldo · aviso de datos que se pierden · archivos que no sirven |
 | `tests/drive.test.ts` | cuándo toca el respaldo automático · recordatorio · cliente de Google Drive · respaldo automático a Drive · configuración fuera del respaldo |
+| `tests/avisos.test.ts` | avisos: qué se programa · avisos: datos de la base |
 
 Regla: toda lógica nueva de base o validación lleva su prueba.
 

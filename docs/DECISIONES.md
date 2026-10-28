@@ -25,8 +25,12 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   de micro), lupa (todos los boletos) y menú ⋮ (Todos los boletos, Perfil, Ajustes).
 - Barra inferior: **Calendario · (+) emitir · Clientes**.
 - Pantalla principal = **calendario mensual** (lunes a domingo). Puntos por día: verde = hay
-  pasajeros pagados, naranja = hay saldos por cobrar. Días pasados: gris si todo está pagado,
-  naranja si quedó saldo. Hoy va en un círculo del color del perfil. Se cambia de mes con las
+  pasajeros pagados, **rojo** = hay saldos por cobrar. Días pasados: gris si todo está pagado,
+  rojo si quedó saldo. Hoy va en un círculo del color del perfil, con sus puntos debajo.
+- **"Saldo" siempre en rojo** (puntos del calendario, filtro "Con saldo", tarjeta del pasajero):
+  el naranja se confundía con el color de la app (pedido del usuario, 2026-10-28).
+- Celulares de 10 números se muestran agrupados (`11 6106-0670`, `351 412-3456`); se guardan
+  solo con números. Se cambia de mes con las
   flechas, deslizando o tocando el nombre del mes.
 - Tocar un día abre la **lista de pasajeros del día**: búsqueda (nombre, DNI o N° de boleto),
   filtros Todos / Cobrados / Con saldo con contador, tarjetas con trayecto, salida, asiento y
@@ -203,6 +207,27 @@ Las reglas de formato se marcan en rojo mientras se escribe y no dejan guardar.
   hasta que se haga un respaldo (decisión del usuario).
 - "Hacer respaldo ahora": con Drive conectado sube a Drive; si no se puede, guarda el archivo
   y abre el menú de compartir.
+
+## Avisos (notificaciones del teléfono)
+
+Decidido con el usuario el 2026-10-28. En **Ajustes → Avisos**.
+
+- **Resumen del día**: a la hora elegida, cada día que viaja alguien. Ej.: "Hoy viajan 2
+  pasajeros — 1 viaje · $ 35.000 por cobrar (1 pasajero)" o "… · todos pagaron".
+- **Saldos de mañana**: a la hora elegida, la noche anterior, solo si alguien que viaja debe.
+  Ej.: "Mañana: 3 pasajeros con saldo — $ 105.000 por cobrar".
+- Cada aviso se prende o apaga y **la hora la elige el vendedor**. Por defecto encendidos:
+  resumen 08:00, saldos 21:00. Es configuración del teléfono: **no viaja en el respaldo**.
+- Tocar un aviso abre la **lista de pasajeros de ese día**.
+- Sin internet ni tareas en segundo plano: se programan los de los **próximos 14 días** cada vez
+  que se abre la app, se vuelve a ella o se la deja, con los datos de ese momento. Si no se abre
+  la app en 14 días, dejan de llegar.
+- El permiso de notificaciones se pide **una sola vez** al abrir la app; si se rechaza, la
+  pantalla Avisos ofrece pedirlo de nuevo o abrir los ajustes del teléfono.
+- Llegan a la hora aproximada (Android puede demorarlos unos minutos): no se pide el permiso de
+  "alarmas exactas", que Play Store reserva para apps de alarma.
+- Usa `expo-notifications` (nativo): hace falta una build nueva; en una build vieja la pantalla
+  lo explica y la app sigue funcionando.
 
 ## Calidad
 

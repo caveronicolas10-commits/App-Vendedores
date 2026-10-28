@@ -347,6 +347,21 @@ export async function getDaySummaries(
   );
 }
 
+/** Boletos activos con salida entre dos fechas (inclusive), para programar los avisos. */
+export async function listTicketsBetween(
+  db: SQLiteDatabase,
+  from: string,
+  to: string,
+): Promise<Ticket[]> {
+  return db.getAllAsync<Ticket>(
+    `SELECT ${TICKET_COLUMNS} FROM tickets t
+      WHERE t.departure_date BETWEEN ? AND ? AND t.voided_at IS NULL
+      ORDER BY t.departure_date, t.departure_time`,
+    from,
+    to,
+  );
+}
+
 /** Pasajeros de un día, ordenados por viaje (hora, origen, destino) y apellido. */
 export async function listTicketsByDate(db: SQLiteDatabase, date: string): Promise<Ticket[]> {
   return db.getAllAsync<Ticket>(

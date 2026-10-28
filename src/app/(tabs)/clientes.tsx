@@ -8,7 +8,7 @@ import { AppHeader } from '@/components/app-header';
 import { CountPill, Empty, SearchBox } from '@/components/ui';
 import { searchClients } from '@/db/clients';
 import type { Client } from '@/db/types';
-import { formatDni } from '@/lib/format';
+import { formatDni, formatPhone } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { colors, shadows, tint } from '@/lib/theme';
 
@@ -64,7 +64,7 @@ export default function Clientes() {
               </Text>
               <Text style={styles.meta} numberOfLines={1}>
                 DNI {formatDni(item.dni)}
-                {item.phone ? `  ·  ${item.phone}` : ''}
+                {item.phone ? `  ·  ${formatPhone(item.phone)}` : ''}
               </Text>
             </View>
             <Text style={styles.count}>

@@ -10,7 +10,7 @@ import { Button, Chips, Field, InfoRow, Section, styles as uiStyles } from '@/co
 import { dniTakenByOther, getClient, updateClient } from '@/db/clients';
 import { listTicketsByClient } from '@/db/tickets';
 import { SEX_LABELS, type Client, type Sex, type Ticket } from '@/db/types';
-import { formatDni } from '@/lib/format';
+import { formatDni, formatPhone } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { dniError, lettersError, phoneError } from '@/lib/validate';
 
@@ -170,7 +170,7 @@ export default function ClienteFicha() {
         <InfoRow label="Apellido" value={client.last_name} />
         <InfoRow label="Nombre" value={client.first_name} />
         <InfoRow label="DNI" value={formatDni(client.dni)} />
-        <InfoRow label="Contacto" value={client.phone || '—'} />
+        <InfoRow label="Contacto" value={client.phone ? formatPhone(client.phone) : '—'} />
         <InfoRow label="Nacionalidad" value={client.nationality || '—'} />
         <InfoRow label="Sexo" value={client.sex ? SEX_LABELS[client.sex] : '—'} />
         {client.notes ? <InfoRow label="Notas" value={client.notes} /> : null}
