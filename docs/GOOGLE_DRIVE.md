@@ -27,7 +27,11 @@ los datos** · Centro de verificación · Configuración.
 1. **Información de marca** (si aparece **Comenzar**, es un asistente con estos mismos datos):
    - Nombre de la aplicación `Mis Pasajeros` y correo de asistencia (el tuyo).
    - **No subir logotipo**: con logo Google exige verificar la app antes de publicarla.
-   - "Dominio de la app" y "Dominios autorizados": vacíos.
+   - **Dominio de la app** (Google los exige para publicar): página principal
+     `https://caveronicolas10-commits.github.io/mis-pasajeros-web/` y política de privacidad
+     `https://caveronicolas10-commits.github.io/mis-pasajeros-web/privacidad.html`.
+     Condiciones del servicio: vacío. Ver "Páginas públicas" más abajo.
+   - **Dominios autorizados → Agregar un dominio**: `caveronicolas10-commits.github.io`.
    - **Información de contacto del desarrollador** (al pie, obligatorio): tu mail → **Guardar**.
      Si queda vacío, el botón "Publicar app" aparece gris con el aviso "debes completar la
      configuración en la página de desarrollo de la marca".
@@ -37,12 +41,10 @@ los datos** · Centro de verificación · Configuración.
 4. **Público → Estado de publicación → Publicar app → Confirmar** (estado **"En producción"**).
    Importante: en modo "Prueba" solo entran cuentas anotadas a mano y Google las desconecta
    cada 7 días.
-   - Si "Publicar app" sigue en gris con todo lo anterior guardado, Google pide además
-     **página principal** y **política de privacidad** (links públicos, con su dominio en
-     "Dominios autorizados"; Google Sites o Drive no sirven). Pendiente: armarlas (ver
-     `progress.md`).
-   - Mientras tanto, para probar: **Público → Usuarios de prueba → Add users** → tu mail (y el de
-     cada vendedor que pruebe) → Guardar.
+   - "Publicar app" queda en gris mientras falte algo de "Información de marca", incluidas la
+     página principal y la política de privacidad.
+   - En "Prueba", para probar antes de publicar: **Público → Usuarios de prueba → Add users**
+     → el mail de cada cuenta que pruebe → Guardar.
 
 ## 4. Credenciales
 
@@ -71,6 +73,16 @@ el botón **Crear cliente de OAuth**). Se abre la pantalla "Crear ID de cliente 
   la primera build de desarrollo).
 
 Los cambios en Google pueden tardar unos minutos en aplicarse.
+
+## Páginas públicas (página principal y política de privacidad)
+
+- Fuente en el proyecto: `web/index.html` y `web/privacidad.html`.
+- Publicadas con GitHub Pages en el repositorio público `caveronicolas10-commits/mis-pasajeros-web`
+  (solo esas dos páginas, sin el código de la app): Settings → Pages → Deploy from a branch →
+  `main` / `(root)`.
+- Si cambia algo (por ejemplo, la app empieza a guardar otro dato o cambia el mail de
+  contacto): editar los archivos de `web/`, actualizar la fecha de la política y volver a
+  subirlos al repositorio (Add file → Upload files).
 
 ## Si algún día se publica en Play Store
 

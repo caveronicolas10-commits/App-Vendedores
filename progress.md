@@ -16,8 +16,8 @@ los pruebe en el celular: rediseño "MisPasajes" (calendario, lista del día, Wh
 boleto talonario (14), animaciones (15), papelera (16), respaldo por archivo (17) y respaldo
 automático en Google Drive + recordatorio de 7 días (18).** APK v1.0.0 compilado (con el diseño
 anterior y la base en versión 1). Build de desarrollo compilada e instalada; Google Cloud
-configurado (en modo "Prueba"): **Drive conecta y sube el primer respaldo** (probado por el
-usuario).
+configurado y **publicado "En producción"**: Drive conecta, sube, restaura y desconecta
+(probado por el usuario).
 
 **Respuestas del usuario (2026-10-27):** aplicar primero los parches de Expo y después lanzar
 la build de desarrollo. Parches aplicados (`npx expo install --fix`: expo 58.0.20,
@@ -39,16 +39,14 @@ expo-file-system 58.0.12, expo-font 58.0.10, expo-router 58.0.27, expo-sqlite 58
    `docs/GOOGLE_DRIVE.md`. Hecho: proyecto `Mis Pasajeros`, cliente web (ID ya en `app.json`,
    `extra.googleWebClientId`), Drive API habilitada, información de marca y permiso
    `drive.file`, cliente Android `Mis Pasajeros (APK)` (`com.mispasajeros.app` + SHA-1 de
-   Expo). Por ahora queda en modo **"Prueba"** (decisión del usuario, camino A) con su cuenta
-   como usuario de prueba, y cliente Android `Mis Pasajeros (dev)` (`com.mispasajeros.app.dev`
-   + su SHA-1). Google Cloud listo salvo la publicación (paso 7). Falta: probar en la **build
-   de desarrollo**.
-7. [ ] **Publicar la app de Google "En producción"** (pendiente, antes de repartir el APK a los
-   vendedores). "Publicar app" sigue en gris aunque marca, contacto y permiso están completos:
-   casi seguro Google pide **página principal** y **política de privacidad** públicas (Google
-   Sites/Drive no sirven: google.com no se autoriza). Plan propuesto: Claude redacta la página y
-   el usuario la publica en GitHub Pages (repo público aparte, sin el código de la app). En
-   "Prueba": solo entran los usuarios de prueba (hasta 100) y Google los desconecta cada 7 días.
+   Expo), cliente Android `Mis Pasajeros (dev)` (`com.mispasajeros.app.dev` + su SHA-1) y app
+   publicada (paso 7). Google Cloud completo. Probado en la build de desarrollo (ver feature
+   18); falta el automático al abrir otro día.
+7. [x] **App de Google publicada "En producción"** (2026-10-27). Google pedía **página
+   principal** y **política de privacidad** públicas: Claude las redactó (`web/index.html`,
+   `web/privacidad.html`) y el usuario las publicó en GitHub Pages, repo público
+   `caveronicolas10-commits/mis-pasajeros-web`. Dominio autorizado
+   `caveronicolas10-commits.github.io`. Ya entra cualquier cuenta de Google, sin anotarla.
 6. [ ] Build de desarrollo: ✅ compilada (ver tabla "Builds"); falta instalarla en el celular
    y conectarla con `npx expo start` (sin `--go`).
 
@@ -288,7 +286,8 @@ muestra logo y nombre del negocio.
   automático al abrir (no conectado, mismo día, cada 3 días), **el archivo subido se restaura
   idéntico en otro teléfono**, sin internet guarda error y reintenta, Drive cuenta para el
   recordatorio, desconectar, **la configuración del teléfono no viaja en el respaldo**.
-- Google Cloud configurado (`docs/GOOGLE_DRIVE.md`), en modo "Prueba" hasta publicar.
+- Google Cloud configurado (`docs/GOOGLE_DRIVE.md`) y publicado "En producción", con página
+  principal y política de privacidad en GitHub Pages (`web/`).
 - 📱 Usuario (2026-10-27, build de desarrollo): "Conectar Google Drive" vincula la cuenta y el
   primer respaldo aparece en su Drive. "Subir ahora" crea otro archivo con el boleto nuevo.
   "Restaurar de Drive" (con un boleto fuera del respaldo): confirmación con aviso de pérdida y
@@ -345,3 +344,7 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
   requisitos ni hacer cambios fuera de lo pedido.
 - Respaldo automático en Google Drive + recordatorio (feature 18), build de desarrollo
   preparada y guía `docs/GOOGLE_DRIVE.md`.
+- Google Cloud configurado paso a paso con el usuario (guía ajustada a la consola actual),
+  parches de Expo, build de desarrollo compilada e instalada, Drive probado en el celular.
+  Para publicar la app de Google: página principal y política de privacidad (`web/`) en
+  GitHub Pages; app "En producción".

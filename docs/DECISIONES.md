@@ -172,6 +172,13 @@ Las reglas de formato se marcan en rojo mientras se escribe y no dejan guardar.
 - Opcional. En Ajustes → Respaldo: "Conectar Google Drive" (elige cuenta y acepta el permiso
   `drive.file`: la app solo ve sus propios archivos). La configuración de Google Cloud la hace
   una vez el dueño del proyecto (`docs/GOOGLE_DRIVE.md`); el vendedor solo conecta su cuenta.
+- Cada vendedor respalda en **su propio Drive**, con su cuenta. El dueño del proyecto no ve sus
+  datos. Conviene que cada vendedor use una cuenta distinta (con la misma cuenta compartirían
+  la carpeta y los últimos 10).
+- La app de Google está publicada **"En producción"**: entra cualquier cuenta. Google exige una
+  página principal y una política de privacidad públicas: están en `web/` y publicadas en
+  GitHub Pages (`caveronicolas10-commits.github.io/mis-pasajeros-web`). Si la app empieza a
+  guardar o compartir otros datos, hay que actualizar la política.
 - Al conectar se sube el primer respaldo enseguida.
 - **Frecuencia elegida por el vendedor: cada 1, 3 o 7 días** (por defecto 1). Se sube **al
   abrir la app o volver a ella** cuando corresponde (días de calendario: "cada 1 día" = la
