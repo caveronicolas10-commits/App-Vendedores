@@ -9,15 +9,14 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ---
 
-## Estado actual (2026-10-27)
+## Estado actual (2026-10-28)
 
-**Etapa 1 (Base) completa. Implementados y con pruebas automáticas (93), falta que el usuario
-los pruebe en el celular: rediseño "MisPasajes" (calendario, lista del día, WhatsApp directo),
-boleto talonario (14), animaciones (15), papelera (16), respaldo por archivo (17) y respaldo
-automático en Google Drive + recordatorio de 7 días (18).** APK v1.0.0 compilado (con el diseño
-anterior y la base en versión 1). Build de desarrollo compilada e instalada; Google Cloud
-configurado y **publicado "En producción"**: Drive conecta, sube, restaura y desconecta
-(probado por el usuario).
+**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (93) y
+probadas por el usuario en la build de desarrollo** (rediseño, talonario, WhatsApp directo,
+animaciones, papelera, respaldo por archivo, Drive con respaldo automático diario). Sin probar
+en el celular: ficha de clientes (8) y recordatorio de 7 días (18). APK v1.0.0 compilado (con
+el diseño anterior y la base en versión 1). Google Cloud configurado y **publicado "En
+producción"**. Siguiente: APK v1.0.1, cuando el usuario dé el OK.
 
 **Respuestas del usuario (2026-10-27):** aplicar primero los parches de Expo y después lanzar
 la build de desarrollo. Parches aplicados (`npx expo install --fix`: expo 58.0.20,
@@ -26,29 +25,34 @@ expo-file-system 58.0.12, expo-font 58.0.10, expo-router 58.0.27, expo-sqlite 58
 
 ### Próximos pasos
 
-1. [ ] El usuario prueba en Expo Go el rediseño (features 10–12) y el boleto talonario
-   (feature 14): completar Subtítulo y Recorridos en ⋮ → Perfil.
+1. [x] Pruebas del usuario en la **build de desarrollo** (2026-10-28), todas OK 📱:
+   animaciones, emitir boleto, anular, restaurar de Drive, boleto talonario (imagen), WhatsApp
+   directo, calendario, lista del día, papelera (restaurar), respaldo por archivo,
+   validaciones, pagos y DNI repetido. Único cambio pedido: saldo pendiente en rojo en la
+   tarjeta (hecho). Siguiente: con el OK del usuario, compilar el APK v1.0.1.
+   - Si el celular no conecta al servidor ("Host unreachable"): celular y PC en distinta
+     Wi-Fi. La IP de la PC cambia según la red (usar la que muestra `npx expo start`).
 2. [ ] Compilar APK **v1.0.1** e instalarlo **encima** del v1.0.0 (sin desinstalar): verifica a
    la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
    el chat del pasajero con la imagen (eso no funciona en Expo Go).
    - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
 3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**. Ya hechos: pagos,
    calendario, lista del día, papelera (16), respaldo por archivo (17), Drive + recordatorio (18).
-4. [ ] El usuario prueba en el celular: anular/restaurar (16) y respaldo → restaurar (17).
+4. [ ] (Incluido en el paso 1) papelera (16) y respaldo por archivo (17).
 5. [ ] **Google Drive (18)**: el usuario configura Google Cloud siguiendo
    `docs/GOOGLE_DRIVE.md`. Hecho: proyecto `Mis Pasajeros`, cliente web (ID ya en `app.json`,
    `extra.googleWebClientId`), Drive API habilitada, información de marca y permiso
    `drive.file`, cliente Android `Mis Pasajeros (APK)` (`com.mispasajeros.app` + SHA-1 de
    Expo), cliente Android `Mis Pasajeros (dev)` (`com.mispasajeros.app.dev` + su SHA-1) y app
    publicada (paso 7). Google Cloud completo. Probado en la build de desarrollo (ver feature
-   18); falta el automático al abrir otro día.
+   18), incluido el automático al abrir otro día; falta probarlo en el APK real (v1.0.1).
 7. [x] **App de Google publicada "En producción"** (2026-10-27). Google pedía **página
    principal** y **política de privacidad** públicas: Claude las redactó (`web/index.html`,
    `web/privacidad.html`) y el usuario las publicó en GitHub Pages, repo público
    `caveronicolas10-commits/mis-pasajeros-web`. Dominio autorizado
    `caveronicolas10-commits.github.io`. Ya entra cualquier cuenta de Google, sin anotarla.
-6. [ ] Build de desarrollo: ✅ compilada (ver tabla "Builds"); falta instalarla en el celular
-   y conectarla con `npx expo start` (sin `--go`).
+6. [x] Build de desarrollo compilada (ver tabla "Builds") e instalada en el celular; se usa
+   con `$env:APP_VARIANT = 'development'; npx expo start` (sin `--go`).
 
 ---
 
@@ -126,13 +130,13 @@ celular · ⏳ pendiente de probar en el celular
 - **PDF eliminado** a pedido del usuario (2026-10-21); se desinstaló `expo-print`.
 - 📱 Usuario: envío por WhatsApp funciona. El diseño se rehace más adelante con su referencia.
 
-### 5. Validaciones de campos ✅ ⏳
+### 5. Validaciones de campos ✅ 📱
 - Apellido, Nombre, Origen y Destino: **solo letras** (tildes, ñ, espacio, `'`, `.`, `-`), en
   rojo mientras se escribe. Decisión: "9 de Julio" no se permite con números.
 - Asiento: letras y números ("12", "12A", "Semicama"), sin símbolos.
 - DNI: argentino 7–8 números (acepta puntos); extranjero 5–15 letras/números. Celular 8–15.
 - 🧪 suite "validaciones" (DNI, extranjero, celular, solo letras, asiento).
-- ⏳ Falta que el usuario confirme en el celular la regla nueva del asiento.
+- 📱 Usuario (2026-10-28, build de desarrollo): asiento, solo letras y DNI funcionan.
 
 ### 6. Listado y búsqueda ✅ 📱
 - Un campo: apellido (parcial, sin tildes), DNI (**desde 1 número**, antes pedía 3) o fecha
@@ -140,7 +144,7 @@ celular · ⏳ pendiente de probar en el celular
 - 🧪 suite "búsqueda" (4 pruebas).
 - 📱 Usuario: búsqueda por nombre OK; reportó que DNI pedía 3 números → corregido.
 
-### 7. Edición de boleto y pagos ✅ ⏳
+### 7. Edición de boleto y pagos ✅ 📱
 - Editar conserva número; sección "Precio y pagos" con lista para agregar, corregir (monto,
   medio, fecha) y borrar (con confirmación). Se aplica al "Guardar cambios".
 - Un pago no supera el saldo; el precio no queda debajo de lo pagado.
@@ -149,7 +153,8 @@ celular · ⏳ pendiente de probar en el celular
   se borran sus pagos".
 - 🐛 Las pruebas detectaron que borrar *todos* los pagos no borraba nada (`NOT IN (NULL)` en
   SQL). Corregido.
-- ⏳ Falta confirmación del usuario en el celular.
+- 📱 Usuario (2026-10-28, build de desarrollo): agregar, corregir y borrar pagos, y los límites
+  de saldo y precio funcionan.
 
 ### 8. Ficha de clientes ✅ ⏳
 - Se crea sola por DNI al emitir; cada boleto nuevo la actualiza. Editable (con notas
@@ -157,7 +162,7 @@ celular · ⏳ pendiente de probar en el celular
 - Regla del usuario: **sin autocompletado**, cada boleto se escribe completo.
 - 🧪 suite "clientes" (una ficha por DNI, edición no toca boletos, DNI de otro cliente).
 
-### 9. Aviso de DNI repetido ✅ ⏳
+### 9. Aviso de DNI repetido ✅ 📱
 - Origen: el usuario pidió avisar si el DNI ya existe, y luego planteó el caso del cliente que
   vuelve a viajar. Se acordó esta tabla:
 
@@ -169,7 +174,7 @@ celular · ⏳ pendiente de probar en el celular
 
 - Lógica en `src/lib/dni-check.ts`; al editar solo revisa lo que cambió.
 - 🧪 suites "avisos de DNI repetido" (7) y "comparación de nombres" (2).
-- ⏳ Falta confirmación del usuario en el celular.
+- 📱 Usuario (2026-10-28, build de desarrollo): los tres avisos funcionan.
 
 ---
 
@@ -180,7 +185,7 @@ Referencia del usuario: `screen_principal_and_calendar` y `screen_for_day` (capt
 abre el chat del pasajero con la imagen; el campo sigue llamándose "Asiento"; el encabezado
 muestra logo y nombre del negocio.
 
-### 10. Navegación y estilo ✅ ⏳
+### 10. Navegación y estilo ✅ 📱
 - Barra inferior propia (`src/components/tab-bar.tsx`): Calendario · (+) · Clientes. El (+)
   sobresale de la barra: el contenedor incluye esa franja porque en Android lo que sale del
   contenedor no recibe toques.
@@ -188,22 +193,25 @@ muestra logo y nombre del negocio.
   menú ⋮ → Todos los boletos / Perfil / Ajustes. Ajustes dejó de ser pestaña.
 - Paleta y sombras en `src/lib/theme.ts`; componentes base restilizados (`ui.tsx`); encabezados
   de pantallas en fondo claro con título azul marino.
-- ⏳ Falta que el usuario lo vea en el celular.
+- 📱 Usuario (2026-10-28, build de desarrollo): encabezado, menú y barra inferior funcionan.
 
-### 11. Calendario (pantalla principal) ✅ 🧪 ⏳
+### 11. Calendario (pantalla principal) ✅ 🧪 📱
 - `month-calendar.tsx` + `getDaySummaries` (cuenta pasajeros, pagados y con saldo por día).
 - Puntos verde/naranja; días pasados en gris (naranja si quedó saldo); hoy en círculo del color
   del perfil; flechas, deslizar o selector de mes/año; botón "Hoy".
 - 🧪 "calendario" (3: octubre 2026, febrero 2027, nombres y cambio de año), "resumen por día".
 
-### 12. Lista de pasajeros del día ✅ 🧪 ⏳
+### 12. Lista de pasajeros del día ✅ 🧪 📱
 - `src/app/dia/[fecha].tsx`: búsqueda (nombre, DNI, N° boleto), filtros Todos / Cobrados /
   Con saldo con contador, tarjetas `passenger-card.tsx`, separación por viaje si hay más de uno,
   día vacío con "Emitir boleto para este día" (pre-carga la fecha).
 - 🧪 "lista del día ordenada por hora y apellido", "viajes del día" (estado de pago, agrupar
   viajes, filtro).
+- 📱 Usuario (2026-10-28, build de desarrollo): calendario, lista del día y filtros funcionan.
+  Pidió el **saldo pendiente en rojo** en la tarjeta (antes naranja con seña: se confundía con
+  el color de la app) → cambiado en `passenger-card.tsx`.
 
-### 13. WhatsApp directo al pasajero ✅ 🧪 ⏳ (solo APK)
+### 13. WhatsApp directo al pasajero ✅ 🧪 📱 (solo APK o build de desarrollo)
 - `src/lib/share.ts` + `react-native-share` (plugin con `expo-build-properties` para que
   Android 11+ vea `com.whatsapp` y `com.whatsapp.w4b`). Se carga solo si el módulo nativo existe
   (`TurboModuleRegistry.get('RNShare')`): en Expo Go cae al menú de compartir.
@@ -212,9 +220,10 @@ muestra logo y nombre del negocio.
 - Detalle del boleto: botones **Compartir** y **WhatsApp**.
 - 🧪 "celular para WhatsApp" (números argentinos con 0/15/+54, extranjeros, incompletos).
   🐛 Las pruebas detectaron que "15 2345 6789" se aceptaba como número válido: corregido.
-- ⏳ Verificar en el APK v1.0.1 que abre el chat correcto con la imagen adjunta.
+- 📱 Usuario (2026-10-28, build de desarrollo): abre el chat del pasajero con la imagen
+  adjunta, desde el detalle y desde la lista del día.
 
-### 14. Boleto estilo talonario ✅ 🧪 ⏳
+### 14. Boleto estilo talonario ✅ 🧪 📱
 - Referencia del usuario: imagen "CAMILA VIAJES" (formulario impreso). Decisiones: sin QR, sin
   fecha de regreso, precio unitario = total, blanco y negro; se mantienen N° de boleto, empresa
   y asiento, observaciones y sello PAGADO.
@@ -225,10 +234,10 @@ muestra logo y nombre del negocio.
   "Color principal" pasa a llamarse "Color de la app".
 - 🧪 "el perfil se crea y se edita" (con los campos nuevos) y **"actualizar desde la base del
   APK v1.0.0 conserva perfil, boletos y pagos"** (simula el teléfono con la versión 1).
-- ⏳ Falta ver la imagen real en el celular (líneas punteadas: Android puede dibujarlas
-  continuas) y probar el envío.
+- 📱 Usuario (2026-10-28, build de desarrollo): con Subtítulo y Recorridos, el boleto "se ve
+  bien".
 
-### 16. Papelera ✅ 🧪 ⏳ (Etapa 2)
+### 16. Papelera ✅ 🧪 📱 (Etapa 2)
 - Pedido del usuario (2026-10-27). Sin migración: `tickets.voided_at` y el borrado en cascada
   de pagos existían desde la migración 1.
 - Detalle del boleto: "Anular boleto" (rojo, con confirmación) → papelera. Un boleto anulado
@@ -240,9 +249,9 @@ muestra logo y nombre del negocio.
 - 🧪 `tests/trash.test.ts` (7): anulado no aparece en búsqueda/calendario/día/cliente/avisos de
   DNI; orden de la papelera; restaurar con pagos y número; borrado a los 30 días (no antes) con
   sus pagos; no toca activos; número no reutilizado; días restantes.
-- ⏳ Falta que el usuario la pruebe en el celular.
+- 📱 Usuario (2026-10-28, build de desarrollo): anular, pantalla Papelera y restaurar funcionan.
 
-### 17. Respaldo y recuperación por archivo ✅ 🧪 ⏳ (Etapa 2)
+### 17. Respaldo y recuperación por archivo ✅ 🧪 📱 (Etapa 2)
 - Pedido del usuario (2026-10-27): "respaldo y recuperación por archivo" con sus pruebas.
   Según el plan: sin contraseña, compartible por WhatsApp o mail; restaurar reemplaza todo con
   confirmación (fecha, pasajeros, viajes) y aviso de datos que se pierden.
@@ -259,7 +268,8 @@ muestra logo y nombre del negocio.
   perfil, fecha inválida).
 - No se hizo (no pedido): pantalla de recordatorio cada 7 días ni guardar la fecha del último
   respaldo.
-- ⏳ Probar en el celular: crear respaldo, mandarlo por WhatsApp y restaurarlo.
+- 📱 Usuario (2026-10-28, build de desarrollo): crear, guardar y restaurar (con aviso del boleto
+  que se pierde) funcionan; un archivo que no es respaldo se rechaza sin tocar nada.
 
 ### 18. Respaldo automático en Google Drive + recordatorio ✅ 🧪 ⏳
 - Pedido del usuario (2026-10-27): respaldo automático a Drive cada X días además del manual
@@ -293,8 +303,10 @@ muestra logo y nombre del negocio.
   "Restaurar de Drive" (con un boleto fuera del respaldo): confirmación con aviso de pérdida y
   datos restaurados correctamente. "Desconectar" y volver a conectar: sube un respaldo
   enseguida.
-- ⏳ Falta probar en el celular: automático al abrir otro día (quedó conectado, cada 1 día) y
-  el recordatorio de 7 días.
+- 📱 Usuario (2026-10-28): pasadas las 00:00, al abrir la app (cada 1 día) el respaldo se
+  subió solo a Drive.
+- ⏳ Falta probar en el celular: el recordatorio de 7 días (solo aparece sin ningún respaldo
+  en 7 días).
 
 ---
 
@@ -337,7 +349,8 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 - Boleto estilo talonario (feature 14) y migración 2 de la base.
 - Animaciones (feature 15): entrada con logo/micro mientras carga el perfil (mínimo 600 ms, sin
   esperas fijas; `intro-overlay.tsx` reemplaza la pantalla de inicio nativa) y fundido entre
-  Calendario y Clientes con rebote del ícono activo (`tab-bar.tsx`). ⏳ Falta verlas en el celular.
+  Calendario y Clientes con rebote del ícono activo (`tab-bar.tsx`). 📱 Usuario (2026-10-28, build
+  de desarrollo): funcionan.
 - Papelera (feature 16), primera pieza restante de la Etapa 2.
 - Respaldo y recuperación por archivo (feature 17). Regla nueva del usuario en `AGENTS.md`: si
   algo no está claro, revisar código y conversación y, si sigue la duda, preguntar; no inventar

@@ -30,7 +30,9 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   flechas, deslizando o tocando el nombre del mes.
 - Tocar un día abre la **lista de pasajeros del día**: búsqueda (nombre, DNI o N° de boleto),
   filtros Todos / Cobrados / Con saldo con contador, tarjetas con trayecto, salida, asiento y
-  estado de pago. Si ese día hay más de un viaje, se separan por viaje (origen → destino · hora).
+  estado de pago. En la tarjeta, "Cobrado" va en verde y el **saldo pendiente en rojo** (con
+  seña o sin pago; la seña se aclara entre paréntesis), para no confundirlo con el color de la
+  app (pedido del usuario, 2026-10-28). Si ese día hay más de un viaje, se separan por viaje (origen → destino · hora).
   Un día vacío ofrece "Emitir boleto para este día" con la fecha ya cargada.
 - El dato opcional del boleto se sigue llamando **"Asiento"** (no "Categoría").
 

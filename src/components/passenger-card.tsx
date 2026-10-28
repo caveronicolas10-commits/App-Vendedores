@@ -52,19 +52,11 @@ export function PassengerCard({ ticket: t, onOpen, onWhatsApp, sending, showDate
               <Text style={[styles.amount, { color: colors.success }]}>{formatMoney(t.price)}</Text>
             </>
           ) : (
+            // Saldo pendiente siempre en rojo (con seña o sin pago): el naranja se confundía
+            // con el color de la app (pedido del usuario).
             <>
-              <Text
-                style={[
-                  styles.statusText,
-                  { color: status === 'partial' ? colors.warning : colors.danger },
-                ]}>
-                Saldo pendiente:
-              </Text>
-              <Text
-                style={[
-                  styles.amount,
-                  { color: status === 'partial' ? colors.warning : colors.danger },
-                ]}>
+              <Text style={[styles.statusText, { color: colors.danger }]}>Saldo pendiente:</Text>
+              <Text style={[styles.amount, { color: colors.danger }]}>
                 {formatMoney(balance)}
                 <Text style={styles.amountNote}>
                   {status === 'partial' ? `  (Seña: ${formatMoney(t.paid)})` : '  (sin pago)'}
