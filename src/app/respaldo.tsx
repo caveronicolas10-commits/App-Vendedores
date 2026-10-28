@@ -37,6 +37,7 @@ import {
 } from '@/lib/drive-backup';
 import { formatDate, toIsoDate, toTime } from '@/lib/format';
 import { connectGoogleDrive, disconnectGoogleDrive, driveClient, googleStatus } from '@/lib/google';
+import { rescheduleAvisos } from '@/lib/notifications';
 import { useProfile } from '@/lib/profile-context';
 import { colors } from '@/lib/theme';
 
@@ -75,6 +76,8 @@ export default function Respaldo() {
     try {
       await restoreBackup(db, backup);
       await reload();
+      // Los avisos ya programados eran de los datos anteriores.
+      await rescheduleAvisos(db).catch(() => {});
       Alert.alert('Datos restaurados', 'Ya tenés en este teléfono los datos del respaldo.', [
         { text: 'OK', onPress: () => router.dismissAll() },
       ]);

@@ -29,8 +29,11 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   rojo si quedó saldo. Hoy va en un círculo del color del perfil, con sus puntos debajo.
 - **"Saldo" siempre en rojo** (puntos del calendario, filtro "Con saldo", tarjeta del pasajero):
   el naranja se confundía con el color de la app (pedido del usuario, 2026-10-28).
-- Celulares de 10 números se muestran agrupados (`11 6106-0670`, `351 412-3456`); se guardan
-  solo con números. Se cambia de mes con las
+- Celulares argentinos de 10 números se muestran agrupados según la característica
+  (`11 6106-0670`, `351 412-3456`, `2966 12-3456`); se guardan solo con números. Los
+  **extranjeros** (cargados con "+" y código de país, o con otro largo) y lo que no empieza como
+  una característica argentina (11, 2 o 3) se muestran tal como se cargaron (pedido del
+  usuario, 2026-10-28). Se cambia de mes con las
   flechas, deslizando o tocando el nombre del mes.
 - Tocar un día abre la **lista de pasajeros del día**: búsqueda (nombre, DNI o N° de boleto),
   filtros Todos / Cobrados / Con saldo con contador, tarjetas con trayecto, salida, asiento y

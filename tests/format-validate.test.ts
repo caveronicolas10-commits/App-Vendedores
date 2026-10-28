@@ -23,9 +23,22 @@ describe('formatos', () => {
   it('celular para mostrar', () => {
     assert.equal(f.formatPhone('1161060670'), '11 6106-0670');
     assert.equal(f.formatPhone('3514123456'), '351 412-3456');
-    assert.equal(f.formatPhone('+5491161060670'), '+5491161060670');
+    assert.equal(f.formatPhone('2214123456'), '221 412-3456');
+    // Característica de 4 cifras: número local de 6.
+    assert.equal(f.formatPhone('2966123456'), '2966 12-3456');
+    assert.equal(f.formatPhone('3757123456'), '3757 12-3456');
+    // No es un número argentino completo: queda como se cargó.
+    assert.equal(f.formatPhone('1561060670'), '1561060670');
+    assert.equal(f.formatPhone('0351412345'), '0351412345');
     assert.equal(f.formatPhone('12345678'), '12345678');
     assert.equal(f.formatPhone(''), '');
+    // Extranjeros: con "+" o con su propio largo, sin tocar.
+    assert.equal(f.formatPhone('+5491161060670'), '+5491161060670');
+    assert.equal(f.formatPhone('+595981123456'), '+595981123456');
+    assert.equal(f.formatPhone('+59171234567'), '+59171234567');
+    assert.equal(f.formatPhone('0981123456'), '0981123456'); // Paraguay sin código
+    assert.equal(f.formatPhone('71234567'), '71234567'); // Bolivia sin código
+    assert.equal(f.formatPhone('912345678'), '912345678'); // Chile sin código
   });
 
   it('número de boleto y búsqueda sin tildes', () => {

@@ -153,6 +153,19 @@ describe('restaurar respaldo', () => {
     assert.equal((await tickets.getTicket(target, id))?.number, 5);
   });
 
+  it('un contador dañado en el archivo (no es número) no traba la emisión', async () => {
+    for (const value of ['abc', '', '4.5']) {
+      const b = await createBackup(source);
+      b.tables.meta = b.tables.meta.map((m) =>
+        m.key === 'next_ticket_number' ? { ...m, value } : m,
+      );
+      const target = await createTestDb();
+      await restoreBackup(target, b);
+      const id = await tickets.createTicket(target, BASE, []);
+      assert.equal((await tickets.getTicket(target, id))?.number, 5, `contador "${value}"`);
+    }
+  });
+
   it('restaurado: búsqueda, calendario, papelera y pagos funcionan', async () => {
     const target = await createTestDb();
     await restoreBackup(target, await createBackup(source));

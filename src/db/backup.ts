@@ -182,7 +182,9 @@ export async function restoreBackup(db: SQLiteDatabase, b: Backup): Promise<void
     const next = await txn.getFirstAsync<{ value: string }>(
       `SELECT value FROM meta WHERE key = 'next_ticket_number'`,
     );
-    const safe = Math.max(Number(next?.value ?? 1), (max?.n ?? 0) + 1);
+    // Un contador que no es número entero (archivo dañado o editado a mano) se ignora.
+    const stored = Number(next?.value);
+    const safe = Math.max(Number.isInteger(stored) ? stored : 1, (max?.n ?? 0) + 1);
     await txn.runAsync(
       `INSERT INTO meta (key, value) VALUES ('next_ticket_number', ?)
        ON CONFLICT (key) DO UPDATE SET value = excluded.value`,

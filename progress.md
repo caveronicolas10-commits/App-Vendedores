@@ -11,14 +11,15 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-10-28)
 
-**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (105) y
+**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (106) y
 probadas por el usuario en la build de desarrollo** (rediseño, talonario, WhatsApp directo,
 animaciones, papelera, respaldo por archivo, Drive con respaldo automático diario). Sin probar
 en el celular: ficha de clientes (8) y recordatorio de 7 días (18). APK v1.0.0 compilado (con
 el diseño anterior y la base en versión 1). Google Cloud configurado y **publicado "En
 producción"**. Nuevo: **Avisos (19)**, con pruebas automáticas y probado en el celular (build
 de desarrollo 8ba47ac7). **APK v1.0.1 compilado** (build 0bdaef19, versionCode 3, con los 10
-parches de Expo). Siguiente: instalarlo encima del 1.0.0 y probarlo en el celular.
+parches de Expo), **instalado encima del 1.0.0 y probado por el usuario (2026-10-28): todo
+OK** 📱 (datos conservados, permiso de avisos, Drive con la firma de producción, avisos).
 
 **Respuestas del usuario (2026-10-27):** aplicar primero los parches de Expo y después lanzar
 la build de desarrollo. Parches aplicados (`npx expo install --fix`: expo 58.0.20,
@@ -48,7 +49,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    Avisos", sacar el rojo de los colores de la app, totales del día en la lista.
    - Si el celular no conecta al servidor ("Host unreachable"): celular y PC en distinta
      Wi-Fi. La IP de la PC cambia según la red (usar la que muestra `npx expo start`).
-2. [ ] Compilar APK **v1.0.1** e instalarlo **encima** del v1.0.0 (sin desinstalar): verifica a
+2. [x] (2026-10-28, OK del usuario) Compilar APK **v1.0.1** e instalarlo **encima** del v1.0.0 (sin desinstalar): verifica a
    la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
    el chat del pasajero con la imagen (eso no funciona en Expo Go).
    - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
@@ -78,7 +79,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 105 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 106 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -360,9 +361,13 @@ muestra logo y nombre del negocio.
   una alarma inexacta (es lo decidido en DECISIONES). Una prueba anterior en la que "no llegó
   el resumen" tenía la hora del resumen ya pasada. **Decisión del usuario: dejarlo con hora
   aproximada** (sin permiso de alarmas exactas).
-  Sin arreglar (no pedidos): restaurar no reprograma hasta dejar la app; contador `NaN` con un
-  respaldo dañado a mano; celda de hoy un poco más alta en pantallas bajas; `formatPhone` con
-  característica de 4 cifras. Es nativo: en builds sin el módulo la pantalla dice que llega con la próxima
+  Arreglados después, a pedido del usuario (2026-10-28), ⏳ sin probar en el celular:
+  restaurar ahora reprograma los avisos al momento; un contador dañado en el archivo (no
+  entero) se ignora y la numeración sigue sin repetir (prueba en `backup.test.ts`);
+  `formatPhone` agrupa según la característica (lista de las de 3 cifras; las demás de 4:
+  `2966 12-3456`) y deja como se cargaron los extranjeros y lo que no empieza con 11, 2 o 3
+  (pruebas con Paraguay, Bolivia, Chile, "+", 0 y 15). Sin arreglar (no pedido): celda de hoy
+  un poco más alta en pantallas bajas. Es nativo: en builds sin el módulo la pantalla dice que llega con la próxima
   actualización. `expo install` trajo `expo-notifications` 58.1.7. Los 10 parches nuevos de
   Expo se aplicaron después (ver Estado actual).
 
@@ -370,7 +375,7 @@ muestra logo y nombre del negocio.
 
 ## Pruebas automáticas
 
-`npm test` — 105 pruebas en 26 grupos, todas pasando (2026-10-28):
+`npm test` — 106 pruebas en 26 grupos, todas pasando (2026-10-28):
 
 | Archivo | Grupos |
 |---|---|

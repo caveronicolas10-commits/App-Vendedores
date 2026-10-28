@@ -86,16 +86,26 @@ export function formatDni(dni: string): string {
   return /^\d{7,8}$/.test(dni) ? dni.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : dni;
 }
 
+/** Características argentinas de 3 cifras; salvo 11, las demás que empiezan con 2 o 3 son de 4. */
+const AREA_3 = new Set(
+  (
+    '220 221 223 230 236 237 249 260 261 263 264 266 280 291 294 297 298 299 ' +
+    '336 341 342 343 345 348 351 353 358 362 364 370 376 379 380 381 383 385 387 388'
+  ).split(' '),
+);
+
 /**
- * Celular argentino de 10 números, para mostrar: "1161060670" -> "11 6106-0670";
- * "3514123456" -> "351 412-3456" (sin tabla de características, el resto se agrupa como 3).
- * Con "+" u otro largo queda igual.
+ * Celular argentino (característica + número, 10 cifras), para mostrar: "1161060670" ->
+ * "11 6106-0670"; "3514123456" -> "351 412-3456"; "2966123456" -> "2966 12-3456".
+ * Todo lo demás queda como se cargó: extranjeros (con "+" y código de país, u otro largo), con
+ * 0 o 15 adelante, o que no empieza como una característica argentina (11, 2 o 3).
  */
 export function formatPhone(phone: string): string {
-  if (!/^\d{10}$/.test(phone)) return phone;
-  return phone.startsWith('11')
-    ? `11 ${phone.slice(2, 6)}-${phone.slice(6)}`
-    : `${phone.slice(0, 3)} ${phone.slice(3, 6)}-${phone.slice(6)}`;
+  if (!/^(?=\d{10}$)(11|[23])/.test(phone)) return phone;
+  const area = phone.startsWith('11') ? 2 : AREA_3.has(phone.slice(0, 3)) ? 3 : 4;
+  const local = phone.slice(area);
+  const split = local.length - 4;
+  return `${phone.slice(0, area)} ${local.slice(0, split)}-${local.slice(split)}`;
 }
 
 export function formatTicketNumber(n: number): string {
