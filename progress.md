@@ -11,9 +11,20 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-10-27)
 
-**Etapa 1 (Base) completa. Rediseño "MisPasajes" (calendario, lista del día, WhatsApp
-directo) y boleto estilo talonario implementados: falta que el usuario los pruebe en el
-celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1).
+**Etapa 1 (Base) completa. Implementados y con pruebas automáticas (93), falta que el usuario
+los pruebe en el celular: rediseño "MisPasajes" (calendario, lista del día, WhatsApp directo),
+boleto talonario (14), animaciones (15), papelera (16), respaldo por archivo (17) y respaldo
+automático en Google Drive + recordatorio de 7 días (18).** APK v1.0.0 compilado (con el diseño
+anterior y la base en versión 1). Drive todavía no se puede probar: falta configurar Google
+Cloud y compilar la build de desarrollo. Todo commiteado (último: `3fe03ef`).
+
+**Preguntas pendientes al usuario (esperando respuesta, no hacer nada hasta que conteste):**
+- ¿Lanzar ahora la **build de desarrollo** (`npx eas-cli@latest build -p android --profile
+  development`)? Usa una compilación gratuita de su cuenta de Expo; puede ir en paralelo con
+  la configuración de Google Cloud (el ID web se toma sin recompilar).
+- ¿Aplicar los **5 parches menores de Expo** que marca `expo-doctor` antes de compilar
+  (`npx expo install --fix`)? Recomendado, porque la build fija esas versiones. No se
+  aplicaron porque no fue pedido.
 
 ### Próximos pasos
 
@@ -30,8 +41,8 @@ celular.** APK v1.0.0 compilado (con el diseño anterior y la base en versión 1
    `docs/GOOGLE_DRIVE.md` y pasa el ID de cliente web → va en `app.json`
    (`extra.googleWebClientId`). Registrar los SHA-1 de `com.mispasajeros.app` y
    `com.mispasajeros.app.dev`. Después probar en la **build de desarrollo**.
-6. [ ] Preguntar si aplicar los 5 parches menores de Expo que marca `expo-doctor` antes del
-   próximo APK (no se aplicaron: no fue pedido).
+6. [ ] Según lo que conteste el usuario (ver "Preguntas pendientes"): aplicar los parches de
+   Expo y lanzar la build de desarrollo.
 
 ---
 
