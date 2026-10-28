@@ -15,16 +15,14 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 los pruebe en el celular: rediseño "MisPasajes" (calendario, lista del día, WhatsApp directo),
 boleto talonario (14), animaciones (15), papelera (16), respaldo por archivo (17) y respaldo
 automático en Google Drive + recordatorio de 7 días (18).** APK v1.0.0 compilado (con el diseño
-anterior y la base en versión 1). Drive todavía no se puede probar: falta configurar Google
-Cloud y compilar la build de desarrollo. Todo commiteado (último: `3fe03ef`).
+anterior y la base en versión 1). Build de desarrollo compilada e instalada; Google Cloud
+configurado (en modo "Prueba"): **Drive conecta y sube el primer respaldo** (probado por el
+usuario).
 
-**Preguntas pendientes al usuario (esperando respuesta, no hacer nada hasta que conteste):**
-- ¿Lanzar ahora la **build de desarrollo** (`npx eas-cli@latest build -p android --profile
-  development`)? Usa una compilación gratuita de su cuenta de Expo; puede ir en paralelo con
-  la configuración de Google Cloud (el ID web se toma sin recompilar).
-- ¿Aplicar los **5 parches menores de Expo** que marca `expo-doctor` antes de compilar
-  (`npx expo install --fix`)? Recomendado, porque la build fija esas versiones. No se
-  aplicaron porque no fue pedido.
+**Respuestas del usuario (2026-10-27):** aplicar primero los parches de Expo y después lanzar
+la build de desarrollo. Parches aplicados (`npx expo install --fix`: expo 58.0.20,
+expo-file-system 58.0.12, expo-font 58.0.10, expo-router 58.0.27, expo-sqlite 58.0.14);
+`expo-doctor` 20/20 y `npm run check` sin fallas.
 
 ### Próximos pasos
 
@@ -38,11 +36,21 @@ Cloud y compilar la build de desarrollo. Todo commiteado (último: `3fe03ef`).
    calendario, lista del día, papelera (16), respaldo por archivo (17), Drive + recordatorio (18).
 4. [ ] El usuario prueba en el celular: anular/restaurar (16) y respaldo → restaurar (17).
 5. [ ] **Google Drive (18)**: el usuario configura Google Cloud siguiendo
-   `docs/GOOGLE_DRIVE.md` y pasa el ID de cliente web → va en `app.json`
-   (`extra.googleWebClientId`). Registrar los SHA-1 de `com.mispasajeros.app` y
-   `com.mispasajeros.app.dev`. Después probar en la **build de desarrollo**.
-6. [ ] Según lo que conteste el usuario (ver "Preguntas pendientes"): aplicar los parches de
-   Expo y lanzar la build de desarrollo.
+   `docs/GOOGLE_DRIVE.md`. Hecho: proyecto `Mis Pasajeros`, cliente web (ID ya en `app.json`,
+   `extra.googleWebClientId`), Drive API habilitada, información de marca y permiso
+   `drive.file`, cliente Android `Mis Pasajeros (APK)` (`com.mispasajeros.app` + SHA-1 de
+   Expo). Por ahora queda en modo **"Prueba"** (decisión del usuario, camino A) con su cuenta
+   como usuario de prueba, y cliente Android `Mis Pasajeros (dev)` (`com.mispasajeros.app.dev`
+   + su SHA-1). Google Cloud listo salvo la publicación (paso 7). Falta: probar en la **build
+   de desarrollo**.
+7. [ ] **Publicar la app de Google "En producción"** (pendiente, antes de repartir el APK a los
+   vendedores). "Publicar app" sigue en gris aunque marca, contacto y permiso están completos:
+   casi seguro Google pide **página principal** y **política de privacidad** públicas (Google
+   Sites/Drive no sirven: google.com no se autoriza). Plan propuesto: Claude redacta la página y
+   el usuario la publica en GitHub Pages (repo público aparte, sin el código de la app). En
+   "Prueba": solo entran los usuarios de prueba (hasta 100) y Google los desconecta cada 7 días.
+6. [ ] Build de desarrollo: ✅ compilada (ver tabla "Builds"); falta instalarla en el celular
+   y conectarla con `npx expo start` (sin `--go`).
 
 ---
 
@@ -83,6 +91,7 @@ Cloud y compilar la build de desarrollo. Todo commiteado (último: `3fe03ef`).
 | Fecha | Versión | versionCode | Build | Resultado | Notas |
 |---|---|---|---|---|---|
 | 2026-10-21 | 1.0.0 | 2 | [80517061](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/80517061-354a-48fe-ad7f-04b8b37c3b0f) | ✅ Compilado | Primera build. Firma (keystore) generada en la nube de Expo, guardada en la cuenta. versionCode lo incrementa EAS solo (`appVersionSource: remote`). Instalación en el celular: pendiente de confirmar. |
+| 2026-10-27 | 1.0.0 (dev) | — | [57afd0f2](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/57afd0f2-8318-4156-955c-4377907b9af8) | ✅ Compilado | Build de desarrollo (`com.mispasajeros.app.dev`, "Mis Pasajeros (dev)") con los parches de Expo. Keystore propio generado en EAS. Para probar Drive y WhatsApp directo. |
 
 ---
 
@@ -270,9 +279,8 @@ muestra logo y nombre del negocio.
   `com.mispasajeros.app.dev`, nombre "Mis Pasajeros (dev)"), perfil `development` en
   `eas.json`, `expo-dev-client`. El plugin de la librería de Google se quitó de `app.json`:
   sin Firebase solo agrega datos de iOS y exigía un esquema de iOS.
-- Riesgo conocido: la librería de Google declara compatibilidad probada hasta React Native
-  0.87 (usamos 0.88, salió el 15/10). Se confirma con la build de desarrollo; si falla, la
-  alternativa es `@react-native-google-signin/google-signin`.
+- Riesgo resuelto: la librería de Google declara compatibilidad probada hasta React Native
+  0.87 (usamos 0.88); en la build de desarrollo funciona (2026-10-27).
 - 🧪 `tests/drive.test.ts` (26) con un Drive falso en memoria (`tests/fake-drive.ts`): días de
   calendario, frecuencias 1/3/7, recordatorio (primera apertura, último respaldo, "mañana",
   fin de mes), carpeta única y recreada si se borra, subir/listar/bajar/borrar, token en cada
@@ -280,7 +288,14 @@ muestra logo y nombre del negocio.
   automático al abrir (no conectado, mismo día, cada 3 días), **el archivo subido se restaura
   idéntico en otro teléfono**, sin internet guarda error y reintenta, Drive cuenta para el
   recordatorio, desconectar, **la configuración del teléfono no viaja en el respaldo**.
-- ⏳ Configurar Google Cloud (`docs/GOOGLE_DRIVE.md`) y probar en la build de desarrollo.
+- Google Cloud configurado (`docs/GOOGLE_DRIVE.md`), en modo "Prueba" hasta publicar.
+- 📱 Usuario (2026-10-27, build de desarrollo): "Conectar Google Drive" vincula la cuenta y el
+  primer respaldo aparece en su Drive. "Subir ahora" crea otro archivo con el boleto nuevo.
+  "Restaurar de Drive" (con un boleto fuera del respaldo): confirmación con aviso de pérdida y
+  datos restaurados correctamente. "Desconectar" y volver a conectar: sube un respaldo
+  enseguida.
+- ⏳ Falta probar en el celular: automático al abrir otro día (quedó conectado, cada 1 día) y
+  el recordatorio de 7 días.
 
 ---
 

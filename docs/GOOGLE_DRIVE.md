@@ -19,25 +19,44 @@ Permiso que usa la app: `drive.file` (solo ve y toca los archivos que crea ella,
 
 ## 3. Pantalla de permiso (lo que ve el vendedor al conectar)
 
-Menú → **Google Auth Platform** (o "Pantalla de consentimiento de OAuth"):
+Menú → **Google Auth Platform** (o "Pantalla de consentimiento de OAuth"). Su menú de la
+izquierda puede verse angosto, solo íconos con la inicial: ▦ Descripción general · 🎨
+**Información de marca** · 👤 **Público** · cuadrícula Clientes · lista con engranaje **Acceso a
+los datos** · Centro de verificación · Configuración.
 
-1. **Información de la app**: nombre `Mis Pasajeros`, mail de asistencia (el tuyo).
+1. **Información de marca** (si aparece **Comenzar**, es un asistente con estos mismos datos):
+   - Nombre de la aplicación `Mis Pasajeros` y correo de asistencia (el tuyo).
+   - **No subir logotipo**: con logo Google exige verificar la app antes de publicarla.
+   - "Dominio de la app" y "Dominios autorizados": vacíos.
+   - **Información de contacto del desarrollador** (al pie, obligatorio): tu mail → **Guardar**.
+     Si queda vacío, el botón "Publicar app" aparece gris con el aviso "debes completar la
+     configuración en la página de desarrollo de la marca".
 2. **Público**: **Externo**.
-3. **Información de contacto**: tu mail → Aceptar y crear.
-4. **Acceso a los datos → Agregar o quitar permisos**: buscá y marcá
+3. **Acceso a los datos → Agregar o quitar permisos**: buscá y marcá
    `.../auth/drive.file` → Actualizar → Guardar.
-5. **Público → Publicar app → Confirmar** (estado **"En producción"**).
+4. **Público → Estado de publicación → Publicar app → Confirmar** (estado **"En producción"**).
    Importante: en modo "Prueba" solo entran cuentas anotadas a mano y Google las desconecta
    cada 7 días.
+   - Si "Publicar app" sigue en gris con todo lo anterior guardado, Google pide además
+     **página principal** y **política de privacidad** (links públicos, con su dominio en
+     "Dominios autorizados"; Google Sites o Drive no sirven). Pendiente: armarlas (ver
+     `progress.md`).
+   - Mientras tanto, para probar: **Público → Usuarios de prueba → Add users** → tu mail (y el de
+     cada vendedor que pruebe) → Guardar.
 
 ## 4. Credenciales
 
-Menú → **Google Auth Platform → Clientes → Crear cliente**:
+Menú → **Google Auth Platform → Clientes → Crear cliente** (o, en "Descripción general",
+el botón **Crear cliente de OAuth**). Se abre la pantalla "Crear ID de cliente de OAuth":
 
 ### a) Cliente web (lo usa la app para pedir permiso)
-- Tipo: **Aplicación web**, nombre `Mis Pasajeros web` → Crear.
+- Tipo de aplicación: **Aplicación web**, nombre `Mis Pasajeros web` (viene "Cliente web 1").
+- "Orígenes autorizados de JavaScript" y "URIs de redireccionamiento autorizados": **vacíos**
+  (la app no usa navegador).
+- "Use this client for an AI-powered agent": **sin marcar** → Crear.
 - Copiá el **ID de cliente** (termina en `.apps.googleusercontent.com`) y pasáselo a Claude:
-  va en `app.json` → `expo.extra.googleWebClientId`.
+  va en `app.json` → `expo.extra.googleWebClientId`. El **secreto del cliente** no se usa: no lo
+  compartas. Si cerraste la ventana, el ID se ve en **Clientes** → `Mis Pasajeros web`.
 
 ### b) Cliente Android — APK real
 - Tipo: **Android**, nombre `Mis Pasajeros (APK)`.
