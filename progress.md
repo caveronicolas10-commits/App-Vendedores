@@ -17,7 +17,8 @@ animaciones, papelera, respaldo por archivo, Drive con respaldo automático diar
 en el celular: ficha de clientes (8) y recordatorio de 7 días (18). APK v1.0.0 compilado (con
 el diseño anterior y la base en versión 1). Google Cloud configurado y **publicado "En
 producción"**. Nuevo: **Avisos (19)**, con pruebas automáticas y probado en el celular (build
-de desarrollo 8ba47ac7). Siguiente: APK v1.0.1, cuando el usuario dé el OK.
+de desarrollo 8ba47ac7). **APK v1.0.1 compilado** (build 0bdaef19, versionCode 3, con los 10
+parches de Expo). Siguiente: instalarlo encima del 1.0.0 y probarlo en el celular.
 
 **Respuestas del usuario (2026-10-27):** aplicar primero los parches de Expo y después lanzar
 la build de desarrollo. Parches aplicados (`npx expo install --fix`: expo 58.0.20,
@@ -109,6 +110,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|---|---|---|---|
 | 2026-10-21 | 1.0.0 | 2 | [80517061](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/80517061-354a-48fe-ad7f-04b8b37c3b0f) | ✅ Compilado | Primera build. Firma (keystore) generada en la nube de Expo, guardada en la cuenta. versionCode lo incrementa EAS solo (`appVersionSource: remote`). Instalación en el celular: pendiente de confirmar. |
 | 2026-10-27 | 1.0.0 (dev) | — | [57afd0f2](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/57afd0f2-8318-4156-955c-4377907b9af8) | ✅ Compilado | Build de desarrollo (`com.mispasajeros.app.dev`, "Mis Pasajeros (dev)") con los parches de Expo. Keystore propio generado en EAS. Para probar Drive y WhatsApp directo. |
+| 2026-10-28 | 1.0.1 | 3 | [0bdaef19](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/0bdaef19-942d-49f2-99e0-1c9cf4255bce) | ✅ Compilado | APK de producción (commit 3542e83): rediseño, WhatsApp directo, Drive con respaldo automático, avisos, ajustes de diseño y los 10 parches de Expo. Se instala encima del 1.0.0. |
 | 2026-10-28 | 1.0.0 (dev) | — | [8ba47ac7](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/8ba47ac7-e3ec-48ff-bd94-963daf1f5fad) | ✅ Compilado | Build de desarrollo con `expo-notifications` (Avisos, feature 19). Incluye los cambios sin commitear (EAS sube el directorio de trabajo). Sin los 10 parches nuevos de Expo. |
 
 ---
