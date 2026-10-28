@@ -52,8 +52,14 @@ export default function Avisos() {
   }, [load]);
 
   const change = async (which: keyof AvisosConfig, time: string | null) => {
-    await setAvisoTime(db, which, time);
-    await rescheduleAvisos(db);
+    // Se muestra enseguida, así el Switch no rebota mientras se guarda y se reprograma.
+    setConfig((c) => (c ? { ...c, [which]: time } : c));
+    try {
+      await setAvisoTime(db, which, time);
+      await rescheduleAvisos(db);
+    } catch {
+      // Si algo falla, abajo se vuelve a mostrar lo que quedó guardado.
+    }
     await load();
   };
 
@@ -64,7 +70,7 @@ export default function Avisos() {
     }
     const result = await requestAvisosPermission();
     setPermission(result);
-    if (result === 'granted') await rescheduleAvisos(db);
+    if (result === 'granted') await rescheduleAvisos(db).catch(() => {});
   };
 
   if (!config || !permission) return null;

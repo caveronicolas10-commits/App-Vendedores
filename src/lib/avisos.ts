@@ -29,6 +29,8 @@ export type AvisoDay = {
 };
 
 export type PlannedAviso = {
+  /** Fijo por tipo y día: si se programa dos veces, el segundo reemplaza al primero. */
+  id: string;
   /** Momento en que sale la notificación. */
   at: Date;
   title: string;
@@ -93,6 +95,7 @@ export function planAvisos(now: Date, config: AvisosConfig, days: AvisoDay[]): P
       const when = at(day.date, config.resumen);
       if (when > now) {
         out.push({
+          id: `resumen-${day.date}`,
           at: when,
           title:
             day.passengers === 1 ? 'Hoy viaja 1 pasajero' : `Hoy viajan ${day.passengers} pasajeros`,
@@ -111,6 +114,7 @@ export function planAvisos(now: Date, config: AvisosConfig, days: AvisoDay[]): P
       const when = at(eve, config.saldos);
       if (eve >= today && eve <= last && when > now) {
         out.push({
+          id: `saldos-${day.date}`,
           at: when,
           title: `Mañana: ${plural(day.owingCount, 'pasajero', 'pasajeros')} con saldo`,
           body: `${formatMoney(day.owingAmount)} por cobrar. Tocá para ver la lista.`,
@@ -121,4 +125,17 @@ export function planAvisos(now: Date, config: AvisosConfig, days: AvisoDay[]): P
   }
 
   return out.sort((a, b) => a.at.getTime() - b.at.getTime());
+}
+
+/**
+ * Hace que las llamadas a `fn` corran de a una: si llega otra mientras corre, espera a que
+ * termine. Reprogramar borra todo y vuelve a programar: dos a la vez duplicaban los avisos.
+ */
+export function oneAtATime<A extends unknown[]>(fn: (...args: A) => Promise<void>) {
+  let queue: Promise<void> = Promise.resolve();
+  return (...args: A): Promise<void> => {
+    const run = queue.then(() => fn(...args));
+    queue = run.catch(() => {});
+    return run;
+  };
 }

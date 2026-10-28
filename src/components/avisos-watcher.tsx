@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
@@ -20,12 +20,19 @@ import {
 export function AvisosWatcher() {
   const db = useSQLiteContext();
   const handled = useRef<string | null>(null);
+  const current = usePathname();
+  const pathname = useRef(current);
+  useEffect(() => {
+    pathname.current = current;
+  }, [current]);
 
   useEffect(() => {
     const open = (aviso: TappedAviso | null) => {
       if (!aviso || aviso.id === handled.current) return;
       handled.current = aviso.id;
-      router.push(`/dia/${aviso.date}`);
+      // Si esa lista ya está abierta, no se apila otra igual.
+      const href = `/dia/${aviso.date}` as const;
+      if (pathname.current !== href) router.push(href);
     };
 
     const refresh = async () => {
@@ -38,7 +45,7 @@ export function AvisosWatcher() {
 
     const start = async () => {
       try {
-        open(await takeTappedAviso());
+        open(takeTappedAviso());
         // El permiso se pide solo una vez al abrir; después, desde Ajustes → Avisos.
         const config = await getAvisosConfig(db);
         const asked = await getSetting(db, SETTINGS.avisoPermissionAsked);

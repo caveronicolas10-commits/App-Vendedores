@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 import { getAvisosConfig } from '@/db/settings';
 import { listTicketsBetween } from '@/db/tickets';
-import { AVISOS_DAYS, planAvisos, summarizeDays } from './avisos';
+import { AVISOS_DAYS, oneAtATime, planAvisos, summarizeDays } from './avisos';
 import { fromIsoDate, toIsoDate } from './format';
 
 type NotificationsLib = typeof import('expo-notifications');
@@ -75,9 +75,10 @@ export async function requestAvisosPermission(): Promise<AvisosPermission> {
 
 /**
  * Borra los avisos programados y vuelve a programar los de los próximos días con los datos de
- * ahora. Se llama al abrir la app, al dejarla y al cambiar la configuración.
+ * ahora. Se llama al abrir la app, al dejarla y al cambiar la configuración. Las llamadas van de
+ * a una (al aceptar el permiso, por ejemplo, llegan dos casi juntas).
  */
-export async function rescheduleAvisos(db: SQLiteDatabase, now: Date = new Date()) {
+export const rescheduleAvisos = oneAtATime(async (db: SQLiteDatabase, at?: Date) => {
   const n = lib();
   if (!n) return;
   await setup(n);
@@ -87,6 +88,7 @@ export async function rescheduleAvisos(db: SQLiteDatabase, now: Date = new Date(
   if (!config.resumen && !config.saldos) return;
   if (!(await n.getPermissionsAsync()).granted) return;
 
+  const now = at ?? new Date();
   const from = toIsoDate(now);
   const to = fromIsoDate(from);
   to.setDate(to.getDate() + AVISOS_DAYS); // un día más: los saldos se avisan la noche anterior
@@ -94,11 +96,12 @@ export async function rescheduleAvisos(db: SQLiteDatabase, now: Date = new Date(
 
   for (const aviso of planAvisos(now, config, days)) {
     await n.scheduleNotificationAsync({
+      identifier: aviso.id,
       content: { title: aviso.title, body: aviso.body, data: { fecha: aviso.date } },
       trigger: { type: n.SchedulableTriggerInputTypes.DATE, date: aviso.at, channelId: CHANNEL_ID },
     });
   }
-}
+});
 
 /** Aviso tocado: id de la notificación (para no abrirlo dos veces) y día de la lista. */
 export type TappedAviso = { id: string; date: string };
@@ -113,11 +116,11 @@ function tapped(
 }
 
 /** El aviso que tocó el vendedor para abrir la app (si hubo uno sin atender). */
-export async function takeTappedAviso(): Promise<TappedAviso | null> {
+export function takeTappedAviso(): TappedAviso | null {
   const n = lib();
   if (!n) return null;
-  const response = await n.getLastNotificationResponseAsync();
-  if (response) await n.clearLastNotificationResponseAsync();
+  const response = n.getLastNotificationResponse();
+  if (response) n.clearLastNotificationResponse();
   return tapped(response);
 }
 
@@ -126,6 +129,8 @@ export function onAvisoTapped(listener: (aviso: TappedAviso) => void): () => voi
   const n = lib();
   if (!n) return () => {};
   const sub = n.addNotificationResponseReceivedListener((response) => {
+    // Android lo guarda como "último tocado": si la app se recrea, no tiene que abrirse de nuevo.
+    n.clearLastNotificationResponse();
     const aviso = tapped(response);
     if (aviso) listener(aviso);
   });

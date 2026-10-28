@@ -5,7 +5,13 @@ import { createBackup } from '@/db/backup';
 import { getAvisosConfig, setAvisoTime } from '@/db/settings';
 import * as tickets from '@/db/tickets';
 import type { TicketInput } from '@/db/types';
-import { AVISOS_DAYS, planAvisos, summarizeDays, type AvisoDay } from '@/lib/avisos';
+import {
+  AVISOS_DAYS,
+  oneAtATime,
+  planAvisos,
+  summarizeDays,
+  type AvisoDay,
+} from '@/lib/avisos';
 import { createTestDb } from './sqlite';
 
 const BASE: TicketInput = {
@@ -104,9 +110,50 @@ describe('avisos: qué se programa', () => {
     assert.ok(!plan.some((p) => p.date === '2026-11-12'));
   });
 
+  it('cada aviso tiene un id fijo por tipo y día (reprogramarlo lo reemplaza)', () => {
+    const now = local('2026-10-27', '10:00');
+    const plan = planAvisos(now, ON, [day({}), day({ date: '2026-10-29' })]);
+    assert.deepEqual(plan.map((p) => p.id).sort(), [
+      'resumen-2026-10-28',
+      'resumen-2026-10-29',
+      'saldos-2026-10-28',
+      'saldos-2026-10-29',
+    ]);
+    const again = planAvisos(now, ON, [day({}), day({ date: '2026-10-29' })]);
+    assert.deepEqual(again.map((p) => p.id), plan.map((p) => p.id));
+  });
+
   it('apagados no programan nada; días pasados se ignoran', () => {
     assert.equal(planAvisos(local('2026-10-27', '10:00'), { resumen: null, saldos: null }, [day({})]).length, 0);
     assert.equal(planAvisos(local('2026-10-30', '07:00'), ON, [day({})]).length, 0);
+  });
+});
+
+describe('avisos: reprogramar de a una', () => {
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+
+  it('dos llamadas juntas no se cruzan: la segunda espera a la primera', async () => {
+    const log: string[] = [];
+    const run = oneAtATime(async (name: string) => {
+      log.push(`borra ${name}`);
+      await tick();
+      log.push(`programa ${name}`);
+    });
+    await Promise.all([run('a'), run('b')]);
+    assert.deepEqual(log, ['borra a', 'programa a', 'borra b', 'programa b']);
+  });
+
+  it('si una falla, avisa el error y las siguientes igual corren', async () => {
+    const log: string[] = [];
+    const run = oneAtATime(async (name: string) => {
+      await tick();
+      if (name === 'mal') throw new Error('falló');
+      log.push(name);
+    });
+    const [first, second] = await Promise.allSettled([run('mal'), run('bien')]);
+    assert.equal(first.status, 'rejected');
+    assert.equal(second.status, 'fulfilled');
+    assert.deepEqual(log, ['bien']);
   });
 });
 
