@@ -21,6 +21,10 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   textos azul marino `#0F2942`, verde/naranja/rojo para estados de pago.
 - **El color del perfil tiñe toda la app** (botones, calendario, +, filtros); por defecto
   `#0066FF`, el azul del diseño. El resto de la paleta es fija (`src/lib/theme.ts`).
+- **Ícono de la app** (desde la 1.0.2, imagen de referencia del usuario): asiento con círculo y
+  check, blanco sobre negro `#121212`. El mismo dibujo es el ícono de las notificaciones y el de
+  la pantalla de carga (sobre su azul `#1E6FD9`). Sin cuadrado redondeado propio: la forma la
+  pone Android. Se arman con un script de Python a partir de la referencia (`assets/images`).
 - Encabezado de las pantallas principales: **logo y nombre del negocio** (si no hay logo, ícono
   de micro), lupa (todos los boletos) y menú ⋮ (Todos los boletos, Perfil, Ajustes).
 - Barra inferior: **Calendario · (+) emitir · Clientes**.

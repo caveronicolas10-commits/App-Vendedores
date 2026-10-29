@@ -378,6 +378,17 @@ muestra logo y nombre del negocio.
   actualización. `expo install` trajo `expo-notifications` 58.1.7. Los 10 parches nuevos de
   Expo se aplicaron después (ver Estado actual).
 
+### 21. Ícono nuevo de la app ✅ ⏳
+- Pedido del usuario (2026-10-28), con una imagen de referencia: asiento con círculo y check.
+  Respuestas: fondo **negro** (`#121212`), también en la **pantalla de carga** (dibujo nuevo
+  sobre el azul de siempre), y que vaya **en el APK 1.0.2** (se canceló la build 4eee3647, que
+  tenía el ícono viejo).
+- Se sacó el dibujo de la referencia con Python (PIL), sin el cuadrado redondeado ni la sombra
+  (la forma la pone Android), y se regeneraron `icon.png`, `android-icon-foreground.png`,
+  `android-icon-background.png`, `android-icon-monochrome.png` (también ícono de las
+  notificaciones) y `splash-icon.png`; `adaptiveIcon.backgroundColor` a `#121212`.
+- ⏳ Es nativo: se ve recién con el APK 1.0.2.
+
 ### 20. Botón "Lista del día" (copiar) ✅ 🧪 📱
 - Pedido del usuario (2026-10-28): **en lugar del CSV** de la Etapa 2, un botón "Lista del
   día" con ícono de copiar en la lista de pasajeros del día, que copia a todos los que viajan
