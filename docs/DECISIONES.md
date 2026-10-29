@@ -41,6 +41,10 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   seña o sin pago; la seña se aclara entre paréntesis), para no confundirlo con el color de la
   app (pedido del usuario, 2026-10-28). Si ese día hay más de un viaje, se separan por viaje (origen → destino · hora).
   Un día vacío ofrece "Emitir boleto para este día" con la fecha ya cargada.
+- Botón **"Lista del día"** (ícono de copiar) en la lista de pasajeros del día: copia a todos
+  los que viajan ese día (sin anulados, sin importar búsqueda ni filtro), una línea por
+  pasajero, `APELLIDO NOMBRE DNI` en mayúsculas, sin separar por viaje. Reemplaza la
+  exportación a CSV que estaba planeada (pedido del usuario, 2026-10-28).
 - El dato opcional del boleto se sigue llamando **"Asiento"** (no "Categoría").
 
 ## WhatsApp

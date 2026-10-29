@@ -41,6 +41,23 @@ export function groupTrips(tickets: Ticket[]): Trip[] {
   return [...trips.values()];
 }
 
+/**
+ * Texto del botón "Lista del día" para copiar: un pasajero por línea, "APELLIDO NOMBRE DNI" en
+ * mayúsculas, en el orden de la lista. Solo esos datos y sin separar por viaje (pedido del
+ * usuario).
+ */
+export function dayListText(tickets: Pick<Ticket, 'last_name' | 'first_name' | 'dni'>[]): string {
+  return tickets
+    .map((t) =>
+      [t.last_name, t.first_name, t.dni]
+        .map((s) => s.trim().replace(/\s+/g, ' '))
+        .filter(Boolean)
+        .join(' ')
+        .toUpperCase(),
+    )
+    .join('\n');
+}
+
 /** Filtro local de la lista del día: nombre, apellido, DNI o número de boleto. */
 export function matchesQuery(t: Ticket, query: string): boolean {
   const q = normalize(query).replace(/^#/, '');

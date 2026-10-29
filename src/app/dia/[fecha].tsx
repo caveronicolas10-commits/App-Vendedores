@@ -1,16 +1,17 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { PassengerCard } from '@/components/passenger-card';
 import { useTicketSender } from '@/components/ticket-sender';
 import { Button, CountPill, Empty, FilterChip, SearchBox } from '@/components/ui';
 import { listTicketsByDate } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
+import { copyText } from '@/lib/clipboard';
 import { formatDateLong } from '@/lib/format';
 import { colors } from '@/lib/theme';
-import { groupTrips, matchesQuery, payStatus } from '@/lib/trips';
+import { dayListText, groupTrips, matchesQuery, payStatus } from '@/lib/trips';
 
 type Filter = 'todos' | 'cobrados' | 'saldo';
 
@@ -20,6 +21,7 @@ export default function DiaPasajeros() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('todos');
+  const [copied, setCopied] = useState(false);
   const sender = useTicketSender();
 
   useFocusEffect(
@@ -45,6 +47,20 @@ export default function DiaPasajeros() {
   );
   const trips = groupTrips(visible);
   const severalTrips = groupTrips(all).length > 1;
+
+  // "Lista del día": copia todos los pasajeros del día, sin importar búsqueda ni filtro.
+  const copiar = async () => {
+    try {
+      if ((await copyText(dayListText(all))) === 'copied') setCopied(true);
+    } catch {
+      Alert.alert('No se pudo copiar la lista', 'Probá de nuevo.');
+    }
+  };
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -102,6 +118,13 @@ export default function DiaPasajeros() {
                   tone={{ fg: colors.danger, border: colors.dangerBorder }}
                 />
               </ScrollView>
+              <Button
+                title={copied ? 'Lista copiada' : 'Lista del día'}
+                icon={copied ? 'checkmark' : 'copy-outline'}
+                variant="soft"
+                disabled={tickets === null}
+                onPress={copiar}
+              />
               <View style={styles.listTitle}>
                 <Text style={styles.listTitleText}>Lista de pasajeros del día</Text>
                 <CountPill

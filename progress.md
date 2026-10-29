@@ -11,7 +11,7 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-10-28)
 
-**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (106) y
+**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (107) y
 probadas por el usuario en la build de desarrollo** (rediseño, talonario, WhatsApp directo,
 animaciones, papelera, respaldo por archivo, Drive con respaldo automático diario). Sin probar
 en el celular: ficha de clientes (8) y recordatorio de 7 días (18). APK v1.0.0 compilado (con
@@ -53,8 +53,9 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
    el chat del pasajero con la imagen (eso no funciona en Expo Go).
    - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
-3. [ ] Etapa 2 (Control) restante: lista del día **exportable a CSV**. Ya hechos: pagos,
-   calendario, lista del día, papelera (16), respaldo por archivo (17), Drive + recordatorio (18).
+3. [x] Etapa 2 (Control): el usuario cambió el CSV por el botón **"Lista del día"** que
+   copia los pasajeros del día (feature 20, 2026-10-28). Ya hechos: pagos, calendario, lista
+   del día, papelera (16), respaldo por archivo (17), Drive + recordatorio (18).
 4. [ ] (Incluido en el paso 1) papelera (16) y respaldo por archivo (17).
 5. [ ] **Google Drive (18)**: el usuario configura Google Cloud siguiendo
    `docs/GOOGLE_DRIVE.md`. Hecho: proyecto `Mis Pasajeros`, cliente web (ID ya en `app.json`,
@@ -79,7 +80,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 106 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 107 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
@@ -111,6 +112,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|---|---|---|---|
 | 2026-10-21 | 1.0.0 | 2 | [80517061](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/80517061-354a-48fe-ad7f-04b8b37c3b0f) | ✅ Compilado | Primera build. Firma (keystore) generada en la nube de Expo, guardada en la cuenta. versionCode lo incrementa EAS solo (`appVersionSource: remote`). Instalación en el celular: pendiente de confirmar. |
 | 2026-10-27 | 1.0.0 (dev) | — | [57afd0f2](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/57afd0f2-8318-4156-955c-4377907b9af8) | ✅ Compilado | Build de desarrollo (`com.mispasajeros.app.dev`, "Mis Pasajeros (dev)") con los parches de Expo. Keystore propio generado en EAS. Para probar Drive y WhatsApp directo. |
+| 2026-10-28 | 1.0.1 (dev) | — | [0f470e61](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/0f470e61-6371-4f52-ad5a-b1425c782dac) | ✅ Compilado | Build de desarrollo con `expo-clipboard` (botón "Lista del día", feature 20) y los 10 parches de Expo. Incluye los cambios sin commitear. |
 | 2026-10-28 | 1.0.1 | 3 | [0bdaef19](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/0bdaef19-942d-49f2-99e0-1c9cf4255bce) | ✅ Compilado | APK de producción (commit 3542e83): rediseño, WhatsApp directo, Drive con respaldo automático, avisos, ajustes de diseño y los 10 parches de Expo. Se instala encima del 1.0.0. |
 | 2026-10-28 | 1.0.0 (dev) | — | [8ba47ac7](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/8ba47ac7-e3ec-48ff-bd94-963daf1f5fad) | ✅ Compilado | Build de desarrollo con `expo-notifications` (Avisos, feature 19). Incluye los cambios sin commitear (EAS sube el directorio de trabajo). Sin los 10 parches nuevos de Expo. |
 
@@ -371,11 +373,25 @@ muestra logo y nombre del negocio.
   actualización. `expo install` trajo `expo-notifications` 58.1.7. Los 10 parches nuevos de
   Expo se aplicaron después (ver Estado actual).
 
+### 20. Botón "Lista del día" (copiar) ✅ 🧪 📱
+- Pedido del usuario (2026-10-28): **en lugar del CSV** de la Etapa 2, un botón "Lista del
+  día" con ícono de copiar en la lista de pasajeros del día, que copia a todos los que viajan
+  ese día, una línea por pasajero: `APELLIDO NOMBRE DNI`, todo en mayúsculas, sin barras ni
+  separar por viaje (respuestas del usuario). Copia siempre el día completo, sin importar la
+  búsqueda o el filtro; sin anulados; en el orden de la lista (hora, viaje, apellido).
+- `dayListText` en `src/lib/trips.ts`, `copyText` en `src/lib/clipboard.ts` (`expo-clipboard`
+  58.0.4; en una build sin el módulo abre el menú de compartir con el texto), botón en
+  `src/app/dia/[fecha].tsx` (dice "Lista copiada" 2 segundos). Sin cambios en la base.
+- 🧪 `tests/agenda.test.ts`: formato, mayúsculas con tildes, espacios de más, documento
+  extranjero, lista vacía.
+- 📱 Probado por el usuario en la build de desarrollo 0f470e61 (2026-10-28): funciona. Es
+  nativo: para los vendedores hace falta el **APK 1.0.2**.
+
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 106 pruebas en 26 grupos, todas pasando (2026-10-28):
+`npm test` — 107 pruebas en 26 grupos, todas pasando (2026-10-28):
 
 | Archivo | Grupos |
 |---|---|

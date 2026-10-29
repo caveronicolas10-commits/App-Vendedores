@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import type { Ticket } from '@/db/types';
 import { addMonths, monthGrid, monthLabel } from '@/lib/calendar';
 import { whatsAppNumber } from '@/lib/phone';
-import { groupTrips, matchesQuery, payStatus } from '@/lib/trips';
+import { dayListText, groupTrips, matchesQuery, payStatus } from '@/lib/trips';
 
 describe('calendario', () => {
   it('octubre 2026: arranca el jueves 1, semanas de lunes a domingo', () => {
@@ -85,6 +85,19 @@ describe('viajes del día', () => {
     assert.ok(matchesQuery(t, '#12'));
     assert.ok(matchesQuery(t, '0012'));
     assert.ok(!matchesQuery(t, 'gomez'));
+  });
+
+  it('"Lista del día": APELLIDO NOMBRE DNI en mayúsculas, uno por línea', () => {
+    const text = dayListText([
+      ticket({ last_name: 'Núñez', first_name: 'María José', dni: '30123456' }),
+      ticket({ last_name: ' de la  Fuente ', first_name: 'juan', dni: 'ab123456' }),
+      ticket({ last_name: 'Pérez', first_name: 'Juan', dni: '25423284', departure_time: '23:00' }),
+    ]);
+    assert.equal(
+      text,
+      'NÚÑEZ MARÍA JOSÉ 30123456\nDE LA FUENTE JUAN AB123456\nPÉREZ JUAN 25423284',
+    );
+    assert.equal(dayListText([]), '');
   });
 });
 
