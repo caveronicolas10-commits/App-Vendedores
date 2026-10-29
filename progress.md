@@ -45,6 +45,11 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    blanco), **saldo en rojo** también en el calendario (puntos y leyenda) y en el filtro "Con
    saldo", texto de Ajustes → Respaldo "En Google Drive o en un archivo", etiquetas de la
    tarjeta más oscuras, celular agrupado en Clientes y ficha (`formatPhone`, con prueba).
+   Después (2026-10-28, pedido del usuario): tarjeta del pasajero con **borde gris visible
+   (#D5DEE8) y sombra más marcada** (`shadows.raised`) porque se confundía con el fondo; el
+   fondo no cambia. Visto por el usuario: "se ve bien". También se sacó el **encabezado de
+   viaje** ("Buenos Aires → Jujuy · 16:00 h (1)") de la lista del día, porque la tarjeta ya
+   muestra esa info; los del mismo viaje siguen juntos. Visto por el usuario: "se ve bien".
    Propuestos y no pedidos: calendario más compacto con resumen de hoy, sacar "Próximamente:
    Avisos", sacar el rojo de los colores de la app, totales del día en la lista.
    - Si el celular no conecta al servidor ("Host unreachable"): celular y PC en distinta

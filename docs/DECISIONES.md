@@ -39,7 +39,11 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   filtros Todos / Cobrados / Con saldo con contador, tarjetas con trayecto, salida, asiento y
   estado de pago. En la tarjeta, "Cobrado" va en verde y el **saldo pendiente en rojo** (con
   seña o sin pago; la seña se aclara entre paréntesis), para no confundirlo con el color de la
-  app (pedido del usuario, 2026-10-28). Si ese día hay más de un viaje, se separan por viaje (origen → destino · hora).
+  app (pedido del usuario, 2026-10-28). La tarjeta lleva **borde gris visible y sombra más
+  marcada** para separarse del fondo a simple vista; el fondo de la app no cambia (pedido del
+  usuario, 2026-10-28). Si ese día hay más de un viaje, los pasajeros de cada viaje quedan
+  juntos (por hora, origen y destino) **sin encabezado de viaje**: la tarjeta ya muestra
+  trayecto y salida (pedido del usuario, 2026-10-28).
   Un día vacío ofrece "Emitir boleto para este día" con la fecha ya cargada.
 - Botón **"Lista del día"** (ícono de copiar) en la lista de pasajeros del día: copia a todos
   los que viajan ese día (sin anulados, sin importar búsqueda ni filtro), una línea por

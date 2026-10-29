@@ -106,9 +106,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 16,
     padding: 16,
+    // Borde y sombra marcados: con el borde casi blanco se confundía con el fondo.
     borderWidth: 1,
-    borderColor: colors.hairline,
-    boxShadow: shadows.card,
+    borderColor: '#D5DEE8',
+    boxShadow: shadows.raised,
   },
   pressed: { opacity: 0.85 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },

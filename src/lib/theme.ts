@@ -29,6 +29,8 @@ export const colors = {
 export const shadows = {
   card: '0px 4px 20px -2px rgba(15, 41, 66, 0.06), 0px 1px 3px 0px rgba(15, 41, 66, 0.04)',
   soft: '0px 8px 24px -4px rgba(15, 41, 66, 0.08), 0px 2px 6px -1px rgba(15, 41, 66, 0.04)',
+  /** Tarjeta del pasajero: más marcada, para que se separe del fondo a simple vista. */
+  raised: '0px 4px 14px -2px rgba(15, 41, 66, 0.14), 0px 1px 3px 0px rgba(15, 41, 66, 0.10)',
   bar: '0px -4px 25px -5px rgba(15, 41, 66, 0.10)',
 };
 

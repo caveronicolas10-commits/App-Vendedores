@@ -1,7 +1,7 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PassengerCard } from '@/components/passenger-card';
 import { useTicketSender } from '@/components/ticket-sender';
@@ -45,8 +45,8 @@ export default function DiaPasajeros() {
         ? payStatus(t) === 'paid'
         : payStatus(t) !== 'paid',
   );
-  const trips = groupTrips(visible);
-  const severalTrips = groupTrips(all).length > 1;
+  // Los de un mismo viaje quedan juntos, sin encabezado: la tarjeta ya muestra trayecto y salida.
+  const rows = groupTrips(visible).flatMap((t) => t.tickets);
 
   // "Lista del día": copia todos los pasajeros del día, sin importar búsqueda ni filtro.
   const copiar = async () => {
@@ -81,12 +81,11 @@ export default function DiaPasajeros() {
           />
         </View>
       ) : (
-        <SectionList
-          sections={trips.map((t) => ({ trip: t, data: t.tickets }))}
+        <FlatList
+          data={rows}
           keyExtractor={(t) => String(t.id)}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
-          stickySectionHeadersEnabled={false}
           ListHeaderComponent={
             <View style={{ gap: 12, marginBottom: 4 }}>
               <SearchBox
@@ -133,17 +132,7 @@ export default function DiaPasajeros() {
               </View>
             </View>
           }
-          renderSectionHeader={({ section }) =>
-            severalTrips ? (
-              <Text style={styles.tripHeader}>
-                {section.trip.origin} → {section.trip.destination} · {section.trip.departure_time} h
-                {'  '}
-                <Text style={styles.tripCount}>({section.trip.tickets.length})</Text>
-              </Text>
-            ) : null
-          }
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-          SectionSeparatorComponent={() => <View style={{ height: 8 }} />}
           renderItem={({ item }) => (
             <PassengerCard
               ticket={item}
@@ -173,7 +162,5 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   listTitleText: { fontSize: 15, fontWeight: '700', color: colors.text },
-  tripHeader: { fontSize: 14, fontWeight: '700', color: colors.text, marginTop: 8 },
-  tripCount: { fontWeight: '500', color: colors.muted },
   emptyWrap: { flex: 1, padding: 24, justifyContent: 'center' },
 });
