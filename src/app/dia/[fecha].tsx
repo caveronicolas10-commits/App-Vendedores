@@ -13,14 +13,14 @@ import { formatDateLong } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { dayListText, groupTrips, matchesQuery, payStatus } from '@/lib/trips';
 
-type Filter = 'todos' | 'cobrados' | 'saldo';
+type Filter = 'all' | 'paid' | 'owing';
 
 export default function DiaPasajeros() {
   const db = useSQLiteContext();
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('todos');
+  const [filter, setFilter] = useState<Filter>('all');
   const [copied, setCopied] = useState(false);
   const sender = useTicketSender();
 
@@ -39,9 +39,9 @@ export default function DiaPasajeros() {
   const searched = all.filter((t) => matchesQuery(t, query));
   const paidCount = searched.filter((t) => payStatus(t) === 'paid').length;
   const visible = searched.filter((t) =>
-    filter === 'todos'
+    filter === 'all'
       ? true
-      : filter === 'cobrados'
+      : filter === 'paid'
         ? payStatus(t) === 'paid'
         : payStatus(t) !== 'paid',
   );
@@ -49,7 +49,7 @@ export default function DiaPasajeros() {
   const rows = groupTrips(visible).flatMap((t) => t.tickets);
 
   // "Lista del día": copia todos los pasajeros del día, sin importar búsqueda ni filtro.
-  const copiar = async () => {
+  const copyList = async () => {
     try {
       if ((await copyText(dayListText(all))) === 'copied') setCopied(true);
     } catch {
@@ -100,20 +100,20 @@ export default function DiaPasajeros() {
                 <FilterChip
                   label="Todos"
                   count={searched.length}
-                  selected={filter === 'todos'}
-                  onPress={() => setFilter('todos')}
+                  selected={filter === 'all'}
+                  onPress={() => setFilter('all')}
                 />
                 <FilterChip
                   label="Cobrados"
                   count={paidCount}
-                  selected={filter === 'cobrados'}
-                  onPress={() => setFilter('cobrados')}
+                  selected={filter === 'paid'}
+                  onPress={() => setFilter('paid')}
                 />
                 <FilterChip
                   label="Con saldo"
                   count={searched.length - paidCount}
-                  selected={filter === 'saldo'}
-                  onPress={() => setFilter('saldo')}
+                  selected={filter === 'owing'}
+                  onPress={() => setFilter('owing')}
                   tone={{ fg: colors.danger, border: colors.dangerBorder }}
                 />
               </ScrollView>
@@ -122,7 +122,7 @@ export default function DiaPasajeros() {
                 icon={copied ? 'checkmark' : 'copy-outline'}
                 variant="soft"
                 disabled={tickets === null}
-                onPress={copiar}
+                onPress={copyList}
               />
               <View style={styles.listTitle}>
                 <Text style={styles.listTitleText}>Lista de pasajeros del día</Text>

@@ -62,7 +62,7 @@ export default function Avisos() {
     await load();
   };
 
-  const permitir = async () => {
+  const requestPermission = async () => {
     if (permission === 'denied') {
       await Linking.openSettings();
       return;
@@ -96,7 +96,7 @@ export default function Avisos() {
           <Button
             title={permission === 'denied' ? 'Abrir ajustes del teléfono' : 'Permitir avisos'}
             icon="notifications-outline"
-            onPress={permitir}
+            onPress={requestPermission}
           />
         </Section>
       ) : null}

@@ -55,7 +55,7 @@ export default function BoletoDetalle() {
   const voided = ticket.voided_at !== null;
   const who = `${ticket.last_name.toUpperCase()}, ${ticket.first_name}`;
 
-  const anular = () =>
+  const confirmVoid = () =>
     Alert.alert(
       'Anular boleto',
       `¿Anular el boleto ${formatTicketNumber(ticket.number)} de ${who}?\n\nVa a la papelera con sus pagos. Podés restaurarlo durante ${TRASH_DAYS} días desde Ajustes → Papelera; después se borra definitivamente.`,
@@ -72,7 +72,7 @@ export default function BoletoDetalle() {
       ],
     );
 
-  const restaurar = async () => {
+  const restore = async () => {
     await restoreTicket(db, ticket.id);
     setTicket(await getTicket(db, ticket.id));
   };
@@ -146,9 +146,9 @@ export default function BoletoDetalle() {
                 />
               ) : null}
             </View>
-            <Pressable onPress={anular} style={styles.anular} hitSlop={6}>
+            <Pressable onPress={confirmVoid} style={styles.voidLink} hitSlop={6}>
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
-              <Text style={styles.anularText}>Anular boleto</Text>
+              <Text style={styles.voidLinkText}>Anular boleto</Text>
             </Pressable>
           </>
         )}
@@ -158,7 +158,7 @@ export default function BoletoDetalle() {
           <Button
             title="Restaurar boleto"
             icon="arrow-undo"
-            onPress={restaurar}
+            onPress={restore}
             style={{ flex: 1 }}
           />
         ) : (
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   links: { flexDirection: 'row', gap: 10, marginTop: 14, paddingHorizontal: 12 },
-  anular: {
+  voidLink: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingVertical: 10,
   },
-  anularText: { color: colors.danger, fontSize: 15, fontWeight: '600' },
+  voidLinkText: { color: colors.danger, fontSize: 15, fontWeight: '600' },
   voided: {
     flexDirection: 'row',
     gap: 8,

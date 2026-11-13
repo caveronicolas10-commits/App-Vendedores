@@ -70,7 +70,7 @@ export default function Respaldo() {
 
   // --- Restaurar (archivo o Drive): confirmación con fecha, pasajeros, viajes y pérdidas ---
 
-  const restaurar = async (backup: Backup) => {
+  const restore = async (backup: Backup) => {
     setBusy('import');
     try {
       await restoreBackup(db, backup);
@@ -110,13 +110,13 @@ export default function Respaldo() {
 
     Alert.alert('¿Restaurar este respaldo?', lines.join('\n'), [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Restaurar', style: 'destructive', onPress: () => restaurar(backup) },
+      { text: 'Restaurar', style: 'destructive', onPress: () => restore(backup) },
     ]);
   };
 
   // --- Por archivo ---
 
-  const exportar = async () => {
+  const exportFile = async () => {
     setBusy('export');
     try {
       await exportBackupFile(db);
@@ -127,7 +127,7 @@ export default function Respaldo() {
     }
   };
 
-  const importar = async () => {
+  const importFile = async () => {
     setBusy('import');
     try {
       const backup = await pickBackupFile();
@@ -141,7 +141,7 @@ export default function Respaldo() {
 
   // --- Google Drive ---
 
-  const conectar = async () => {
+  const connect = async () => {
     setBusy('connect');
     try {
       const account = await connectGoogleDrive();
@@ -164,7 +164,7 @@ export default function Respaldo() {
     }
   };
 
-  const subirAhora = async () => {
+  const uploadNow = async () => {
     const client = driveClient();
     if (!client) return Alert.alert('Google Drive', 'Volvé a conectar tu cuenta de Google.');
     setBusy('upload');
@@ -182,7 +182,7 @@ export default function Respaldo() {
     }
   };
 
-  const verRespaldosDrive = async () => {
+  const showDriveBackups = async () => {
     const client = driveClient();
     if (!client) return Alert.alert('Google Drive', 'Volvé a conectar tu cuenta de Google.');
     setBusy('drive-list');
@@ -198,7 +198,7 @@ export default function Respaldo() {
     }
   };
 
-  const elegirDeDrive = async (file: DriveFile) => {
+  const pickFromDrive = async (file: DriveFile) => {
     const client = driveClient();
     if (!client) return;
     setDriveFiles(null);
@@ -216,7 +216,7 @@ export default function Respaldo() {
     }
   };
 
-  const desconectar = () =>
+  const disconnect = () =>
     Alert.alert(
       'Desconectar Google Drive',
       'Se deja de subir el respaldo automático. Los respaldos que ya están en tu Drive no se borran.',
@@ -234,7 +234,7 @@ export default function Respaldo() {
       ],
     );
 
-  const cambiarFrecuencia = async (value: string) => {
+  const changeFrequency = async (value: string) => {
     await setDriveFrequency(db, Number(value));
     await loadDrive();
   };
@@ -265,7 +265,7 @@ export default function Respaldo() {
             <Button
               title="Conectar Google Drive"
               icon="logo-google"
-              onPress={conectar}
+              onPress={connect}
               loading={busy === 'connect' || busy === 'upload'}
               disabled={busy !== null}
             />
@@ -298,7 +298,7 @@ export default function Respaldo() {
               label="Subir un respaldo"
               options={FREQUENCY_OPTIONS}
               value={String(drive.frequencyDays)}
-              onChange={cambiarFrecuencia}
+              onChange={changeFrequency}
             />
             <Text style={styles.hint}>
               Se sube la primera vez que abrís la app cuando corresponde. Se guardan los últimos{' '}
@@ -310,7 +310,7 @@ export default function Respaldo() {
                 icon="cloud-upload-outline"
                 variant="soft"
                 size="small"
-                onPress={subirAhora}
+                onPress={uploadNow}
                 loading={busy === 'upload'}
                 disabled={busy !== null}
                 style={{ flex: 1 }}
@@ -320,13 +320,13 @@ export default function Respaldo() {
                 icon="cloud-download-outline"
                 variant="soft"
                 size="small"
-                onPress={verRespaldosDrive}
+                onPress={showDriveBackups}
                 loading={busy === 'drive-list'}
                 disabled={busy !== null}
                 style={{ flex: 1 }}
               />
             </View>
-            <Pressable onPress={desconectar} style={styles.disconnect} hitSlop={6}>
+            <Pressable onPress={disconnect} style={styles.disconnect} hitSlop={6}>
               <Text style={styles.disconnectText}>Desconectar Google Drive</Text>
             </Pressable>
           </>
@@ -341,7 +341,7 @@ export default function Respaldo() {
         <Button
           title="Hacer respaldo ahora"
           icon="share-outline"
-          onPress={exportar}
+          onPress={exportFile}
           loading={busy === 'export'}
           disabled={busy !== null}
         />
@@ -354,13 +354,13 @@ export default function Respaldo() {
           title="Restaurar desde un archivo"
           icon="folder-open-outline"
           variant="secondary"
-          onPress={importar}
+          onPress={importFile}
           loading={busy === 'import'}
           disabled={busy !== null}
         />
       </Section>
 
-      <DrivePicker files={driveFiles} onClose={() => setDriveFiles(null)} onPick={elegirDeDrive} />
+      <DrivePicker files={driveFiles} onClose={() => setDriveFiles(null)} onPick={pickFromDrive} />
     </ScrollView>
   );
 }
