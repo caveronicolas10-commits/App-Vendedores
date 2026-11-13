@@ -22,6 +22,12 @@ export const SEX_LABELS: Record<Exclude<Sex, ''>, string> = {
   X: 'X',
 };
 
+/** Opciones para elegir el sexo en los formularios. */
+export const SEX_OPTIONS = (Object.keys(SEX_LABELS) as Exclude<Sex, ''>[]).map((value) => ({
+  value,
+  label: SEX_LABELS[value],
+}));
+
 export type PaymentMethod = 'efectivo' | 'transferencia' | 'mercadopago';
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {

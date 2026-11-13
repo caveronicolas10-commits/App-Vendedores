@@ -18,6 +18,10 @@ describe('formatos', () => {
     assert.equal(f.formatDateLong('2026-10-21'), 'miércoles 21 de octubre de 2026');
     assert.equal(f.formatDateShort('2026-10-21'), 'Mié 21/10');
     assert.equal(f.toIsoDate(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+    // Fecha local de un momento, venga como Date o como texto ISO con hora.
+    const moment = new Date(2026, 0, 5, 23, 59);
+    assert.equal(f.formatDateOf(moment), '05/01/2026');
+    assert.equal(f.formatDateOf(moment.toISOString()), '05/01/2026');
   });
 
   it('celular para mostrar', () => {
@@ -43,7 +47,15 @@ describe('formatos', () => {
 
   it('número de boleto y búsqueda sin tildes', () => {
     assert.equal(f.formatTicketNumber(7), 'N° 0007');
+    assert.equal(f.padTicketNumber(12), '0012');
+    assert.equal(f.padTicketNumber(12345), '12345');
     assert.equal(f.normalize('  Pérez MUÑOZ '), 'perez munoz');
+  });
+
+  it('singular y plural', () => {
+    assert.equal(f.plural(1, 'viaje', 'viajes'), '1 viaje');
+    assert.equal(f.plural(0, 'viaje', 'viajes'), '0 viajes');
+    assert.equal(f.plural(3, 'pasajero', 'pasajeros'), '3 pasajeros');
   });
 });
 

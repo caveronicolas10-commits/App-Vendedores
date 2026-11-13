@@ -1,5 +1,5 @@
 import type { Ticket } from '@/db/types';
-import { formatMoney, fromIsoDate, toIsoDate } from './format';
+import { formatMoney, fromIsoDate, plural, toIsoDate } from './format';
 import { groupTrips } from './trips';
 
 /**
@@ -74,8 +74,6 @@ function addDays(date: string, n: number): string {
   d.setDate(d.getDate() + n);
   return toIsoDate(d);
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Qué notificaciones programar desde `now`, para los próximos AVISOS_DAYS días:

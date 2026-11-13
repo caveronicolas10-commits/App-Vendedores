@@ -1,4 +1,4 @@
-import { fromIsoDate, toIsoDate } from './format';
+import { DAY_MS, fromIsoDate, toIsoDate } from './format';
 
 /** Frecuencias que puede elegir el vendedor para el respaldo automático a Drive. */
 export const DRIVE_FREQUENCIES = [1, 3, 7] as const;
@@ -12,7 +12,7 @@ export const REMINDER_DAYS = 7;
 export function calendarDaysBetween(fromIso: string, to: Date): number {
   const a = fromIsoDate(toIsoDate(new Date(fromIso))).getTime();
   const b = fromIsoDate(toIsoDate(to)).getTime();
-  return Math.round((b - a) / (24 * 60 * 60 * 1000));
+  return Math.round((b - a) / DAY_MS);
 }
 
 export function parseFrequency(value: string | null): number {

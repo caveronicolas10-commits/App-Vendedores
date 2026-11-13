@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, Text } from 'react-native';
 
 import { findDniMatch, type PaymentDraft } from '@/db/tickets';
-import type { PaymentMethod, Sex, TicketInput } from '@/db/types';
+import { SEX_OPTIONS, type PaymentMethod, type TicketInput } from '@/db/types';
 import { classifyDni, type DniNotice } from '@/lib/dni-check';
 import { formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
@@ -29,12 +29,6 @@ const LIVE_CHECKS: Partial<Record<keyof FormState, (text: string) => string | nu
   destination: lettersError,
   seat: seatError,
 };
-
-const SEX_OPTIONS: { value: Exclude<Sex, ''>; label: string }[] = [
-  { value: 'F', label: 'Femenino' },
-  { value: 'M', label: 'Masculino' },
-  { value: 'X', label: 'X' },
-];
 
 const EMPTY: FormState = {
   last_name: '',

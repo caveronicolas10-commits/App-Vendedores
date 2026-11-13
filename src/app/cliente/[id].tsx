@@ -9,15 +9,10 @@ import { useTicketSender } from '@/components/ticket-sender';
 import { Button, Chips, Field, InfoRow, Section, styles as uiStyles } from '@/components/ui';
 import { dniTakenByOther, getClient, updateClient } from '@/db/clients';
 import { listTicketsByClient } from '@/db/tickets';
-import { SEX_LABELS, type Client, type Sex, type Ticket } from '@/db/types';
+import { SEX_LABELS, SEX_OPTIONS, type Client, type Ticket } from '@/db/types';
 import { formatDni, formatPhone } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { dniError, lettersError, phoneError } from '@/lib/validate';
-
-const SEX_OPTIONS = (Object.keys(SEX_LABELS) as Exclude<Sex, ''>[]).map((s) => ({
-  value: s,
-  label: SEX_LABELS[s],
-}));
 
 type Draft = Pick<
   Client,

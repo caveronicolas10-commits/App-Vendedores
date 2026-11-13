@@ -25,6 +25,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setLoaded(true);
   }, [db]);
 
+  // Carga inicial. No llama a `reload`: la regla de hooks no deja cambiar estado directo en un
+  // efecto, por eso va con `then`.
   useEffect(() => {
     getProfile(db).then((p) => {
       setProfile(p);

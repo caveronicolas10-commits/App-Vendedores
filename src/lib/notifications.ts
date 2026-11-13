@@ -50,13 +50,16 @@ async function setup(n: NotificationsLib) {
 
 export type AvisosPermission = 'granted' | 'undetermined' | 'denied' | 'unavailable';
 
+function toPermission(p: { granted: boolean; canAskAgain: boolean }): AvisosPermission {
+  if (p.granted) return 'granted';
+  return p.canAskAgain ? 'undetermined' : 'denied';
+}
+
 export async function avisosPermission(): Promise<AvisosPermission> {
   const n = lib();
   if (!n) return 'unavailable';
   await setup(n);
-  const p = await n.getPermissionsAsync();
-  if (p.granted) return 'granted';
-  return p.canAskAgain ? 'undetermined' : 'denied';
+  return toPermission(await n.getPermissionsAsync());
 }
 
 /** Muestra el pedido de permiso de Android (si todavía se puede preguntar). */
@@ -64,9 +67,7 @@ export async function requestAvisosPermission(): Promise<AvisosPermission> {
   const n = lib();
   if (!n) return 'unavailable';
   await setup(n);
-  const p = await n.requestPermissionsAsync();
-  if (p.granted) return 'granted';
-  return p.canAskAgain ? 'undetermined' : 'denied';
+  return toPermission(await n.requestPermissionsAsync());
 }
 
 /**

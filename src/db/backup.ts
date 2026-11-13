@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { normalize } from '@/lib/format';
+import { toIsoDate, toTime } from '@/lib/format';
+import { tripKey } from '@/lib/trips';
 import { MIGRATIONS } from './schema';
 import { DATA_META_KEYS } from './settings';
 
@@ -65,10 +66,8 @@ const isDataMetaKey = (key: unknown) => (DATA_META_KEYS as readonly unknown[]).i
  */
 export function backupFileName(createdAt: string, withTime = false): string {
   const d = new Date(createdAt);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const time = withTime ? `-${pad(d.getHours())}${pad(d.getMinutes())}` : '';
-  return `respaldo-mis-pasajeros-${date}${time}.json`;
+  const time = withTime ? `-${toTime(d).replace(':', '')}` : '';
+  return `respaldo-mis-pasajeros-${toIsoDate(d)}${time}.json`;
 }
 
 export class BackupError extends Error {}
@@ -121,7 +120,11 @@ export function summarizeBackup(b: Backup): BackupSummary {
   const trips = new Set(
     active.map(
       (t) =>
-        `${t.departure_date}|${t.departure_time}|${normalize(String(t.origin ?? ''))}|${normalize(String(t.destination ?? ''))}`,
+        `${t.departure_date}|${tripKey({
+          departure_time: String(t.departure_time),
+          origin: String(t.origin ?? ''),
+          destination: String(t.destination ?? ''),
+        })}`,
     ),
   );
   return {

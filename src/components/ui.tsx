@@ -349,6 +349,16 @@ export function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Texto de ayuda con un ícono a la izquierda. */
+export function Info({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <View style={styles.info}>
+      <Ionicons name={icon} size={22} color={colors.muted} />
+      <Text style={styles.infoText}>{text}</Text>
+    </View>
+  );
+}
+
 export function Empty({ icon, title, text }: { icon: IconName; title: string; text?: string }) {
   return (
     <View style={styles.empty}>
@@ -471,6 +481,8 @@ export const styles = StyleSheet.create({
     flexShrink: 1,
     textAlign: 'right',
   },
+  info: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  infoText: { flex: 1, fontSize: 14, color: colors.muted, lineHeight: 20 },
   empty: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24, gap: 8 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text, textAlign: 'center' },
   emptyText: { fontSize: 14, color: colors.muted, textAlign: 'center' },

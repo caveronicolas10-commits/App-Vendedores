@@ -14,7 +14,7 @@ import {
   runAutoBackupIfDue,
   snoozeReminder,
 } from '@/lib/drive-backup';
-import { formatDate, toIsoDate } from '@/lib/format';
+import { formatDateOf } from '@/lib/format';
 import { driveClient } from '@/lib/google';
 import { useProfile } from '@/lib/profile-context';
 import { alpha, colors } from '@/lib/theme';
@@ -106,7 +106,7 @@ function BackupReminder({
           <Text style={styles.title}>Hacé un respaldo de tus datos</Text>
           <Text style={styles.text}>
             {lastBackupAt
-              ? `Tu último respaldo fue el ${formatDate(toIsoDate(new Date(lastBackupAt)))}.`
+              ? `Tu último respaldo fue el ${formatDateOf(lastBackupAt)}.`
               : 'Todavía no hiciste ningún respaldo.'}{' '}
             Pasaron {REMINDER_DAYS} días o más. Si perdés o cambiás el teléfono, el respaldo es la
             única forma de recuperar tus boletos.

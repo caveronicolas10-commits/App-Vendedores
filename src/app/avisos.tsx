@@ -1,10 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { Button, Section, TimeField, type IconName } from '@/components/ui';
+import { Button, Info, Section, TimeField } from '@/components/ui';
 import { getAvisosConfig, setAvisoTime } from '@/db/settings';
 import {
   AVISOS_DAYS,
@@ -167,18 +166,7 @@ function AvisoSection(props: {
   );
 }
 
-function Info({ icon, text }: { icon: IconName; text: string }) {
-  return (
-    <View style={styles.info}>
-      <Ionicons name={icon} size={22} color={colors.muted} />
-      <Text style={styles.infoText}>{text}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  info: { flexDirection: 'row', gap: 10, marginBottom: 14 },
-  infoText: { flex: 1, fontSize: 14, color: colors.muted, lineHeight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   text: { fontSize: 14, color: colors.muted, marginTop: 4, lineHeight: 20 },

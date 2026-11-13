@@ -16,11 +16,16 @@ const MESES = [
   'diciembre',
 ];
 
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Punto cada tres cifras: "12345" -> "12.345". */
+const thousands = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
 /** 12345 -> "$ 12.345" */
 export function formatMoney(amount: number): string {
   const sign = amount < 0 ? '-' : '';
   const digits = Math.abs(Math.round(amount)).toString();
-  return `${sign}$ ${digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+  return `${sign}$ ${thousands(digits)}`;
 }
 
 /** Texto del usuario ("12.500", "$12500") -> 12500. Vacío o inválido -> null. */
@@ -33,7 +38,7 @@ export function parseMoney(text: string): number | null {
 /** Para mostrar un monto dentro de un campo de texto mientras se escribe. */
 export function moneyInput(text: string): string {
   const n = parseMoney(text);
-  return n === null ? '' : n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return n === null ? '' : thousands(n.toString());
 }
 
 const pad = (n: number, len = 2) => n.toString().padStart(len, '0');
@@ -53,6 +58,11 @@ export function fromIsoDate(iso: string): Date {
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-');
   return `${d}/${m}/${y}`;
+}
+
+/** Momento (Date o texto ISO con hora) -> "21/10/2026", en fecha local. */
+export function formatDateOf(when: Date | string): string {
+  return formatDate(toIsoDate(typeof when === 'string' ? new Date(when) : when));
 }
 
 /** "2026-10-21" -> "miércoles 21 de octubre de 2026" */
@@ -83,7 +93,7 @@ export function fromTime(hhmm: string): Date {
 
 /** DNI argentino con puntos: "32456789" -> "32.456.789". Otros documentos quedan igual. */
 export function formatDni(dni: string): string {
-  return /^\d{7,8}$/.test(dni) ? dni.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : dni;
+  return /^\d{7,8}$/.test(dni) ? thousands(dni) : dni;
 }
 
 /** Características argentinas de 3 cifras; salvo 11, las demás que empiezan con 2 o 3 son de 4. */
@@ -108,8 +118,18 @@ export function formatPhone(phone: string): string {
   return `${phone.slice(0, area)} ${local.slice(0, split)}-${local.slice(split)}`;
 }
 
+/** Número de boleto con cuatro cifras: 12 -> "0012". */
+export function padTicketNumber(n: number): string {
+  return pad(n, 4);
+}
+
 export function formatTicketNumber(n: number): string {
-  return `N° ${pad(n, 4)}`;
+  return `N° ${padTicketNumber(n)}`;
+}
+
+/** plural(1, 'viaje', 'viajes') -> "1 viaje"; con 2 -> "2 viajes". */
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
 }
 
 /** Minúsculas y sin tildes, para buscar. */

@@ -5,14 +5,14 @@ import { captureRef } from 'react-native-view-shot';
 
 import type { TicketViewRef } from '@/components/ticket-view';
 import type { Profile, Ticket } from '@/db/types';
-import { normalize } from './format';
+import { normalize, padTicketNumber } from './format';
 import { whatsAppNumber } from './phone';
 
 /** "boleto-0012-perez" */
 function baseName(ticket: Ticket, profile: Profile) {
   const title = normalize(profile.document_title).replace(/[^a-z0-9]+/g, '-') || 'boleto';
   const last = normalize(ticket.last_name).replace(/[^a-z0-9]+/g, '-');
-  return `${title}-${String(ticket.number).padStart(4, '0')}-${last}`;
+  return `${title}-${padTicketNumber(ticket.number)}-${last}`;
 }
 
 /** Saca la imagen PNG del boleto dibujado y la deja en la caché con un nombre legible. */

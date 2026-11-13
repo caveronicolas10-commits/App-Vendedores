@@ -8,12 +8,12 @@ import { Button, Empty } from '@/components/ui';
 import { listTrash, restoreTicket } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
 import {
-  formatDate,
+  formatDateOf,
   formatDateShort,
   formatDni,
   formatMoney,
   formatTicketNumber,
-  toIsoDate,
+  padTicketNumber,
 } from '@/lib/format';
 import { colors, shadows } from '@/lib/theme';
 import { TRASH_DAYS, trashDaysLeft } from '@/lib/trash';
@@ -71,7 +71,7 @@ export default function Papelera() {
               <Text style={styles.name} numberOfLines={1}>
                 {t.first_name} {t.last_name}
               </Text>
-              <Text style={styles.number}>#{String(t.number).padStart(4, '0')}</Text>
+              <Text style={styles.number}>#{padTicketNumber(t.number)}</Text>
             </View>
             <Text style={styles.meta}>DNI {formatDni(t.dni)}</Text>
             <Text style={styles.trip} numberOfLines={1}>
@@ -94,7 +94,7 @@ export default function Papelera() {
                 </Text>
               </View>
               <Text style={styles.voidedAt}>
-                Anulado el {formatDate(toIsoDate(new Date(t.voided_at!)))}
+                Anulado el {formatDateOf(t.voided_at!)}
               </Text>
             </View>
 

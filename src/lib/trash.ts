@@ -1,7 +1,7 @@
+import { DAY_MS } from './format';
+
 /** Días que un boleto anulado queda en la papelera antes de borrarse definitivamente. */
 export const TRASH_DAYS = 30;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Momento a partir del cual un boleto anulado en `voidedAt` se borra. */
 function trashDeadline(voidedAt: string): Date {

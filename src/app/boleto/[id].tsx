@@ -11,8 +11,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FooterBar } from '@/components/form-screen';
 import {
   TICKET_FRAME,
   TICKET_WIDTH,
@@ -22,10 +22,10 @@ import {
 import { Button } from '@/components/ui';
 import { getTicket, restoreTicket, voidTicket } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
-import { formatDate, formatTicketNumber, toIsoDate } from '@/lib/format';
+import { formatDateOf, formatTicketNumber } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { captureTicket, sendToWhatsApp, shareImage } from '@/lib/share';
-import { colors, shadows } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 import { TRASH_DAYS, trashDaysLeft } from '@/lib/trash';
 
 /** Ancho del boleto con su marco (ver TicketView). */
@@ -40,7 +40,6 @@ export default function BoletoDetalle() {
   const [height, setHeight] = useState(0);
   const ticketRef = useRef<TicketViewRef>(null);
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
 
   useFocusEffect(
     useCallback(() => {
@@ -100,7 +99,7 @@ export default function BoletoDetalle() {
           <View style={styles.voided}>
             <Ionicons name="trash-outline" size={20} color={colors.danger} />
             <Text style={styles.voidedText}>
-              Anulado el {formatDate(toIsoDate(new Date(ticket.voided_at!)))}. Se borra en{' '}
+              Anulado el {formatDateOf(ticket.voided_at!)}. Se borra en{' '}
               {trashDaysLeft(ticket.voided_at!)}{' '}
               {trashDaysLeft(ticket.voided_at!) === 1 ? 'día' : 'días'} si no lo restaurás.
             </Text>
@@ -154,7 +153,7 @@ export default function BoletoDetalle() {
           </>
         )}
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
+      <FooterBar>
         {voided ? (
           <Button
             title="Restaurar boleto"
@@ -184,7 +183,7 @@ export default function BoletoDetalle() {
             />
           </>
         )}
-      </View>
+      </FooterBar>
     </View>
   );
 }
@@ -221,14 +220,4 @@ const styles = StyleSheet.create({
     borderColor: colors.dangerBorder,
   },
   voidedText: { flex: 1, color: '#991B1B', fontSize: 14, fontWeight: '500' },
-  footer: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    backgroundColor: colors.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    boxShadow: shadows.bar,
-  },
 });

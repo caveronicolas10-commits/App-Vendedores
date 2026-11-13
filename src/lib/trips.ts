@@ -17,6 +17,11 @@ export type Trip = {
   tickets: Ticket[];
 };
 
+/** Dentro de un día, un viaje es hora de salida + origen + destino (sin mayúsculas ni tildes). */
+export function tripKey(t: Pick<Ticket, 'departure_time' | 'origin' | 'destination'>): string {
+  return `${t.departure_time}|${normalize(t.origin)}|${normalize(t.destination)}`;
+}
+
 /**
  * No existe la entidad "viaje": un viaje es fecha + origen + destino + hora de salida.
  * Agrupa los boletos de un mismo día respetando el orden en que vienen.
@@ -24,7 +29,7 @@ export type Trip = {
 export function groupTrips(tickets: Ticket[]): Trip[] {
   const trips = new Map<string, Trip>();
   for (const t of tickets) {
-    const key = `${t.departure_time}|${normalize(t.origin)}|${normalize(t.destination)}`;
+    const key = tripKey(t);
     let trip = trips.get(key);
     if (!trip) {
       trip = {

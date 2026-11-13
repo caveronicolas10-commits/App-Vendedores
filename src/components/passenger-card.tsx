@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Ticket } from '@/db/types';
-import { formatDateShort, formatDni, formatMoney } from '@/lib/format';
+import { formatDateShort, formatDni, formatMoney, padTicketNumber } from '@/lib/format';
 import { colors, shadows } from '@/lib/theme';
 import { payStatus } from '@/lib/trips';
 import { Button } from './ui';
@@ -27,7 +27,7 @@ export function PassengerCard({ ticket: t, onOpen, onWhatsApp, sending, showDate
         <Text style={styles.name} numberOfLines={1}>
           {t.first_name} {t.last_name}
         </Text>
-        <Text style={styles.number}>#{String(t.number).padStart(4, '0')}</Text>
+        <Text style={styles.number}>#{padTicketNumber(t.number)}</Text>
       </View>
       <Text style={styles.dni}>DNI {formatDni(t.dni)}</Text>
 

@@ -6,7 +6,6 @@ import { colors, shadows } from '@/lib/theme';
 
 /** Pantalla con scroll que se corre cuando aparece el teclado, y botones fijos abajo. */
 export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
-  const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <ScrollView
@@ -15,11 +14,15 @@ export function FormScreen({ children, footer }: { children: ReactNode; footer?:
         keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
-      {footer ? (
-        <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>{footer}</View>
-      ) : null}
+      {footer ? <FooterBar>{footer}</FooterBar> : null}
     </KeyboardAvoidingView>
   );
+}
+
+/** Barra blanca fija al pie de la pantalla, con los botones principales en fila. */
+export function FooterBar({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({

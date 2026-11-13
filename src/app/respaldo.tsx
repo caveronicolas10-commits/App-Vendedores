@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Chips, Section, type IconName } from '@/components/ui';
+import { Button, Chips, Info, Section } from '@/components/ui';
 import {
   BackupError,
   restoreBackup,
@@ -35,16 +35,15 @@ import {
   setDriveFrequency,
   type DriveState,
 } from '@/lib/drive-backup';
-import { formatDate, toIsoDate, toTime } from '@/lib/format';
+import { formatDateOf, plural, toTime } from '@/lib/format';
 import { connectGoogleDrive, disconnectGoogleDrive, driveClient, googleStatus } from '@/lib/google';
 import { rescheduleAvisos } from '@/lib/notifications';
 import { useProfile } from '@/lib/profile-context';
 import { colors } from '@/lib/theme';
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const dateTime = (iso: string) => {
   const d = new Date(iso);
-  return `${formatDate(toIsoDate(d))} ${toTime(d)} h`;
+  return `${formatDateOf(d)} ${toTime(d)} h`;
 };
 const FREQUENCY_OPTIONS = DRIVE_FREQUENCIES.map((d) => ({
   value: String(d),
@@ -97,7 +96,7 @@ export default function Respaldo() {
     const created = new Date(s.createdAt);
     const lines = [
       `Respaldo de ${s.businessName}`,
-      `del ${formatDate(toIsoDate(created))} a las ${toTime(created)} h.`,
+      `del ${formatDateOf(created)} a las ${toTime(created)} h.`,
       '',
       `• ${plural(s.passengers, 'pasajero', 'pasajeros')} en ${plural(s.trips, 'viaje', 'viajes')}`,
       `• ${plural(s.clients, 'cliente', 'clientes')}`,
@@ -423,18 +422,7 @@ function DrivePicker({
   );
 }
 
-function Info({ icon, text }: { icon: IconName; text: string }) {
-  return (
-    <View style={styles.info}>
-      <Ionicons name={icon} size={22} color={colors.muted} />
-      <Text style={styles.infoText}>{text}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  info: { flexDirection: 'row', gap: 10, marginBottom: 14 },
-  infoText: { flex: 1, fontSize: 14, color: colors.muted, lineHeight: 20 },
   account: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   accountText: { fontSize: 15, fontWeight: '700', color: colors.text },
   meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
