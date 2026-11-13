@@ -5,8 +5,8 @@ import { Alert, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
 import { PassengerCard } from '@/components/passenger-card';
-import { useTicketSender } from '@/components/ticket-sender';
 import { Button, Chips, Field, InfoRow, Section, SectionTitle } from '@/components/ui';
+import { useTicketSender } from '@/components/use-ticket-sender';
 import { dniTakenByOther, getClient, updateClient } from '@/db/clients';
 import { listTicketsByClient } from '@/db/tickets';
 import { SEX_LABELS, SEX_OPTIONS, type Client, type Ticket } from '@/db/types';

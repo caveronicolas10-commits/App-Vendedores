@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PassengerCard } from '@/components/passenger-card';
-import { useTicketSender } from '@/components/ticket-sender';
 import { Button, CountPill, Empty, FilterChip, SearchBox } from '@/components/ui';
+import { useTicketSender } from '@/components/use-ticket-sender';
 import { listTicketsByDate } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
 import { copyText } from '@/lib/clipboard';

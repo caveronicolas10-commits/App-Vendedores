@@ -9,7 +9,7 @@ import { formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { cleanDni, dniError, lettersError, phoneError, seatError } from '@/lib/validate';
 import { FormScreen } from './form-screen';
-import { METHOD_OPTIONS, PaymentList } from './payment-editor';
+import { METHOD_OPTIONS, PaymentList } from './payment-list';
 import { Button, Chips, DateField, Field, Section, TimeField } from './ui';
 
 type FormState = Omit<TicketInput, 'price' | 'seat' | 'departure_date' | 'departure_time'> & {

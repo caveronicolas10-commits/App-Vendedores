@@ -4,8 +4,8 @@ import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { PassengerCard } from '@/components/passenger-card';
-import { useTicketSender } from '@/components/ticket-sender';
 import { Empty, SearchBox } from '@/components/ui';
+import { useTicketSender } from '@/components/use-ticket-sender';
 import { searchTickets } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
 
