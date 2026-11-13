@@ -12,10 +12,11 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 ## Estado actual (2026-11-13)
 
 **Al 2026-11-13:** APK **v1.0.2** compilado y en prueba con un vendedor. Código en GitHub.
-**Auditoría y limpieza previa al rediseño visual** hecha en la rama `limpieza-base` (4 commits,
-solo riesgo bajo, sin cambios de comportamiento ni de apariencia; todavía **sin unir a `main`**
-y sin probar en el celular). Ver "Auditoría y limpieza previa al rediseño" más abajo: ahí
-están las decisiones que faltan del usuario.
+**Auditoría y limpieza previa al rediseño visual** hecha en la rama `limpieza-base`: primero
+lo de riesgo bajo y después las decisiones del usuario una por una (incluye **quitar el campo
+Nacionalidad**, que es un cambio de regla). Todavía **sin unir a `main`**, sin subir a GitHub
+y sin probar en el celular (hace falta una build nueva). Detalle y pendientes en "Auditoría y
+limpieza previa al rediseño", más abajo.
 
 **Al 2026-10-28:** **Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (107) y
 probadas por el usuario en la build de desarrollo** (rediseño, talonario, WhatsApp directo,
@@ -84,8 +85,9 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    `caveronicolas10-commits/mis-pasajeros-web`. Dominio autorizado
    `caveronicolas10-commits.github.io`. Ya entra cualquier cuenta de Google, sin anotarla.
 8. [ ] Juntar lo que reporte el vendedor que prueba el APK 1.0.2.
-9. [ ] Limpieza previa al rediseño: el usuario responde las decisiones pendientes, prueba la
-   rama `limpieza-base` en el celular y se une a `main`.
+9. [ ] Limpieza previa al rediseño: falta la Fase 6 (resumen para el rediseño), probar la rama
+   `limpieza-base` en el celular (hace falta una build nueva), unirla a `main` y subir
+   `web/privacidad.html` al repo `mis-pasajeros-web`.
 10. [ ] Rediseño visual (lo aplica el usuario después de la limpieza).
 
 ---
@@ -96,7 +98,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 108 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 109 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
 | Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. |
@@ -253,7 +255,7 @@ muestra logo y nombre del negocio.
 - `src/lib/share.ts` + `react-native-share` (plugin con `expo-build-properties` para que
   Android 11+ vea `com.whatsapp` y `com.whatsapp.w4b`). Se carga solo si el módulo nativo existe
   (`TurboModuleRegistry.get('RNShare')`): en Expo Go cae al menú de compartir.
-- Desde listas, el boleto se dibuja fuera de pantalla (`ticket-sender.tsx`) y se captura cuando
+- Desde listas, el boleto se dibuja fuera de pantalla (`use-ticket-sender.tsx`) y se captura cuando
   `TicketView` avisa `onReady` (dibujado + logo cargado).
 - Detalle del boleto: botones **Compartir** y **WhatsApp**.
 - 🧪 "celular para WhatsApp" (números argentinos con 0/15/+54, extranjeros, incompletos).
@@ -446,7 +448,7 @@ muestra logo y nombre del negocio.
      `components/ui.tsx`; `FooterBar` (barra inferior fija) en `components/form-screen.tsx`;
      `SEX_OPTIONS` en `db/types.ts`; `tripKey` en `lib/trips.ts`; un solo mapeo del permiso en
      `lib/notifications.ts`.
-  3. **Claridad:** condición redundante en `payment-editor`, orden de `db/settings.ts`, color
+  3. **Claridad:** condición redundante en `payment-list` (entonces `payment-editor`), orden de `db/settings.ts`, color
      repetido en `ajustes`, orden de imports, `View` común en `intro-overlay`.
   4. **Documentación:** comentarios viejos (logo PNG, fondo de la pantalla de carga),
      redacción de `docs/DECISIONES.md` (sin cambiar reglas), README, versión 1.0.2 en
@@ -458,29 +460,48 @@ muestra logo y nombre del negocio.
   antes de la limpieza, y `npx expo export --platform android` empaqueta sin errores.
 - ⏳ Sin probar en el celular. Los valores de estilo no cambiaron (se movieron tal cual), pero
   conviene abrir la rama en la build de desarrollo antes de unirla.
-- **Esperan decisión del usuario** (riesgo medio o alto, no se tocó nada):
-  1. ¿Nunca habrá iPhone? → borrar `assets/expo.icon/` y el bloque `ios` de `app.json`.
-  2. ¿Se usa la vista previa web? `.claude/launch.json` apunta al puerto 3000 y Metro usa
-     8081; si no se usa, sobran `react-dom`, `react-native-web` y `asyncRoutes.web`.
-  3. Nacionalidad vacía: valida el DNI como argentino pero muestra teclado de letras.
-  4. Renombrar archivos (`payment-editor` exporta `PaymentList`; `ticket-sender` es un hook en
-     `components/`; `profile-context` está en `lib/`).
-  5. Idioma de las funciones (hoy mezclado: `anular`/`copiar` y `send`/`save`).
-  6. Prettier: hay `.prettierrc` pero no está instalado.
-  7. `web/`: ¿la fuente es este repo o `mis-pasajeros-web`?
-  8. Política de privacidad: no menciona el permiso de notificaciones (Avisos).
-  9. Plugin `expo-build-properties` suelto en `app.json` (sin opciones).
+- **Decisiones del usuario (2026-11-13), una por una, y lo que se hizo** (un commit cada una,
+  en la misma rama):
+  1. **iPhone: nunca.** Borrados `assets/expo.icon/` y el bloque `ios` de `app.json`.
+  2. **Vista previa web: no se usa.** Desinstaladas `react-dom` y `react-native-web`, fuera
+     `extra.router.asyncRoutes.web` y borrado `.claude/launch.json` (apuntaba al puerto 3000).
+     🧪 El paquete de Android de `expo export` salió idéntico (mismo hash).
+  3. **Plugin `expo-build-properties` suelto: quitado** de `app.json`. El paquete sigue (lo usa
+     el plugin de `react-native-share`). 🧪 `expo config --type introspect`: manifiesto, gradle,
+     colores, estilos y textos de Android idénticos.
+  4. **Funciones de las pantallas en inglés:** 13 funciones locales (`anular` → `confirmVoid`,
+     `copiar` → `copyList`, `conectar` → `connect`…), dos estilos y los valores del filtro de la
+     lista del día. Textos, rutas y comentarios siguen en español.
+  5. **Archivos renombrados:** `payment-editor.tsx` → `payment-list.tsx` y `ticket-sender.tsx`
+     → `use-ticket-sender.tsx`. `profile-context.tsx` se queda en `lib/`.
+  6. **Prettier: se deja como está** (`.prettierrc` sin instalar Prettier en el proyecto).
+  7. **`web/`:** la fuente es este repo (ya lo decía `docs/GOOGLE_DRIVE.md`); las dos páginas
+     quedan separadas, cada una con su CSS.
+  8. **Política de privacidad actualizada** (`web/privacidad.html`): permiso de notificaciones y
+     fecha nueva. ⏳ **Falta publicarla:** el usuario la sube al repo `mis-pasajeros-web`.
+  9. **Campo Nacionalidad: quitado** (el usuario lo pidió al revisar la regla "¿es argentino?").
+     Es un **cambio de regla**, no de limpieza: ver `docs/DECISIONES.md`. El documento se valida
+     igual para todos (5 a 15 letras o números); el DNI ya no abre el teclado numérico; las
+     columnas `nationality` quedan en la base sin uso y lo cargado antes se conserva (prueba
+     nueva en `tests/db.test.ts`). La política de privacidad sigue nombrando la nacionalidad:
+     el APK 1.0.2 todavía la pide y lo ya cargado sigue guardado. ⏳ Sin probar en el celular.
+  - No se toca (riesgo alto): `react-native-gesture-handler`, `react-native-reanimated` y
+    `react-native-worklets` (nativas, opcionales de `expo-router`).
   - Para el rediseño, sin tocar ahora: hoja modal inferior hecha 3 veces con valores distintos,
     tarjeta base repetida en 4 lugares, carga al enfocar con y sin bandera de cancelación,
     fixtures de pruebas repetidos, y 20 colores escritos fuera de `src/lib/theme.ts`.
+- 🧪 Después de todo: `npm run check` con 109 pruebas, `expo-doctor` 19/20 (lo único que marca
+  son 15 parches nuevos de Expo sin aplicar, que no se tocaron).
+- ⏳ **Hace falta una build nueva** antes de usar esta rama en el celular: se quitaron
+  dependencias y cambió `app.json`.
 - Falta la **Fase 6** del pedido: resumen de estructura final y lista de valores de diseño a
-  centralizar (después de las decisiones de arriba).
+  centralizar.
 
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 108 pruebas en 26 grupos, todas pasando (2026-11-13):
+`npm test` — 109 pruebas en 26 grupos, todas pasando (2026-11-13):
 
 | Archivo | Grupos |
 |---|---|
