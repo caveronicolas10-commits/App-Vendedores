@@ -359,6 +359,26 @@ export async function listTicketsBetween(
   );
 }
 
+/**
+ * Fecha de salida con pasajeros más cercana antes ('prev') o después ('next') de `date`, para
+ * las flechas de la lista del día. Sin anulados. null si no hay.
+ */
+export async function findAdjacentTripDate(
+  db: SQLiteDatabase,
+  date: string,
+  direction: 'prev' | 'next',
+): Promise<string | null> {
+  const row = await db.getFirstAsync<{ date: string }>(
+    direction === 'next'
+      ? `SELECT departure_date AS date FROM tickets
+          WHERE voided_at IS NULL AND departure_date > ? ORDER BY departure_date ASC LIMIT 1`
+      : `SELECT departure_date AS date FROM tickets
+          WHERE voided_at IS NULL AND departure_date < ? ORDER BY departure_date DESC LIMIT 1`,
+    date,
+  );
+  return row?.date ?? null;
+}
+
 /** Pasajeros de un día, ordenados por viaje (hora, origen, destino) y apellido. */
 export async function listTicketsByDate(db: SQLiteDatabase, date: string): Promise<Ticket[]> {
   return db.getAllAsync<Ticket>(
