@@ -1,8 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Modal, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 
 import { getSetting, SETTINGS } from '@/db/settings';
 import { exportBackupFile } from '@/lib/backup-file';
@@ -17,7 +16,8 @@ import {
 import { formatDateOf } from '@/lib/format';
 import { driveClient } from '@/lib/google';
 import { useProfile } from '@/lib/profile-context';
-import { alpha, colors, fontSizes, radii } from '@/lib/theme';
+import { alpha, colors, fontSizes } from '@/lib/theme';
+import { BottomSheet } from './bottom-sheet';
 import { Button } from './ui';
 
 /**
@@ -64,7 +64,6 @@ function BackupReminder({
 }) {
   const db = useSQLiteContext();
   const { accent } = useProfile();
-  const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
 
   // Con Drive conectado sube ahí; si no se puede (o no hay Drive), guarda el archivo.
@@ -97,48 +96,37 @@ function BackupReminder({
   };
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={later}>
-      <View style={styles.backdrop}>
-        <View style={[styles.sheet, { paddingBottom: 20 + insets.bottom }]}>
-          <View style={[styles.icon, { backgroundColor: alpha(accent, 0.12) }]}>
-            <Ionicons name="cloud-upload-outline" size={34} color={accent} />
-          </View>
-          <Text style={styles.title}>Hacé un respaldo de tus datos</Text>
-          <Text style={styles.text}>
-            {lastBackupAt
-              ? `Tu último respaldo fue el ${formatDateOf(lastBackupAt)}.`
-              : 'Todavía no hiciste ningún respaldo.'}{' '}
-            Pasaron {REMINDER_DAYS} días o más. Si perdés o cambiás el teléfono, el respaldo es la
-            única forma de recuperar tus boletos.
-          </Text>
-          <Button
-            title="Hacer respaldo ahora"
-            icon="cloud-upload-outline"
-            onPress={backupNow}
-            loading={busy}
-          />
-          <Button
-            title="Recordarme mañana"
-            variant="secondary"
-            onPress={later}
-            disabled={busy}
-            color={colors.muted}
-            style={{ marginTop: 10 }}
-          />
-        </View>
+    <BottomSheet onClose={later}>
+      <View style={[styles.icon, { backgroundColor: alpha(accent, 0.12) }]}>
+        <Ionicons name="cloud-upload-outline" size={34} color={accent} />
       </View>
-    </Modal>
+      <Text style={styles.title}>Hacé un respaldo de tus datos</Text>
+      <Text style={styles.text}>
+        {lastBackupAt
+          ? `Tu último respaldo fue el ${formatDateOf(lastBackupAt)}.`
+          : 'Todavía no hiciste ningún respaldo.'}{' '}
+        Pasaron {REMINDER_DAYS} días o más. Si perdés o cambiás el teléfono, el respaldo es la
+        única forma de recuperar tus boletos.
+      </Text>
+      <Button
+        title="Hacer respaldo ahora"
+        icon="cloud-upload-outline"
+        onPress={backupNow}
+        loading={busy}
+      />
+      <Button
+        title="Recordarme mañana"
+        variant="secondary"
+        onPress={later}
+        disabled={busy}
+        color={colors.muted}
+        style={{ marginTop: 10 }}
+      />
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    padding: 24,
-  },
   icon: {
     width: 64,
     height: 64,

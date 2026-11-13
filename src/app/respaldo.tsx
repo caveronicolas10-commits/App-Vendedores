@@ -6,15 +6,14 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BottomSheet } from '@/components/bottom-sheet';
 import { Button, Chips, Info, Section } from '@/components/ui';
 import {
   BackupError,
@@ -375,50 +374,45 @@ function DrivePicker({
   onClose: () => void;
   onPick: (f: DriveFile) => void;
 }) {
-  const insets = useSafeAreaInsets();
   return (
-    <Modal transparent visible={files !== null} animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: 16 + insets.bottom }]}>
-          <Text style={styles.sheetTitle}>Respaldos en Google Drive</Text>
-          {files === null ? (
-            <ActivityIndicator />
-          ) : (
-            <FlatList
-              data={files}
-              keyExtractor={(f) => f.id}
-              style={{ maxHeight: 420 }}
-              ItemSeparatorComponent={() => <View style={styles.separator} />}
-              renderItem={({ item, index }) => (
-                <Pressable
-                  onPress={() => onPick(item)}
-                  style={({ pressed }) => [styles.file, pressed && { opacity: 0.6 }]}>
-                  <Ionicons name="document-text-outline" size={22} color={colors.muted} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.fileTitle}>{dateTime(item.createdTime)}</Text>
-                    <Text style={styles.meta}>
-                      {index === 0 ? 'El más reciente · ' : ''}
-                      {item.size ? `${Math.max(1, Math.round(Number(item.size) / 1024))} KB` : ''}
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-                </Pressable>
-              )}
-              ListEmptyComponent={
-                <Text style={styles.meta}>Todavía no hay respaldos en tu Drive.</Text>
-              }
-            />
+    <BottomSheet visible={files !== null} onClose={onClose} closeOnBackdrop>
+      <Text style={styles.sheetTitle}>Respaldos en Google Drive</Text>
+      {files === null ? (
+        <ActivityIndicator />
+      ) : (
+        <FlatList
+          data={files}
+          keyExtractor={(f) => f.id}
+          style={{ maxHeight: 420 }}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          renderItem={({ item, index }) => (
+            <Pressable
+              onPress={() => onPick(item)}
+              style={({ pressed }) => [styles.file, pressed && { opacity: 0.6 }]}>
+              <Ionicons name="document-text-outline" size={22} color={colors.muted} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.fileTitle}>{dateTime(item.createdTime)}</Text>
+                <Text style={styles.meta}>
+                  {index === 0 ? 'El más reciente · ' : ''}
+                  {item.size ? `${Math.max(1, Math.round(Number(item.size) / 1024))} KB` : ''}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+            </Pressable>
           )}
-          <Button
-            title="Cerrar"
-            variant="secondary"
-            onPress={onClose}
-            color={colors.muted}
-            style={{ marginTop: 12 }}
-          />
-        </Pressable>
-      </Pressable>
-    </Modal>
+          ListEmptyComponent={
+            <Text style={styles.meta}>Todavía no hay respaldos en tu Drive.</Text>
+          }
+        />
+      )}
+      <Button
+        title="Cerrar"
+        variant="secondary"
+        onPress={onClose}
+        color={colors.muted}
+        style={{ marginTop: 12 }}
+      />
+    </BottomSheet>
   );
 }
 
@@ -441,17 +435,6 @@ const styles = StyleSheet.create({
   errorText: { flex: 1, fontSize: fontSizes.label, color: colors.warningText },
   disconnect: { alignItems: 'center', paddingTop: 16 },
   disconnectText: { color: colors.danger, fontSize: fontSizes.body, fontWeight: '600' },
-  backdrop: {
-    flex: 1,
-    backgroundColor: colors.backdrop,
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    padding: 20,
-  },
   sheetTitle: { fontSize: fontSizes.title, fontWeight: '800', color: colors.text, marginBottom: 12 },
   separator: { height: 1, backgroundColor: colors.hairline },
   file: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },

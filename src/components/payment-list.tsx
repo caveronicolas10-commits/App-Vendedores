@@ -2,20 +2,18 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PaymentDraft } from '@/db/tickets';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from '@/db/types';
 import { formatDate, formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { colors, fontSizes, radii } from '@/lib/theme';
+import { BottomSheet } from './bottom-sheet';
 import { Button, Chips, DateField, Field } from './ui';
 
 export const METHOD_OPTIONS = (Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[]).map((m) => ({
@@ -136,7 +134,6 @@ function PaymentModal(props: {
   const [method, setMethod] = useState<PaymentMethod>(props.initial?.method ?? 'efectivo');
   const [date, setDate] = useState(props.initial?.paid_on ?? toIsoDate(new Date()));
   const [error, setError] = useState<string | null>(null);
-  const insets = useSafeAreaInsets();
 
   const save = () => {
     const n = parseMoney(amount);
@@ -147,50 +144,46 @@ function PaymentModal(props: {
   };
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={props.onCancel}>
-      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
-        <View style={[styles.sheet, { paddingBottom: 18 + insets.bottom }]}>
-          <Text style={styles.title}>{props.initial ? 'Corregir pago' : 'Agregar pago'}</Text>
-          <Field
-            label="Monto ($)"
-            required
-            value={amount}
-            onChangeText={(t) => {
-              setAmount(moneyInput(t));
-              setError(null);
-            }}
-            error={error}
-            keyboardType="number-pad"
-            autoFocus
-            hint={`Saldo pendiente: ${formatMoney(props.max)}`}
-          />
-          {props.max > 0 && !props.initial ? (
-            <Pressable
-              onPress={() => setAmount(moneyInput(String(props.max)))}
-              hitSlop={8}
-              style={{ marginTop: -6, marginBottom: 12 }}>
-              <Text style={styles.link}>Paga todo el saldo</Text>
-            </Pressable>
-          ) : null}
-          <Chips
-            label="Medio de pago"
-            options={METHOD_OPTIONS}
-            value={method}
-            onChange={setMethod}
-          />
-          <DateField label="Fecha del pago" value={date} onChange={setDate} />
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button
-              title="Cancelar"
-              variant="secondary"
-              onPress={props.onCancel}
-              style={{ flex: 1 }}
-            />
-            <Button title="Listo" icon="checkmark" onPress={save} style={{ flex: 1 }} />
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    <BottomSheet onClose={props.onCancel}>
+      <Text style={styles.title}>{props.initial ? 'Corregir pago' : 'Agregar pago'}</Text>
+      <Field
+        label="Monto ($)"
+        required
+        value={amount}
+        onChangeText={(t) => {
+          setAmount(moneyInput(t));
+          setError(null);
+        }}
+        error={error}
+        keyboardType="number-pad"
+        autoFocus
+        hint={`Saldo pendiente: ${formatMoney(props.max)}`}
+      />
+      {props.max > 0 && !props.initial ? (
+        <Pressable
+          onPress={() => setAmount(moneyInput(String(props.max)))}
+          hitSlop={8}
+          style={{ marginTop: -6, marginBottom: 12 }}>
+          <Text style={styles.link}>Paga todo el saldo</Text>
+        </Pressable>
+      ) : null}
+      <Chips
+        label="Medio de pago"
+        options={METHOD_OPTIONS}
+        value={method}
+        onChange={setMethod}
+      />
+      <DateField label="Fecha del pago" value={date} onChange={setDate} />
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button
+          title="Cancelar"
+          variant="secondary"
+          onPress={props.onCancel}
+          style={{ flex: 1 }}
+        />
+        <Button title="Listo" icon="checkmark" onPress={save} style={{ flex: 1 }} />
+      </View>
+    </BottomSheet>
   );
 }
 
@@ -216,17 +209,6 @@ const styles = StyleSheet.create({
   amount: { fontSize: fontSizes.input, fontWeight: '700', color: colors.text },
   meta: { fontSize: fontSizes.body, color: colors.muted, marginTop: 2 },
   icon: { padding: 8 },
-  backdrop: {
-    flex: 1,
-    backgroundColor: colors.backdrop,
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    padding: 18,
-  },
   title: { fontSize: fontSizes.title, fontWeight: '800', color: colors.text, marginBottom: 14 },
   link: { color: colors.text, fontWeight: '700', fontSize: fontSizes.bodyLarge, textDecorationLine: 'underline' },
 });
