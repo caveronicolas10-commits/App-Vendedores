@@ -9,9 +9,15 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ---
 
-## Estado actual (2026-10-28)
+## Estado actual (2026-11-13)
 
-**Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (107) y
+**Al 2026-11-13:** APK **v1.0.2** compilado y en prueba con un vendedor. Código en GitHub.
+**Auditoría y limpieza previa al rediseño visual** hecha en la rama `limpieza-base` (4 commits,
+solo riesgo bajo, sin cambios de comportamiento ni de apariencia; todavía **sin unir a `main`**
+y sin probar en el celular). Ver "Auditoría y limpieza previa al rediseño" más abajo: ahí
+están las decisiones que faltan del usuario.
+
+**Al 2026-10-28:** **Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (107) y
 probadas por el usuario en la build de desarrollo** (rediseño, talonario, WhatsApp directo,
 animaciones, papelera, respaldo por archivo, Drive con respaldo automático diario). Sin probar
 en el celular: ficha de clientes (8) y recordatorio de 7 días (18). APK v1.0.0 compilado (con
@@ -40,6 +46,10 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    directo, calendario, lista del día, papelera (restaurar), respaldo por archivo,
    validaciones, pagos y DNI repetido. Único cambio pedido: saldo pendiente en rojo en la
    tarjeta (hecho). Siguiente: con el OK del usuario, compilar el APK v1.0.1.
+2. [x] (2026-10-28, OK del usuario) Compilar APK **v1.0.1** e instalarlo **encima** del v1.0.0 (sin desinstalar): verifica a
+   la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
+   el chat del pasajero con la imagen (eso no funciona en Expo Go).
+   - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
 2b. [x] Ajustes de diseño pedidos tras ver capturas (2026-10-28), hechos y vistos por el
    usuario en el celular ("se ven bien"): puntos de pago de **hoy** visibles debajo del círculo (antes un punto
    blanco), **saldo en rojo** también en el calendario (puntos y leyenda) y en el filtro "Con
@@ -54,28 +64,29 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    Avisos", sacar el rojo de los colores de la app, totales del día en la lista.
    - Si el celular no conecta al servidor ("Host unreachable"): celular y PC en distinta
      Wi-Fi. La IP de la PC cambia según la red (usar la que muestra `npx expo start`).
-2. [x] (2026-10-28, OK del usuario) Compilar APK **v1.0.1** e instalarlo **encima** del v1.0.0 (sin desinstalar): verifica a
-   la vez que se conservan los datos (incluye la **migración 2**) y que el botón WhatsApp abre
-   el chat del pasajero con la imagen (eso no funciona en Expo Go).
-   - Antes: el usuario instala el v1.0.0 y carga perfil + 2–3 boletos (seña, pagado, sin pago).
 3. [x] Etapa 2 (Control): el usuario cambió el CSV por el botón **"Lista del día"** que
    copia los pasajeros del día (feature 20, 2026-10-28). Ya hechos: pagos, calendario, lista
    del día, papelera (16), respaldo por archivo (17), Drive + recordatorio (18).
-4. [ ] (Incluido en el paso 1) papelera (16) y respaldo por archivo (17).
-5. [ ] **Google Drive (18)**: el usuario configura Google Cloud siguiendo
+4. [x] (Incluido en el paso 1) papelera (16) y respaldo por archivo (17).
+5. [x] **Google Drive (18)**: el usuario configura Google Cloud siguiendo
    `docs/GOOGLE_DRIVE.md`. Hecho: proyecto `Mis Pasajeros`, cliente web (ID ya en `app.json`,
    `extra.googleWebClientId`), Drive API habilitada, información de marca y permiso
    `drive.file`, cliente Android `Mis Pasajeros (APK)` (`com.mispasajeros.app` + SHA-1 de
    Expo), cliente Android `Mis Pasajeros (dev)` (`com.mispasajeros.app.dev` + su SHA-1) y app
    publicada (paso 7). Google Cloud completo. Probado en la build de desarrollo (ver feature
-   18), incluido el automático al abrir otro día; falta probarlo en el APK real (v1.0.1).
+   18), incluido el automático al abrir otro día, y después en el APK v1.0.1 con la firma de
+   producción (2026-10-28, ver "Estado actual").
+6. [x] Build de desarrollo compilada (ver tabla "Builds") e instalada en el celular; se usa
+   con `$env:APP_VARIANT = 'development'; npx expo start` (sin `--go`).
 7. [x] **App de Google publicada "En producción"** (2026-10-27). Google pedía **página
    principal** y **política de privacidad** públicas: Claude las redactó (`web/index.html`,
    `web/privacidad.html`) y el usuario las publicó en GitHub Pages, repo público
    `caveronicolas10-commits/mis-pasajeros-web`. Dominio autorizado
    `caveronicolas10-commits.github.io`. Ya entra cualquier cuenta de Google, sin anotarla.
-6. [x] Build de desarrollo compilada (ver tabla "Builds") e instalada en el celular; se usa
-   con `$env:APP_VARIANT = 'development'; npx expo start` (sin `--go`).
+8. [ ] Juntar lo que reporte el vendedor que prueba el APK 1.0.2.
+9. [ ] Limpieza previa al rediseño: el usuario responde las decisiones pendientes, prueba la
+   rama `limpieza-base` en el celular y se une a `main`.
+10. [ ] Rediseño visual (lo aplica el usuario después de la limpieza).
 
 ---
 
@@ -85,10 +96,10 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 107 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 108 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
-| Git | Repo local, rama `main`, autor local `carp1713`. Sin repositorio remoto todavía. |
+| Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. |
 
 **Cuidado:**
 - No cambiar `android.package` (`com.mispasajeros.app`) ni la firma: los APK nuevos dejarían de
@@ -105,7 +116,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|
 | Expo SDK | 58 (React Native 0.88, React 19.3, Expo Router 58) |
 | Node / npm | 24.16 / 11.13 |
-| Base de datos | `expo-sqlite`, archivo `mispasajeros.db`, `PRAGMA user_version = 1` |
+| Base de datos | `expo-sqlite`, archivo `mispasajeros.db`, `PRAGMA user_version = 2` (dos migraciones) |
 | Librerías principales | expo-sqlite, expo-router, react-native-view-shot (PNG), expo-sharing, expo-image-picker, expo-image-manipulator (logo), @react-native-community/datetimepicker, expo-file-system, react-native-share (WhatsApp directo, solo APK), expo-build-properties |
 | Pruebas | Runner nativo de Node (`node --test`) con `node:sqlite` en memoria (`tests/sqlite.ts` imita la API de expo-sqlite) |
 
@@ -264,6 +275,11 @@ muestra logo y nombre del negocio.
 - 📱 Usuario (2026-10-28, build de desarrollo): con Subtítulo y Recorridos, el boleto "se ve
   bien".
 
+### 15. Animaciones ✅ 📱
+- Entrada con logo/micro mientras carga el perfil (`intro-overlay.tsx`, mínimo 600 ms) y fundido
+  entre Calendario y Clientes con rebote del ícono activo (`tab-bar.tsx`). Detalle en el
+  Historial (2026-10-27). 📱 Usuario (2026-10-28, build de desarrollo): funcionan.
+
 ### 16. Papelera ✅ 🧪 📱 (Etapa 2)
 - Pedido del usuario (2026-10-27). Sin migración: `tickets.voided_at` y el borrado en cascada
   de pagos existían desde la migración 1.
@@ -379,6 +395,20 @@ muestra logo y nombre del negocio.
   actualización. `expo install` trajo `expo-notifications` 58.1.7. Los 10 parches nuevos de
   Expo se aplicaron después (ver Estado actual).
 
+### 20. Botón "Lista del día" (copiar) ✅ 🧪 📱
+- Pedido del usuario (2026-10-28): **en lugar del CSV** de la Etapa 2, un botón "Lista del
+  día" con ícono de copiar en la lista de pasajeros del día, que copia a todos los que viajan
+  ese día, una línea por pasajero: `APELLIDO NOMBRE DNI`, todo en mayúsculas, sin barras ni
+  separar por viaje (respuestas del usuario). Copia siempre el día completo, sin importar la
+  búsqueda o el filtro; sin anulados; en el orden de la lista (hora, viaje, apellido).
+- `dayListText` en `src/lib/trips.ts`, `copyText` en `src/lib/clipboard.ts` (`expo-clipboard`
+  58.0.4; en una build sin el módulo abre el menú de compartir con el texto), botón en
+  `src/app/dia/[fecha].tsx` (dice "Lista copiada" 2 segundos). Sin cambios en la base.
+- 🧪 `tests/agenda.test.ts`: formato, mayúsculas con tildes, espacios de más, documento
+  extranjero, lista vacía.
+- 📱 Probado por el usuario en la build de desarrollo 0f470e61 (2026-10-28): funciona. Es
+  nativo: para los vendedores hace falta el **APK 1.0.2**.
+
 ### Prueba con un vendedor (desde 2026-10-28)
 - Decisión del usuario: GitHub queda para después. El APK 1.0.2 se le da a **un vendedor para
   probarlo una semana**. Claude armó el texto con cómo instalarla y usarla (en el chat).
@@ -401,25 +431,56 @@ muestra logo y nombre del negocio.
   notificaciones) y `splash-icon.png`; `adaptiveIcon.backgroundColor` a `#121212`.
 - ⏳ Es nativo: se ve recién con el APK 1.0.2.
 
-### 20. Botón "Lista del día" (copiar) ✅ 🧪 📱
-- Pedido del usuario (2026-10-28): **en lugar del CSV** de la Etapa 2, un botón "Lista del
-  día" con ícono de copiar en la lista de pasajeros del día, que copia a todos los que viajan
-  ese día, una línea por pasajero: `APELLIDO NOMBRE DNI`, todo en mayúsculas, sin barras ni
-  separar por viaje (respuestas del usuario). Copia siempre el día completo, sin importar la
-  búsqueda o el filtro; sin anulados; en el orden de la lista (hora, viaje, apellido).
-- `dayListText` en `src/lib/trips.ts`, `copyText` en `src/lib/clipboard.ts` (`expo-clipboard`
-  58.0.4; en una build sin el módulo abre el menú de compartir con el texto), botón en
-  `src/app/dia/[fecha].tsx` (dice "Lista copiada" 2 segundos). Sin cambios en la base.
-- 🧪 `tests/agenda.test.ts`: formato, mayúsculas con tildes, espacios de más, documento
-  extranjero, lista vacía.
-- 📱 Probado por el usuario en la build de desarrollo 0f470e61 (2026-10-28): funciona. Es
-  nativo: para los vendedores hace falta el **APK 1.0.2**.
+### Auditoría y limpieza previa al rediseño (2026-11-13) 🧪 ⏳
+- Pedido del usuario: auditar y ordenar la base antes de aplicar un rediseño visual, **sin
+  cambiar apariencia, comportamiento ni reglas de negocio**. Punto de vuelta: etiqueta local
+  `pre-limpieza-2026-11-13` (commit `fc154f1`): `git reset --hard pre-limpieza-2026-11-13`.
+- Informe entregado en el chat (mapa, 37 hallazgos con evidencia y riesgo, ambigüedades). Con el
+  OK del usuario se aplicó **solo lo de riesgo bajo**, en la rama **`limpieza-base`** (sin unir
+  a `main`, sin subir a GitHub), un commit por tipo:
+  1. **Sin usar:** `avisosAvailable()`, prop `showSearch` de `AppHeader`, modo `'share'` de
+     `useTicketSender`, `export` de más en constantes, `assets/images/favicon.png`, alias
+     `@/assets` de `tsconfig.json`, línea `example` de `.gitignore`.
+  2. **Duplicados:** en `src/lib/format.ts` quedaron `plural`, `padTicketNumber`,
+     `formatDateOf`, `DAY_MS` y el separador de miles; `Info` y `SectionTitle` en
+     `components/ui.tsx`; `FooterBar` (barra inferior fija) en `components/form-screen.tsx`;
+     `SEX_OPTIONS` en `db/types.ts`; `tripKey` en `lib/trips.ts`; un solo mapeo del permiso en
+     `lib/notifications.ts`.
+  3. **Claridad:** condición redundante en `payment-editor`, orden de `db/settings.ts`, color
+     repetido en `ajustes`, orden de imports, `View` común en `intro-overlay`.
+  4. **Documentación:** comentarios viejos (logo PNG, fondo de la pantalla de carga),
+     redacción de `docs/DECISIONES.md` (sin cambiar reglas), README, versión 1.0.2 en
+     `package.json`, y esta bitácora (pasos en orden, feature 15 con título, 20 antes de 21).
+- No se pudo: que la carga inicial del perfil llame a `reload` (`profile-context.tsx`). El
+  linter no deja cambiar estado directo desde un efecto; quedó como estaba, con un comentario.
+- 🧪 Verificado: `npm run check` (typecheck, lint, 108 pruebas; se sumó una de formato),
+  ningún símbolo sin usar (`tsc --noUnusedLocals`), `npx expo config` **idéntica** a la de
+  antes de la limpieza, y `npx expo export --platform android` empaqueta sin errores.
+- ⏳ Sin probar en el celular. Los valores de estilo no cambiaron (se movieron tal cual), pero
+  conviene abrir la rama en la build de desarrollo antes de unirla.
+- **Esperan decisión del usuario** (riesgo medio o alto, no se tocó nada):
+  1. ¿Nunca habrá iPhone? → borrar `assets/expo.icon/` y el bloque `ios` de `app.json`.
+  2. ¿Se usa la vista previa web? `.claude/launch.json` apunta al puerto 3000 y Metro usa
+     8081; si no se usa, sobran `react-dom`, `react-native-web` y `asyncRoutes.web`.
+  3. Nacionalidad vacía: valida el DNI como argentino pero muestra teclado de letras.
+  4. Renombrar archivos (`payment-editor` exporta `PaymentList`; `ticket-sender` es un hook en
+     `components/`; `profile-context` está en `lib/`).
+  5. Idioma de las funciones (hoy mezclado: `anular`/`copiar` y `send`/`save`).
+  6. Prettier: hay `.prettierrc` pero no está instalado.
+  7. `web/`: ¿la fuente es este repo o `mis-pasajeros-web`?
+  8. Política de privacidad: no menciona el permiso de notificaciones (Avisos).
+  9. Plugin `expo-build-properties` suelto en `app.json` (sin opciones).
+  - Para el rediseño, sin tocar ahora: hoja modal inferior hecha 3 veces con valores distintos,
+    tarjeta base repetida en 4 lugares, carga al enfocar con y sin bandera de cancelación,
+    fixtures de pruebas repetidos, y 20 colores escritos fuera de `src/lib/theme.ts`.
+- Falta la **Fase 6** del pedido: resumen de estructura final y lista de valores de diseño a
+  centralizar (después de las decisiones de arriba).
 
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 107 pruebas en 26 grupos, todas pasando (2026-10-28):
+`npm test` — 108 pruebas en 26 grupos, todas pasando (2026-11-13):
 
 | Archivo | Grupos |
 |---|---|
@@ -469,3 +530,13 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
   parches de Expo, build de desarrollo compilada e instalada, Drive probado en el celular.
   Para publicar la app de Google: página principal y política de privacidad (`web/`) en
   GitHub Pages; app "En producción".
+
+### 2026-10-28
+- Avisos (19), botón "Lista del día" (20), ícono nuevo (21), ajustes de diseño tras las
+  capturas, APK v1.0.1 y v1.0.2. El 1.0.2 queda en prueba con un vendedor.
+
+### 2026-11-13
+- Código subido a GitHub (`caveronicolas10-commits/App-Vendedores`).
+- Auditoría y limpieza previa al rediseño: informe completo y cambios de riesgo bajo en la
+  rama `limpieza-base` (ver la sección con ese nombre). Quedan las decisiones del usuario, la
+  prueba en el celular, unir a `main` y la Fase 6 (resumen para el rediseño).
