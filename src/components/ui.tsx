@@ -105,10 +105,10 @@ export function Field({
           <Ionicons
             name={notice.tone === 'info' ? 'information-circle' : 'alert-circle'}
             size={18}
-            color={notice.tone === 'info' ? '#1D4ED8' : colors.warning}
+            color={notice.tone === 'info' ? colors.info : colors.warning}
           />
           <Text
-            style={[styles.noticeText, { color: notice.tone === 'info' ? '#1E3A8A' : '#92400E' }]}>
+            style={[styles.noticeText, { color: notice.tone === 'info' ? colors.infoText : colors.warningText }]}>
             {notice.message}
           </Text>
         </View>
@@ -266,9 +266,9 @@ export function FilterChip({
       accessibilityState={{ selected }}
       style={[styles.filter, selected && styles.filterSelected]}>
       <View style={[styles.filterDot, { backgroundColor: dot ?? accent }]} />
-      <Text style={[styles.filterText, selected && { color: '#FFFFFF' }]}>{label}</Text>
+      <Text style={[styles.filterText, selected && { color: colors.onColor }]}>{label}</Text>
       {count !== undefined ? (
-        <Text style={[styles.filterCount, selected && { color: '#FFFFFF' }]}>{count}</Text>
+        <Text style={[styles.filterCount, selected && { color: colors.onColor }]}>{count}</Text>
       ) : null}
     </Pressable>
   );
@@ -305,7 +305,7 @@ export function Button({
       ? { bg: colors.card, fg: main, border: main }
       : variant === 'soft'
         ? { bg: tint(main, 0.92), fg: main, border: tint(main, 0.8) }
-        : { bg: main, fg: '#FFFFFF', border: main };
+        : { bg: main, fg: colors.onColor, border: main };
   const small = size === 'small';
   return (
     <Pressable
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#5F5F64',
+    color: colors.sectionTitle,
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.warningBorder,
   },
-  noticeInfo: { backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#DBEAFE' },
+  noticeInfo: { backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder },
   noticeText: { fontSize: 13, flex: 1 },
   pickerButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pickerText: { fontSize: 16, fontWeight: '600', color: colors.strong, flex: 1 },

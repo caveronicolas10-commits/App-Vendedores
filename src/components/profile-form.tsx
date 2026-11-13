@@ -225,7 +225,7 @@ export function ProfileForm({
                       transform: [{ scale: 1.06 }],
                     },
                   ]}>
-                  {selected ? <Ionicons name="checkmark" size={22} color="#FFFFFF" /> : null}
+                  {selected ? <Ionicons name="checkmark" size={22} color={colors.onColor} /> : null}
                 </View>
               </Pressable>
             );

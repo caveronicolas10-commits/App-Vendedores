@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DOT_OWING, DOT_PAID } from '@/components/month-calendar';
 import { Button, Empty, FilterChip, SearchBox } from '@/components/ui';
 import { useTicketSender } from '@/components/use-ticket-sender';
 import { findAdjacentTripDate, listTicketsByDate } from '@/db/tickets';
@@ -189,14 +188,14 @@ export default function DiaPasajeros() {
                     count={paidCount}
                     selected={filter === 'paid'}
                     onPress={() => setFilter('paid')}
-                    dot={DOT_PAID}
+                    dot={colors.dotPaid}
                   />
                   <FilterChip
                     label="Con saldo"
                     count={searched.length - paidCount}
                     selected={filter === 'owing'}
                     onPress={() => setFilter('owing')}
-                    dot={DOT_OWING}
+                    dot={colors.dotOwing}
                   />
                 </ScrollView>
               </View>
@@ -332,11 +331,11 @@ function PassengerRow({
       <View style={{ alignItems: 'flex-end', gap: 2 }}>
         {status === 'paid' ? (
           <View style={[styles.status, { backgroundColor: colors.successSoft }]}>
-            <Text style={[styles.statusText, { color: '#14532D' }]}>Cobrado</Text>
+            <Text style={[styles.statusText, { color: colors.successText }]}>Cobrado</Text>
           </View>
         ) : (
           <View style={[styles.status, { backgroundColor: colors.dangerSoft }]}>
-            <Text style={[styles.statusText, { color: '#991B1B' }]}>
+            <Text style={[styles.statusText, { color: colors.dangerText }]}>
               Debe {formatMoney(balance)}
             </Text>
           </View>
@@ -401,16 +400,16 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   tripTime: { fontSize: 12, fontWeight: '600', color: colors.onDarkMuted },
-  tripRoute: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  tripRoute: { fontSize: 17, fontWeight: '800', color: colors.onColor },
   companyPill: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
     maxWidth: 140,
   },
   companyText: { fontSize: 12, fontWeight: '800', color: colors.text },
-  tripCount: { fontSize: 12, fontWeight: '600', color: '#DAD9D3' },
+  tripCount: { fontSize: 12, fontWeight: '600', color: colors.onDarkSoft },
   rows: {
     backgroundColor: colors.card,
     borderBottomLeftRadius: 20,

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 
 import { useProfile } from '@/lib/profile-context';
-import { alpha, colors } from '@/lib/theme';
+import { accentGlow, colors } from '@/lib/theme';
 
 /** Tiempo mínimo en pantalla, para que no parpadee cuando la carga es instantánea. */
 const MIN_MS = 600;
@@ -57,9 +57,9 @@ export function IntroOverlay() {
           <View
             style={[
               styles.logo,
-              { backgroundColor: accent, boxShadow: `0px 10px 25px -4px ${alpha(accent, 0.45)}` },
+              { backgroundColor: accent, boxShadow: accentGlow(accent) },
             ]}>
-            <Ionicons name="bus" size={48} color="#FFFFFF" />
+            <Ionicons name="bus" size={48} color={colors.onColor} />
           </View>
         )}
         <Text style={styles.name}>{profile?.business_name ?? 'Mis Pasajeros'}</Text>

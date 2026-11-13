@@ -438,12 +438,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.warningBorder,
   },
-  errorText: { flex: 1, fontSize: 13, color: '#92400E' },
+  errorText: { flex: 1, fontSize: 13, color: colors.warningText },
   disconnect: { alignItems: 'center', paddingTop: 16 },
   disconnectText: { color: colors.danger, fontSize: 14, fontWeight: '600' },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 23, 26, 0.4)',
+    backgroundColor: colors.backdrop,
     justifyContent: 'flex-end',
   },
   sheet: {

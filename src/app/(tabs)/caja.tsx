@@ -15,7 +15,7 @@ import {
 import type { PaymentMethod } from '@/db/types';
 import { periodRange, periodTitle, totalsByMethod, type CashPeriod } from '@/lib/caja';
 import { formatDateShort, formatMoney, formatTicketNumber, toIsoDate } from '@/lib/format';
-import { colors, shadows } from '@/lib/theme';
+import { colors, methodColors, shadows } from '@/lib/theme';
 
 const PERIODS: { value: CashPeriod; label: string }[] = [
   { value: 'hoy', label: 'Hoy' },
@@ -23,14 +23,11 @@ const PERIODS: { value: CashPeriod; label: string }[] = [
   { value: 'mes', label: 'Mes' },
 ];
 
-/**
- * Colores fijos por medio de pago (no el del perfil: tienen que verse sobre la tarjeta oscura
- * y distinguirse entre sí aunque el vendedor elija cualquier color).
- */
-const METHODS: Record<PaymentMethod, { label: string; tag: string; bar: string; bg: string }> = {
-  efectivo: { label: 'Efectivo', tag: 'EF', bar: '#FAC638', bg: '#FDF1CF' },
-  transferencia: { label: 'Transferencia', tag: 'TR', bar: '#FFFFFF', bg: '#E7E5DD' },
-  mercadopago: { label: 'Mercado Pago', tag: 'MP', bar: '#7DD3FC', bg: '#BAE6FD' },
+/** Nombre y sigla de cada medio de pago; sus colores están en `methodColors` del tema. */
+const METHODS: Record<PaymentMethod, { label: string; tag: string }> = {
+  efectivo: { label: 'Efectivo', tag: 'EF' },
+  transferencia: { label: 'Transferencia', tag: 'TR' },
+  mercadopago: { label: 'Mercado Pago', tag: 'MP' },
 };
 const METHOD_ORDER: PaymentMethod[] = ['efectivo', 'transferencia', 'mercadopago'];
 
@@ -103,18 +100,18 @@ export default function Caja() {
           {totals.total > 0 ? (
             METHOD_ORDER.map((m) =>
               totals[m] > 0 ? (
-                <View key={m} style={{ flex: totals[m], backgroundColor: METHODS[m].bar }} />
+                <View key={m} style={{ flex: totals[m], backgroundColor: methodColors[m].bar }} />
               ) : null,
             )
           ) : (
-            <View style={{ flex: 1, backgroundColor: '#33332F' }} />
+            <View style={{ flex: 1, backgroundColor: colors.darkTrack }} />
           )}
         </View>
         <View style={styles.methods}>
           {METHOD_ORDER.map((m) => (
             <View key={m} style={{ flex: 1, gap: 2 }}>
               <View style={styles.methodLabelRow}>
-                <View style={[styles.methodDot, { backgroundColor: METHODS[m].bar }]} />
+                <View style={[styles.methodDot, { backgroundColor: methodColors[m].bar }]} />
                 <Text style={styles.methodLabel} numberOfLines={1}>
                   {METHODS[m].label}
                 </Text>
@@ -167,7 +164,7 @@ export default function Caja() {
               last && styles.rowLast,
               pressed && { backgroundColor: colors.soft },
             ]}>
-            <View style={[styles.tag, { backgroundColor: method.bg }]}>
+            <View style={[styles.tag, { backgroundColor: methodColors[item.method].soft }]}>
               <Text style={styles.tagText}>{method.tag}</Text>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -219,20 +216,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentOn: { backgroundColor: colors.card, boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.08)' },
-  segmentText: { fontSize: 13, fontWeight: '700', color: '#4A4A4F' },
+  segmentOn: { backgroundColor: colors.card, boxShadow: shadows.segment },
+  segmentText: { fontSize: 13, fontWeight: '700', color: colors.body },
   segmentTextOn: { color: colors.text, fontWeight: '800' },
   total: { backgroundColor: colors.dark, borderRadius: 20, padding: 18, gap: 14 },
   totalTop: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   totalLabel: { fontSize: 12, fontWeight: '600', color: colors.onDarkMuted },
-  totalAmount: { fontSize: 32, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
-  totalCount: { fontSize: 12, fontWeight: '700', color: '#DAD9D3', paddingBottom: 6 },
+  totalAmount: { fontSize: 32, fontWeight: '800', color: colors.onColor, letterSpacing: -1 },
+  totalCount: { fontSize: 12, fontWeight: '700', color: colors.onDarkSoft, paddingBottom: 6 },
   bar: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 },
   methods: { flexDirection: 'row', gap: 8 },
   methodLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   methodDot: { width: 8, height: 8, borderRadius: 4 },
-  methodLabel: { fontSize: 11, fontWeight: '600', color: '#DAD9D3', flexShrink: 1 },
-  methodAmount: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+  methodLabel: { fontSize: 11, fontWeight: '600', color: colors.onDarkSoft, flexShrink: 1 },
+  methodAmount: { fontSize: 15, fontWeight: '800', color: colors.onColor },
   pending: {
     flexDirection: 'row',
     alignItems: 'center',

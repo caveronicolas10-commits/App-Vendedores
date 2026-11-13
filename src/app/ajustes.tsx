@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     resizeMode: 'cover',
   },
-  avatarText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  avatarText: { color: colors.onColor, fontSize: 16, fontWeight: '800' },
   seller: { fontSize: 16, fontWeight: '800', color: colors.text },
   meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60 },

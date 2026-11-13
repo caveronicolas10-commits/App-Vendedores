@@ -147,7 +147,7 @@ function AvisoSection(props: {
           value={on}
           onValueChange={(v) => props.onChange(props.which, v ? lastTime : null)}
           trackColor={{ true: tint(accent, 0.5), false: colors.border }}
-          thumbColor={on ? accent : '#FFFFFF'}
+          thumbColor={on ? accent : colors.card}
         />
       </View>
       {on ? (

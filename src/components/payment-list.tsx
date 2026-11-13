@@ -196,7 +196,7 @@ function PaymentModal(props: {
 
 const styles = StyleSheet.create({
   summary: {
-    backgroundColor: '#F7F8FA',
+    backgroundColor: colors.soft,
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   icon: { padding: 8 },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: colors.backdrop,
     justifyContent: 'flex-end',
   },
   sheet: {

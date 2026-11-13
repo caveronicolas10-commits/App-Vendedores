@@ -74,7 +74,7 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
             { backgroundColor: accent, borderColor: colors.card, boxShadow: shadows.fab },
             pressed && { transform: [{ scale: 0.95 }] },
           ]}>
-          <Ionicons name="add" size={30} color="#FFFFFF" />
+          <Ionicons name="add" size={30} color={colors.onColor} />
         </Pressable>
       </View>
     </View>

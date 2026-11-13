@@ -219,5 +219,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.dangerBorder,
   },
-  voidedText: { flex: 1, color: '#991B1B', fontSize: 14, fontWeight: '500' },
+  voidedText: { flex: 1, color: colors.dangerText, fontSize: 14, fontWeight: '500' },
 });

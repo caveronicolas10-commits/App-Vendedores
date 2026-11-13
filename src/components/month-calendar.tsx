@@ -8,10 +8,6 @@ import { MONTHS, monthGrid, monthLabel } from '@/lib/calendar';
 import { useProfile } from '@/lib/profile-context';
 import { colors, shadows } from '@/lib/theme';
 
-// Saldo en rojo (no naranja): el naranja se confundía con el color de la app.
-export const DOT_PAID = '#10B981';
-export const DOT_OWING = '#EF4444';
-
 /** Días de la semana del encabezado del calendario (lunes a domingo). */
 const WEEKDAY_NAMES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
@@ -83,7 +79,7 @@ export function MonthHeader({
         style={[styles.roundButton, styles.darkButton]}
         accessibilityRole="button"
         accessibilityLabel="Ajustes y respaldo">
-        <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
+        <Ionicons name="settings-outline" size={20} color={colors.onColor} />
       </Pressable>
 
       <MonthPicker
@@ -153,8 +149,8 @@ export function MonthCalendar({ year, month, today, days, onMove, onSelectDay }:
               const past = d.iso < today;
               const dots: string[] = [];
               if (info) {
-                if (!past && info.paid > 0) dots.push(DOT_PAID);
-                if (info.owing > 0) dots.push(DOT_OWING);
+                if (!past && info.paid > 0) dots.push(colors.dotPaid);
+                if (info.owing > 0) dots.push(colors.dotOwing);
               }
               const label = hasPassengers
                 ? `${d.day}, ${info.passengers} ${info.passengers === 1 ? 'pasajero' : 'pasajeros'}` +
@@ -187,8 +183,8 @@ export function MonthCalendar({ year, month, today, days, onMove, onSelectDay }:
                   {hasPassengers ? (
                     <View
                       style={[styles.count, past ? styles.countPast : { backgroundColor: accent }]}>
-                      <Ionicons name="person" size={9} color={past ? '#3D3D42' : '#FFFFFF'} />
-                      <Text style={[styles.countText, past && { color: '#3D3D42' }]}>
+                      <Ionicons name="person" size={9} color={past ? colors.pastCountText : colors.onColor} />
+                      <Text style={[styles.countText, past && { color: colors.pastCountText }]}>
                         {info.passengers}
                       </Text>
                     </View>
@@ -215,12 +211,12 @@ export function CalendarLegend() {
     <View style={styles.legend}>
       <View style={styles.legendItem}>
         <View style={[styles.count, styles.legendCount, { backgroundColor: accent }]}>
-          <Ionicons name="person" size={8} color="#FFFFFF" />
+          <Ionicons name="person" size={8} color={colors.onColor} />
         </View>
         <Text style={styles.legendText}>Pasajeros</Text>
       </View>
-      <Legend color={DOT_PAID} text="Pagados" />
-      <Legend color={DOT_OWING} text="Saldos por cobrar" />
+      <Legend color={colors.dotPaid} text="Pagados" />
+      <Legend color={colors.dotOwing} text="Saldos por cobrar" />
     </View>
   );
 }
@@ -314,7 +310,7 @@ function MonthPicker(props: {
                   onPress={() => props.onPick(year, m)}
                   style={[styles.monthCell, selected && { backgroundColor: accent }]}>
                   <Text
-                    style={[styles.monthText, selected && { color: '#FFFFFF', fontWeight: '700' }]}>
+                    style={[styles.monthText, selected && { color: colors.onColor, fontWeight: '700' }]}>
                     {name.slice(0, 3)}
                   </Text>
                 </Pressable>
@@ -397,8 +393,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 6,
   },
-  countPast: { backgroundColor: '#DAD8CF' },
-  countText: { fontSize: 11, fontWeight: '800', color: '#FFFFFF' },
+  countPast: { backgroundColor: colors.pastCount },
+  countText: { fontSize: 11, fontWeight: '800', color: colors.onColor },
   dots: { flexDirection: 'row', gap: 3, height: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   legend: {
@@ -411,7 +407,7 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendCount: { height: 16, paddingHorizontal: 4, borderRadius: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12, fontWeight: '600', color: '#4A4A4F' },
+  legendText: { fontSize: 12, fontWeight: '600', color: colors.body },
   summary: {
     flexDirection: 'row',
     gap: 8,
@@ -420,11 +416,11 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: colors.dark,
   },
-  statValue: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
+  statValue: { fontSize: 20, fontWeight: '800', color: colors.onColor },
   statLabel: { fontSize: 11, fontWeight: '600', color: colors.onDarkMuted },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 23, 26, 0.4)',
+    backgroundColor: colors.backdrop,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -435,7 +431,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     padding: 16,
-    boxShadow: '0px 12px 32px 0px rgba(23, 23, 26, 0.16)',
+    boxShadow: shadows.popup,
   },
   pickerHeader: {
     flexDirection: 'row',

@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 14,
   },
-  introText: { flex: 1, fontSize: 12, color: '#4A4A4F', lineHeight: 17 },
+  introText: { flex: 1, fontSize: 12, color: colors.body, lineHeight: 17 },
   card: {
     backgroundColor: colors.card,
     borderRadius: 20,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   name: { fontSize: 15, fontWeight: '700', color: colors.text },
   meta: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  trip: { fontSize: 12, fontWeight: '600', color: '#4A4A4F', marginTop: 2 },
+  trip: { fontSize: 12, fontWeight: '600', color: colors.body, marginTop: 2 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -183,6 +183,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warningSoft,
   },
   daysUrgent: { backgroundColor: colors.dangerSoft },
-  daysText: { fontSize: 11, fontWeight: '800', color: '#B45309' },
+  daysText: { fontSize: 11, fontWeight: '800', color: colors.warningStrong },
   voidedAt: { fontSize: 12, color: colors.muted },
 });

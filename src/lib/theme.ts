@@ -24,15 +24,59 @@ export const colors = {
   dark: '#17171A',
   /** Texto secundario sobre tarjetas oscuras. */
   onDarkMuted: '#BDBCB6',
+  /** Texto de apoyo sobre tarjetas oscuras, más claro que onDarkMuted. */
+  onDarkSoft: '#DAD9D3',
+  /** Parte vacía de una barra dentro de una tarjeta oscura. */
+  darkTrack: '#33332F',
+  /** Texto e íconos sobre el color del perfil o sobre fondo oscuro. */
+  onColor: '#FFFFFF',
+  /** Texto de lectura sobre tarjetas, más oscuro que muted. */
+  body: '#4A4A4F',
+  /** Títulos de sección en mayúsculas. */
+  sectionTitle: '#5F5F64',
+  /** Fondo detrás de las hojas y ventanas que se abren encima. */
+  backdrop: 'rgba(23, 23, 26, 0.4)',
   danger: '#DC2626',
   dangerSoft: '#FEF2F2',
   dangerBorder: '#FECACA',
+  /** Texto sobre dangerSoft. */
+  dangerText: '#991B1B',
   success: '#059669',
   successSoft: '#ECFDF5',
   successBorder: '#D1FAE5',
+  /** Texto sobre successSoft. */
+  successText: '#14532D',
   warning: '#D97706',
   warningSoft: '#FFFBEB',
   warningBorder: '#FDE68A',
+  /** Texto sobre warningSoft; warningStrong es el mismo tono más vivo, para etiquetas cortas. */
+  warningText: '#92400E',
+  warningStrong: '#B45309',
+  /** Aviso informativo (cliente frecuente). */
+  info: '#1D4ED8',
+  infoSoft: '#EFF6FF',
+  infoBorder: '#DBEAFE',
+  infoText: '#1E3A8A',
+  /**
+   * Puntos de estado de pago (calendario y filtros): más vivos que success y danger. El saldo va
+   * en rojo, no en naranja: el naranja se confundía con el color de la app.
+   */
+  dotPaid: '#10B981',
+  dotOwing: '#EF4444',
+  /** Etiqueta de cantidad de pasajeros en un día pasado del calendario. */
+  pastCount: '#DAD8CF',
+  pastCountText: '#3D3D42',
+};
+
+/**
+ * Colores fijos por medio de pago en Caja (no el del perfil: tienen que verse sobre la tarjeta
+ * oscura y distinguirse entre sí aunque el vendedor elija cualquier color). `bar`: tramo de la
+ * barra; `soft`: fondo de la etiqueta en la lista de cobros.
+ */
+export const methodColors = {
+  efectivo: { bar: '#FAC638', soft: '#FDF1CF' },
+  transferencia: { bar: '#FFFFFF', soft: '#E7E5DD' },
+  mercadopago: { bar: '#7DD3FC', soft: '#BAE6FD' },
 };
 
 /** Sombras suaves (RN soporta boxShadow en Android con la nueva arquitectura). */
@@ -44,7 +88,16 @@ export const shadows = {
   bar: '0px -2px 12px -4px rgba(23, 23, 26, 0.08)',
   /** Botón (+) de la barra inferior. */
   fab: '0px 6px 16px 0px rgba(23, 23, 26, 0.20)',
+  /** Opción elegida de un control segmentado (Hoy / Semana / Mes). */
+  segment: '0px 1px 3px rgba(0, 0, 0, 0.08)',
+  /** Ventana que flota sobre la pantalla (selector de mes). */
+  popup: '0px 12px 32px 0px rgba(23, 23, 26, 0.16)',
 };
+
+/** Sombra del color del perfil, para el logo de la pantalla de entrada. */
+export function accentGlow(accent: string): string {
+  return `0px 10px 25px -4px ${alpha(accent, 0.45)}`;
+}
 
 /** Colores principales que puede elegir el vendedor. El primero es el del diseño. */
 export const BRAND_COLORS = [
