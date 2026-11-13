@@ -495,8 +495,50 @@ muestra logo y nombre del negocio.
 - ⏳ Para probar en el celular debería servir la build de desarrollo actual (0f470e61): no
   cambió nada nativo de Android (las dependencias quitadas son solo de web y la configuración
   nativa generada es idéntica). Si no abre, compilar una build de desarrollo nueva.
-- Falta la **Fase 6** del pedido: resumen de estructura final y lista de valores de diseño a
-  centralizar.
+- **Fase 6** (resumen para el rediseño): entregada, es la sección que sigue.
+
+### Preparación para el rediseño (2026-11-13, solo listado: nada de esto está implementado)
+- **Dónde vive cada cosa**
+  - Pantallas, `src/app/` (14 rutas; títulos del encabezado en `src/app/_layout.tsx`):
+    `(tabs)/index` calendario · `(tabs)/clientes` · `dia/[fecha]` lista del día · `boletos`
+    búsqueda · `boleto/nuevo` · `boleto/[id]` detalle · `boleto/editar/[id]` · `cliente/[id]`
+    ficha · `perfil` · `ajustes` · `papelera` · `respaldo` · `avisos` · `bienvenida`.
+  - Piezas base, `src/components/ui.tsx`: `Section`, `SectionTitle`, `Field`, `DateField`,
+    `TimeField`, `Chips`, `FilterChip`, `Button`, `SearchBox`, `InfoRow`, `Info`, `Empty`,
+    `CountPill`. `form-screen.tsx`: `FormScreen` y `FooterBar`.
+  - Navegación: `app-header.tsx` (encabezado con menú) y `tab-bar.tsx` (barra inferior y +).
+  - Con diseño propio: `month-calendar.tsx`, `passenger-card.tsx`, `intro-overlay.tsx`,
+    `ticket-form.tsx`, `payment-list.tsx`, `profile-form.tsx`, y el recordatorio de respaldo
+    dentro de `backup-watcher.tsx`.
+  - Imagen del boleto: `ticket-view.tsx` (blanco y negro, paleta propia a propósito; no sigue
+    el tema de la app).
+  - Estilos: los valores compartidos están en `src/lib/theme.ts` (`colors`, `shadows`,
+    `BRAND_COLORS`, `tint`, `alpha`); el color de acento sale de `useProfile().accent`; el resto
+    es un `StyleSheet` al pie de cada archivo.
+- **Colores fuera de `theme.ts`** (16 distintos en 26 lugares, sin contar el boleto):
+  - `#FFFFFF` ×10: texto e ícono sobre color (hoy igual a `colors.card`; falta un nombre propio).
+  - Aviso informativo azul, solo en `ui.tsx`: `#1D4ED8`, `#1E3A8A`, `#EFF6FF`, `#DBEAFE`.
+  - Texto sobre fondos de aviso: `#92400E` ×2 (naranja) y `#991B1B` (rojo).
+  - Calendario: puntos `#10B981` y `#EF4444` (no son `colors.success` ni `colors.danger`) y
+    `#475569` para el número del día.
+  - `#D5DEE8` (borde de la tarjeta del pasajero); `#F7F8FA` y `#FAFBFC` (casi `colors.soft`).
+  - Fondo de modales: `rgba(15, 41, 66, 0.4)` ×3 y `rgba(0,0,0,0.45)` ×1. Sombras armadas en
+    línea con el color de acento en 4 archivos, y una sombra suelta en el selector de mes.
+  - Fuera del código: `app.json` (`#1E6FD9` pantalla de carga, `#0066FF` notificaciones,
+    `#121212` ícono) y `web/` (`#5B6B7C` y `#F4F7FB` no coinciden con los de la app).
+- **Tipografía:** fuente del sistema en toda la app (`monospace` solo en los valores del
+  boleto). 10 tamaños: 13 (23 usos), 15 (17), 14 (13), 16 (11), 12 (7), 11, 18 y 20 (4 cada
+  uno), 17 y 19 (1 cada uno). Pesos: 700 (35), 600 (14), 800 (12), 500 (8). No hay escala
+  con nombres. Diferencias a resolver: etiqueta de campo 13 en `ui.tsx` y 14 en
+  `profile-form.tsx`; los enlaces "Pagó el total" y "Paga todo el saldo" tienen estilos distintos.
+- **Espaciados y formas:** separaciones más usadas 12, 16, 10, 8, 14 (después 4, 6, 2, 24, 18);
+  margen de pantalla 16; entre tarjetas 12 (10 en Clientes). Radios: 12 (campos y botones), 16
+  (tarjetas), 24 (calendario, barras y hojas), 999 (píldoras), más 10, 14, 18, 20 y 28 sueltos.
+  Alto de botón y de campo 52 (botón chico 40). Íconos Ionicons de 22, 18 y 20.
+- **Piezas repetidas que conviene unificar al rediseñar:** hoja modal inferior (3 versiones:
+  `backup-watcher`, `payment-list`, `respaldo`; radio 24 o 18), tarjeta base (4: `ui.tsx`,
+  `clientes`, `papelera`, `passenger-card`), encabezado "nombre + #número" (2, con grises
+  distintos), contador de Ajustes frente a `CountPill`, y los separadores de lista.
 
 ---
 
