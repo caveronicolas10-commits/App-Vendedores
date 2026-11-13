@@ -15,7 +15,7 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 **Auditoría y limpieza previa al rediseño visual** hecha en la rama `limpieza-base`: primero
 lo de riesgo bajo y después las decisiones del usuario una por una (incluye **quitar el campo
 Nacionalidad**, que es un cambio de regla). Todavía **sin unir a `main`**, sin subir a GitHub
-y sin probar en el celular (hace falta una build nueva). Detalle y pendientes en "Auditoría y
+y sin probar en el celular. Detalle y pendientes en "Auditoría y
 limpieza previa al rediseño", más abajo.
 
 **Al 2026-10-28:** **Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (107) y
@@ -86,7 +86,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    `caveronicolas10-commits.github.io`. Ya entra cualquier cuenta de Google, sin anotarla.
 8. [ ] Juntar lo que reporte el vendedor que prueba el APK 1.0.2.
 9. [ ] Limpieza previa al rediseño: falta la Fase 6 (resumen para el rediseño), probar la rama
-   `limpieza-base` en el celular (hace falta una build nueva), unirla a `main` y subir
+   `limpieza-base` en el celular, unirla a `main` y subir
    `web/privacidad.html` al repo `mis-pasajeros-web`.
 10. [ ] Rediseño visual (lo aplica el usuario después de la limpieza).
 
@@ -492,8 +492,9 @@ muestra logo y nombre del negocio.
     fixtures de pruebas repetidos, y 20 colores escritos fuera de `src/lib/theme.ts`.
 - 🧪 Después de todo: `npm run check` con 109 pruebas, `expo-doctor` 19/20 (lo único que marca
   son 15 parches nuevos de Expo sin aplicar, que no se tocaron).
-- ⏳ **Hace falta una build nueva** antes de usar esta rama en el celular: se quitaron
-  dependencias y cambió `app.json`.
+- ⏳ Para probar en el celular debería servir la build de desarrollo actual (0f470e61): no
+  cambió nada nativo de Android (las dependencias quitadas son solo de web y la configuración
+  nativa generada es idéntica). Si no abre, compilar una build de desarrollo nueva.
 - Falta la **Fase 6** del pedido: resumen de estructura final y lista de valores de diseño a
   centralizar.
 
