@@ -25,10 +25,6 @@ function lib(): NotificationsLib | null {
   }
 }
 
-export function avisosAvailable(): boolean {
-  return lib() !== null;
-}
-
 let ready = false;
 
 /** Canal de Android (hace falta antes de pedir permiso) y cómo se ven con la app abierta. */

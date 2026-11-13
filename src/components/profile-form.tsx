@@ -13,7 +13,7 @@ import { cleanPhone, phoneError } from '@/lib/validate';
 import { Button, Field, Section } from './ui';
 import { FormScreen } from './form-screen';
 
-export const DEFAULT_FOOTER = 'El valor de los equipajes no está incluido en el pasaje.';
+const DEFAULT_FOOTER = 'El valor de los equipajes no está incluido en el pasaje.';
 
 const EMPTY: Profile = {
   business_name: '',

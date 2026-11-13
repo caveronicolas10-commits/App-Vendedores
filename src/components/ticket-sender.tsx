@@ -3,54 +3,43 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import type { Ticket } from '@/db/types';
 import { useProfile } from '@/lib/profile-context';
-import { captureTicket, sendToWhatsApp, shareImage } from '@/lib/share';
+import { captureTicket, sendToWhatsApp } from '@/lib/share';
 import { TicketView, type TicketViewRef } from './ticket-view';
 
-export type SendMode = 'whatsapp' | 'share';
-
-type Job = { ticket: Ticket; mode: SendMode };
-
 /**
- * Envía boletos desde listas donde el boleto no está a la vista: lo dibuja fuera de la
- * pantalla, saca la imagen y la manda. Devuelve `send`, el id del boleto que se está
+ * Envía boletos por WhatsApp desde listas donde el boleto no está a la vista: lo dibuja fuera
+ * de la pantalla, saca la imagen y la manda. Devuelve `send`, el id del boleto que se está
  * enviando y el elemento que hay que poner en la pantalla.
  */
 export function useTicketSender() {
   const { profile } = useProfile();
-  const [job, setJob] = useState<Job | null>(null);
+  const [ticket, setTicket] = useState<Ticket | null>(null);
   const ref = useRef<TicketViewRef>(null);
 
-  const send = (ticket: Ticket, mode: SendMode) => {
-    if (!job) setJob({ ticket, mode });
+  const send = (next: Ticket) => {
+    if (!ticket) setTicket(next);
   };
 
   const onReady = async () => {
-    if (!job || !profile || !ref.current) return;
+    if (!ticket || !profile || !ref.current) return;
     try {
-      const uri = await captureTicket(ref.current, job.ticket, profile);
-      if (job.mode === 'whatsapp') await sendToWhatsApp(uri, job.ticket.phone);
-      else await shareImage(uri);
+      const uri = await captureTicket(ref.current, ticket, profile);
+      await sendToWhatsApp(uri, ticket.phone);
     } catch (e) {
       Alert.alert('No se pudo enviar', String(e));
     } finally {
-      setJob(null);
+      setTicket(null);
     }
   };
 
   const element =
-    job && profile ? (
+    ticket && profile ? (
       <View style={styles.offscreen} pointerEvents="none">
-        <TicketView
-          key={`${job.ticket.id}-${job.mode}`}
-          ref={ref}
-          ticket={job.ticket}
-          profile={profile}
-          onReady={onReady}
-        />
+        <TicketView key={ticket.id} ref={ref} ticket={ticket} profile={profile} onReady={onReady} />
       </View>
     ) : null;
 
-  return { send, sendingId: job?.ticket.id ?? null, element };
+  return { send, sendingId: ticket?.id ?? null, element };
 }
 
 const styles = StyleSheet.create({

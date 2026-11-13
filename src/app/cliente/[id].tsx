@@ -202,7 +202,7 @@ export default function ClienteFicha() {
             ticket={t}
             showDate
             onOpen={() => router.push(`/boleto/${t.id}`)}
-            onWhatsApp={() => sender.send(t, 'whatsapp')}
+            onWhatsApp={() => sender.send(t)}
             sending={sender.sendingId === t.id}
           />
         ))}

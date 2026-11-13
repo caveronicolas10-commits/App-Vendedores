@@ -15,7 +15,7 @@ const MENU: { icon: IconName; label: string; href: Href }[] = [
 ];
 
 /** Encabezado de las pantallas principales: logo y nombre del negocio, búsqueda y menú. */
-export function AppHeader({ showSearch = true }: { showSearch?: boolean }) {
+export function AppHeader() {
   const { profile, accent } = useProfile();
   const insets = useSafeAreaInsets();
   const [menu, setMenu] = useState(false);
@@ -40,15 +40,13 @@ export function AppHeader({ showSearch = true }: { showSearch?: boolean }) {
       </View>
 
       <View style={styles.actions}>
-        {showSearch ? (
-          <Pressable
-            accessibilityLabel="Buscar boletos"
-            onPress={() => router.push('/boletos')}
-            style={styles.iconButton}
-            hitSlop={4}>
-            <Ionicons name="search" size={22} color={colors.muted} />
-          </Pressable>
-        ) : null}
+        <Pressable
+          accessibilityLabel="Buscar boletos"
+          onPress={() => router.push('/boletos')}
+          style={styles.iconButton}
+          hitSlop={4}>
+          <Ionicons name="search" size={22} color={colors.muted} />
+        </Pressable>
         <Pressable
           accessibilityLabel="Más opciones"
           onPress={() => setMenu(true)}

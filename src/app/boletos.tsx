@@ -48,7 +48,7 @@ export default function Boletos() {
             ticket={item}
             showDate
             onOpen={() => router.push(`/boleto/${item.id}`)}
-            onWhatsApp={() => sender.send(item, 'whatsapp')}
+            onWhatsApp={() => sender.send(item)}
             sending={sender.sendingId === item.id}
           />
         )}

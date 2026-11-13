@@ -137,7 +137,7 @@ export default function DiaPasajeros() {
             <PassengerCard
               ticket={item}
               onOpen={() => router.push(`/boleto/${item.id}`)}
-              onWhatsApp={() => sender.send(item, 'whatsapp')}
+              onWhatsApp={() => sender.send(item)}
               sending={sender.sendingId === item.id}
             />
           )}

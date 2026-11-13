@@ -2,7 +2,7 @@ import { fromIsoDate, toIsoDate } from './format';
 
 /** Frecuencias que puede elegir el vendedor para el respaldo automático a Drive. */
 export const DRIVE_FREQUENCIES = [1, 3, 7] as const;
-export const DEFAULT_DRIVE_FREQUENCY = 1;
+const DEFAULT_DRIVE_FREQUENCY = 1;
 /** Respaldos que se guardan en Drive; los más viejos se borran. */
 export const DRIVE_KEEP = 10;
 /** Días sin ningún respaldo para que aparezca el recordatorio. */

@@ -4,7 +4,7 @@ export const TRASH_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Momento a partir del cual un boleto anulado en `voidedAt` se borra. */
-export function trashDeadline(voidedAt: string): Date {
+function trashDeadline(voidedAt: string): Date {
   return new Date(new Date(voidedAt).getTime() + TRASH_DAYS * DAY_MS);
 }
 

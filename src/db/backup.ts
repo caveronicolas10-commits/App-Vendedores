@@ -9,9 +9,9 @@ import { DATA_META_KEYS } from './settings';
  * compartirlo por WhatsApp o mail. Restaurar reemplaza todos los datos del teléfono.
  */
 
-export const BACKUP_APP = 'mis-pasajeros';
+const BACKUP_APP = 'mis-pasajeros';
 /** Versión del formato del archivo (no de la base). Subirla solo si cambia la estructura. */
-export const BACKUP_FORMAT = 1;
+const BACKUP_FORMAT = 1;
 
 /** Orden de inserción: respeta las referencias (clientes → boletos → pagos). */
 const TABLES = ['meta', 'profile', 'clients', 'tickets', 'payments'] as const;
