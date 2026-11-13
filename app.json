@@ -7,9 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "mispasajeros",
     "userInterfaceStyle": "light",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
       "package": "com.mispasajeros.app",
       "adaptiveIcon": {
