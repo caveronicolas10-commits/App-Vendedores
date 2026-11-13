@@ -4,7 +4,6 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppHeader } from '@/components/app-header';
 import { CountPill, Empty, SearchBox } from '@/components/ui';
 import { searchClients } from '@/db/clients';
 import type { Client } from '@/db/types';
@@ -12,6 +11,7 @@ import { formatDni, formatPhone } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { colors, shadows, tint } from '@/lib/theme';
 
+/** Fichas de clientes. Desde el rediseño 2026-11 se abre desde Ajustes (antes era pestaña). */
 export default function Clientes() {
   const db = useSQLiteContext();
   const { accent } = useProfile();
@@ -30,7 +30,6 @@ export default function Clientes() {
 
   return (
     <View style={{ flex: 1 }}>
-      <AppHeader />
       <View style={styles.searchWrap}>
         <SearchBox
           value={query}
@@ -90,7 +89,7 @@ export default function Clientes() {
 }
 
 const styles = StyleSheet.create({
-  searchWrap: { paddingHorizontal: 16, paddingTop: 4, gap: 14 },
+  searchWrap: { paddingHorizontal: 16, paddingTop: 8, gap: 14 },
   title: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titleText: { fontSize: 15, fontWeight: '700', color: colors.text },
   list: { padding: 16, paddingBottom: 24 },
@@ -101,8 +100,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.hairline,
     boxShadow: shadows.card,
   },
   avatar: {

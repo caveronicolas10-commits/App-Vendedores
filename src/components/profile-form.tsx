@@ -8,7 +8,13 @@ import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { saveProfile } from '@/db/profile';
 import type { Profile } from '@/db/types';
 import { useProfile } from '@/lib/profile-context';
-import { BRAND_COLORS, colors, DEFAULT_BRAND_COLOR } from '@/lib/theme';
+import {
+  BRAND_COLOR_NAMES,
+  BRAND_COLORS,
+  brandColorName,
+  colors,
+  DEFAULT_BRAND_COLOR,
+} from '@/lib/theme';
 import { cleanPhone, phoneError } from '@/lib/validate';
 import { Button, Field, Section } from './ui';
 import { FormScreen } from './form-screen';
@@ -156,46 +162,74 @@ export function ProfileForm({
       <Section title="Apariencia del boleto">
         <Text style={styles.label}>Logo</Text>
         <View style={styles.logoRow}>
-          <Pressable onPress={pickLogo} style={styles.logoBox}>
+          <Pressable
+            onPress={pickLogo}
+            style={styles.logoBox}
+            accessibilityRole="button"
+            accessibilityLabel={form.logo ? 'Cambiar logo' : 'Elegir logo'}>
             {form.logo ? (
               <Image source={{ uri: form.logo }} style={styles.logo} />
             ) : (
-              <Ionicons name="image-outline" size={32} color={colors.muted} />
+              <Ionicons name="image-outline" size={28} color={form.primary_color} />
             )}
           </Pressable>
-          <View style={{ flex: 1, gap: 8 }}>
+          <View style={{ flex: 1, gap: 6 }}>
             <Button
               title={form.logo ? 'Cambiar logo' : 'Elegir logo'}
               variant="secondary"
-              icon="images-outline"
+              icon="cloud-upload-outline"
+              size="small"
               onPress={pickLogo}
               color={form.primary_color}
             />
             {form.logo ? (
-              <Button
-                title="Quitar"
-                variant="secondary"
-                icon="trash-outline"
+              <Pressable
                 onPress={() => set('logo', null)}
-                color={colors.muted}
-              />
-            ) : null}
+                hitSlop={8}
+                accessibilityRole="button"
+                style={styles.removeLogo}>
+                <Text style={styles.removeLogoText}>Quitar logo</Text>
+              </Pressable>
+            ) : (
+              <Text style={styles.hintText}>Una imagen de tu teléfono.</Text>
+            )}
           </View>
         </View>
 
-        <Text style={[styles.label, { marginTop: 16 }]}>Color de la app</Text>
-        <View style={styles.swatches}>
-          {BRAND_COLORS.map((c) => (
-            <Pressable
-              key={c}
-              accessibilityLabel={`Color ${c}`}
-              onPress={() => set('primary_color', c)}
-              style={[styles.swatch, { backgroundColor: c }]}>
-              {form.primary_color === c ? (
-                <Ionicons name="checkmark" size={22} color="#FFFFFF" />
-              ) : null}
-            </Pressable>
-          ))}
+        <View style={styles.colorHead}>
+          <Text style={[styles.label, { marginBottom: 0 }]}>Color de la app</Text>
+          <Text style={[styles.colorName, { color: form.primary_color }]}>
+            {brandColorName(form.primary_color)}
+          </Text>
+        </View>
+        <View style={styles.swatches} accessibilityRole="radiogroup">
+          {BRAND_COLORS.map((c, i) => {
+            const selected = form.primary_color === c;
+            return (
+              <Pressable
+                key={c}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                accessibilityLabel={BRAND_COLOR_NAMES[i]}
+                onPress={() => set('primary_color', c)}
+                style={styles.swatchCell}>
+                <View
+                  style={[
+                    styles.swatch,
+                    { backgroundColor: c },
+                    selected && {
+                      outlineColor: c,
+                      outlineWidth: 2,
+                      outlineOffset: 3,
+                      outlineStyle: 'solid',
+                      transform: [{ scale: 1.06 }],
+                    },
+                  ]}>
+                  {selected ? <Ionicons name="checkmark" size={22} color="#FFFFFF" /> : null}
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
 
         <Text style={styles.hintText}>El boleto sale en blanco y negro, como un talonario.</Text>
@@ -239,27 +273,38 @@ export function ProfileForm({
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 8 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginBottom: 8 },
   hintText: { fontSize: 13, color: colors.muted, marginTop: 8 },
-  logoRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  logoRow: { flexDirection: 'row', gap: 14, alignItems: 'center', marginBottom: 18 },
   logoBox: {
-    width: 96,
-    height: 96,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    width: 76,
+    height: 76,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: colors.faint,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: '#FAFBFC',
+    backgroundColor: colors.background,
   },
-  logo: { width: 96, height: 96, resizeMode: 'contain' },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  logo: { width: 76, height: 76, resizeMode: 'cover' },
+  removeLogo: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
+  removeLogoText: { fontSize: 13, fontWeight: '700', color: colors.danger },
+  colorHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: 10,
+  },
+  colorName: { fontSize: 13, fontWeight: '800' },
+  // Cinco por fila, en dos filas.
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
+  swatchCell: { width: '20%', alignItems: 'center', paddingVertical: 2 },
   swatch: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },

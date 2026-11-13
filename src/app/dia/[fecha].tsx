@@ -1,24 +1,61 @@
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PassengerCard } from '@/components/passenger-card';
-import { Button, CountPill, Empty, FilterChip, SearchBox } from '@/components/ui';
+import { DOT_OWING, DOT_PAID } from '@/components/month-calendar';
+import { Button, Empty, FilterChip, SearchBox } from '@/components/ui';
 import { useTicketSender } from '@/components/use-ticket-sender';
-import { listTicketsByDate } from '@/db/tickets';
+import { findAdjacentTripDate, listTicketsByDate } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
 import { copyText } from '@/lib/clipboard';
-import { formatDateLong } from '@/lib/format';
-import { colors } from '@/lib/theme';
-import { dayListText, groupTrips, matchesQuery, payStatus } from '@/lib/trips';
+import { formatDateLong, formatDni, formatMoney, fromIsoDate, toIsoDate } from '@/lib/format';
+import { colors, shadows } from '@/lib/theme';
+import { dayListText, groupTrips, matchesQuery, payStatus, type Trip } from '@/lib/trips';
 
 type Filter = 'all' | 'paid' | 'owing';
 
+/**
+ * Texto arriba de la fecha: "Hoy", "Mañana", "Ayer", "Salidas del día" o, si es de otro año, el
+ * año (el título no lo muestra).
+ */
+function relativeDay(iso: string): string {
+  const today = new Date();
+  const shift = (days: number) =>
+    toIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + days, 12));
+  if (iso === shift(0)) return 'Hoy';
+  if (iso === shift(1)) return 'Mañana';
+  if (iso === shift(-1)) return 'Ayer';
+  return fromIsoDate(iso).getFullYear() === today.getFullYear()
+    ? 'Salidas del día'
+    : `Año ${iso.slice(0, 4)}`;
+}
+
+/**
+ * Lista de pasajeros de un día (rediseño 2026-11). Encabezado propio con la fecha y flechas al
+ * día con pasajeros anterior y siguiente. Cada viaje (hora, origen y destino) va en su bloque,
+ * con una fila por pasajero: asiento, nombre, DNI y estado de pago (saldo en rojo).
+ */
 export default function DiaPasajeros() {
   const db = useSQLiteContext();
+  const insets = useSafeAreaInsets();
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
+  const [adjacent, setAdjacent] = useState<{ prev: string | null; next: string | null }>({
+    prev: null,
+    next: null,
+  });
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [copied, setCopied] = useState(false);
@@ -27,14 +64,23 @@ export default function DiaPasajeros() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      listTicketsByDate(db, fecha).then((rows) => active && setTickets(rows));
+      Promise.all([
+        listTicketsByDate(db, fecha),
+        findAdjacentTripDate(db, fecha, 'prev'),
+        findAdjacentTripDate(db, fecha, 'next'),
+      ]).then(([rows, prev, next]) => {
+        if (!active) return;
+        setTickets(rows);
+        setAdjacent({ prev, next });
+      });
       return () => {
         active = false;
       };
     }, [db, fecha]),
   );
 
-  const title = formatDateLong(fecha).replace(/ de \d{4}$/, '');
+  const long = formatDateLong(fecha).replace(/ de \d{4}$/, '');
+  const title = long.charAt(0).toUpperCase() + long.slice(1);
   const all = tickets ?? [];
   const searched = all.filter((t) => matchesQuery(t, query));
   const paidCount = searched.filter((t) => payStatus(t) === 'paid').length;
@@ -45,8 +91,7 @@ export default function DiaPasajeros() {
         ? payStatus(t) === 'paid'
         : payStatus(t) !== 'paid',
   );
-  // Los de un mismo viaje quedan juntos, sin encabezado: la tarjeta ya muestra trayecto y salida.
-  const rows = groupTrips(visible).flatMap((t) => t.tickets);
+  const trips = groupTrips(visible);
 
   // "Lista del día": copia todos los pasajeros del día, sin importar búsqueda ni filtro.
   const copyList = async () => {
@@ -62,10 +107,45 @@ export default function DiaPasajeros() {
     return () => clearTimeout(t);
   }, [copied]);
 
+  const go = (date: string | null) => date && router.replace(`/dia/${date}`);
+
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: title.charAt(0).toUpperCase() + title.slice(1) }} />
       {sender.element}
+
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <Pressable
+          onPress={() => router.back()}
+          style={styles.roundButton}
+          accessibilityRole="button"
+          accessibilityLabel="Volver al calendario">
+          <Ionicons name="chevron-back" size={22} color={colors.text} />
+        </Pressable>
+        <View style={{ flex: 1, minWidth: 0, paddingLeft: 4 }}>
+          <Text style={styles.overline}>{relativeDay(fecha)}</Text>
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
+        </View>
+        <Pressable
+          onPress={() => go(adjacent.prev)}
+          disabled={!adjacent.prev}
+          style={[styles.arrow, !adjacent.prev && styles.arrowOff]}
+          accessibilityRole="button"
+          accessibilityLabel="Día anterior con pasajeros"
+          accessibilityState={{ disabled: !adjacent.prev }}>
+          <Ionicons name="chevron-back" size={20} color={colors.text} />
+        </Pressable>
+        <Pressable
+          onPress={() => go(adjacent.next)}
+          disabled={!adjacent.next}
+          style={[styles.arrow, !adjacent.next && styles.arrowOff]}
+          accessibilityRole="button"
+          accessibilityLabel="Día siguiente con pasajeros"
+          accessibilityState={{ disabled: !adjacent.next }}>
+          <Ionicons name="chevron-forward" size={20} color={colors.text} />
+        </Pressable>
+      </View>
 
       {tickets !== null && all.length === 0 ? (
         <View style={styles.emptyWrap}>
@@ -81,86 +161,295 @@ export default function DiaPasajeros() {
           />
         </View>
       ) : (
-        <FlatList
-          data={rows}
-          keyExtractor={(t) => String(t.id)}
-          contentContainerStyle={styles.list}
-          keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={
-            <View style={{ gap: 12, marginBottom: 4 }}>
-              <SearchBox
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Buscar por pasajero, DNI o boleto..."
-              />
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.filters}>
-                <FilterChip
-                  label="Todos"
-                  count={searched.length}
-                  selected={filter === 'all'}
-                  onPress={() => setFilter('all')}
+        <>
+          <FlatList
+            data={trips}
+            keyExtractor={(t) => t.key}
+            contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            ListHeaderComponent={
+              <View style={{ gap: 12, marginBottom: 12 }}>
+                <SearchBox
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder="Buscar por pasajero, DNI o boleto..."
                 />
-                <FilterChip
-                  label="Cobrados"
-                  count={paidCount}
-                  selected={filter === 'paid'}
-                  onPress={() => setFilter('paid')}
-                />
-                <FilterChip
-                  label="Con saldo"
-                  count={searched.length - paidCount}
-                  selected={filter === 'owing'}
-                  onPress={() => setFilter('owing')}
-                  tone={{ fg: colors.danger, border: colors.dangerBorder }}
-                />
-              </ScrollView>
-              <Button
-                title={copied ? 'Lista copiada' : 'Lista del día'}
-                icon={copied ? 'checkmark' : 'copy-outline'}
-                variant="soft"
-                disabled={tickets === null}
-                onPress={copyList}
-              />
-              <View style={styles.listTitle}>
-                <Text style={styles.listTitleText}>Lista de pasajeros del día</Text>
-                <CountPill
-                  text={`${visible.length} ${visible.length === 1 ? 'Pasajero' : 'Pasajeros'}`}
-                />
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.filters}>
+                  <FilterChip
+                    label="Todos"
+                    count={searched.length}
+                    selected={filter === 'all'}
+                    onPress={() => setFilter('all')}
+                  />
+                  <FilterChip
+                    label="Cobrados"
+                    count={paidCount}
+                    selected={filter === 'paid'}
+                    onPress={() => setFilter('paid')}
+                    dot={DOT_PAID}
+                  />
+                  <FilterChip
+                    label="Con saldo"
+                    count={searched.length - paidCount}
+                    selected={filter === 'owing'}
+                    onPress={() => setFilter('owing')}
+                    dot={DOT_OWING}
+                  />
+                </ScrollView>
               </View>
-            </View>
-          }
-          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-          renderItem={({ item }) => (
-            <PassengerCard
-              ticket={item}
-              onOpen={() => router.push(`/boleto/${item.id}`)}
-              onWhatsApp={() => sender.send(item)}
-              sending={sender.sendingId === item.id}
+            }
+            ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
+            renderItem={({ item }) => (
+              <TripBlock
+                trip={item}
+                onOpen={(t) => router.push(`/boleto/${t.id}`)}
+                onWhatsApp={(t) => sender.send(t)}
+                sendingId={sender.sendingId}
+              />
+            )}
+            ListEmptyComponent={
+              tickets === null ? undefined : (
+                <Empty icon="search" title="Nadie coincide con la búsqueda o el filtro" />
+              )
+            }
+          />
+          <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
+            <Button
+              title={copied ? 'Lista copiada' : 'Lista del día'}
+              icon={copied ? 'checkmark' : 'copy-outline'}
+              color={colors.dark}
+              disabled={tickets === null}
+              onPress={copyList}
+              style={{ flex: 1 }}
             />
-          )}
-          ListEmptyComponent={
-            tickets === null ? undefined : (
-              <Empty icon="search" title="Nadie coincide con la búsqueda o el filtro" />
-            )
-          }
-        />
+          </View>
+        </>
       )}
     </View>
   );
 }
 
+/** Un viaje del día: encabezado oscuro (hora, trayecto, empresa) y la lista de sus pasajeros. */
+function TripBlock({
+  trip,
+  onOpen,
+  onWhatsApp,
+  sendingId,
+}: {
+  trip: Trip;
+  onOpen: (t: Ticket) => void;
+  onWhatsApp: (t: Ticket) => void;
+  sendingId: number | null | undefined;
+}) {
+  const companies = new Set(trip.tickets.map((t) => t.company.trim().toLowerCase()));
+  const company = companies.size === 1 ? trip.tickets[0].company : null;
+  const n = trip.tickets.length;
+  return (
+    <View>
+      <View style={styles.trip}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.tripTime}>{trip.departure_time} h</Text>
+          <Text style={styles.tripRoute} numberOfLines={1}>
+            {trip.origin} → {trip.destination}
+          </Text>
+        </View>
+        <View style={{ alignItems: 'flex-end', gap: 6 }}>
+          {company ? (
+            <View style={styles.companyPill}>
+              <Text style={styles.companyText} numberOfLines={1}>
+                {company}
+              </Text>
+            </View>
+          ) : null}
+          <Text style={styles.tripCount}>
+            {n} {n === 1 ? 'pasajero' : 'pasajeros'}
+          </Text>
+        </View>
+      </View>
+      <View style={styles.rows}>
+        {trip.tickets.map((t, i) => (
+          <PassengerRow
+            key={t.id}
+            ticket={t}
+            last={i === n - 1}
+            onOpen={() => onOpen(t)}
+            onWhatsApp={() => onWhatsApp(t)}
+            sending={sendingId === t.id}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Fila del pasajero. "Cobrado" en verde; el saldo pendiente siempre en rojo (con seña o sin
+ * pago; la seña se aclara debajo), para no confundirlo con el color de la app.
+ */
+function PassengerRow({
+  ticket: t,
+  last,
+  onOpen,
+  onWhatsApp,
+  sending,
+}: {
+  ticket: Ticket;
+  last: boolean;
+  onOpen: () => void;
+  onWhatsApp: () => void;
+  sending: boolean;
+}) {
+  const status = payStatus(t);
+  const balance = t.price - t.paid;
+  return (
+    <Pressable
+      onPress={onOpen}
+      style={({ pressed }) => [
+        styles.row,
+        !last && styles.rowBorder,
+        pressed && { backgroundColor: colors.soft },
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel={`${t.last_name}, ${t.first_name}. ${
+        status === 'paid' ? 'Cobrado' : `Debe ${formatMoney(balance)}`
+      }. Ver boleto`}>
+      <View style={styles.seat}>
+        <Text style={styles.seatText} numberOfLines={1} adjustsFontSizeToFit>
+          {t.seat || '—'}
+        </Text>
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={styles.name} numberOfLines={1}>
+          {t.last_name}, {t.first_name}
+        </Text>
+        <Text style={styles.dni} numberOfLines={1}>
+          DNI {formatDni(t.dni)}
+        </Text>
+      </View>
+      <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        {status === 'paid' ? (
+          <View style={[styles.status, { backgroundColor: colors.successSoft }]}>
+            <Text style={[styles.statusText, { color: '#14532D' }]}>Cobrado</Text>
+          </View>
+        ) : (
+          <View style={[styles.status, { backgroundColor: colors.dangerSoft }]}>
+            <Text style={[styles.statusText, { color: '#991B1B' }]}>
+              Debe {formatMoney(balance)}
+            </Text>
+          </View>
+        )}
+        {status === 'partial' ? (
+          <Text style={styles.statusNote}>Seña {formatMoney(t.paid)}</Text>
+        ) : null}
+      </View>
+      <Pressable
+        onPress={onWhatsApp}
+        disabled={sending}
+        hitSlop={4}
+        style={styles.whatsapp}
+        accessibilityRole="button"
+        accessibilityLabel={`Enviar boleto por WhatsApp a ${t.first_name} ${t.last_name}`}>
+        {sending ? (
+          <ActivityIndicator size="small" color={colors.success} />
+        ) : (
+          <Ionicons name="logo-whatsapp" size={20} color={colors.success} />
+        )}
+      </Pressable>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  list: { padding: 16, paddingBottom: 32 },
-  filters: { gap: 8 },
-  listTitle: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 4,
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
   },
-  listTitleText: { fontSize: 15, fontWeight: '700', color: colors.text },
+  roundButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arrow: {
+    width: 40,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arrowOff: { opacity: 0.3 },
+  overline: { fontSize: 12, fontWeight: '600', color: colors.muted },
+  title: { fontSize: 20, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
+  list: { paddingHorizontal: 16, paddingBottom: 24 },
+  filters: { gap: 8 },
+  trip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.dark,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  tripTime: { fontSize: 12, fontWeight: '600', color: colors.onDarkMuted },
+  tripRoute: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  companyPill: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    maxWidth: 140,
+  },
+  companyText: { fontSize: 12, fontWeight: '800', color: colors.text },
+  tripCount: { fontSize: 12, fontWeight: '600', color: '#DAD9D3' },
+  rows: {
+    backgroundColor: colors.card,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    paddingHorizontal: 12,
+    boxShadow: shadows.raised,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  seat: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  seatText: { fontSize: 13, fontWeight: '800', color: colors.text },
+  name: { fontSize: 14, fontWeight: '700', color: colors.text },
+  dni: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  status: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5 },
+  statusText: { fontSize: 11, fontWeight: '800' },
+  statusNote: { fontSize: 11, color: colors.muted },
+  whatsapp: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.successSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footer: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    backgroundColor: colors.card,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    flexDirection: 'row',
+  },
   emptyWrap: { flex: 1, padding: 24, justifyContent: 'center' },
 });

@@ -5,15 +5,18 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useProfile } from '@/lib/profile-context';
-import { alpha, colors, shadows, tint } from '@/lib/theme';
+import { colors, shadows } from '@/lib/theme';
 import type { IconName } from './ui';
 
 const TABS: Record<string, { label: string; icon: IconName; iconActive: IconName }> = {
   index: { label: 'Calendario', icon: 'calendar-outline', iconActive: 'calendar' },
-  clientes: { label: 'Clientes', icon: 'person-outline', iconActive: 'person' },
+  caja: { label: 'Caja', icon: 'wallet-outline', iconActive: 'wallet' },
 };
 
-/** Barra inferior blanca con Calendario, Clientes y el (+) central para emitir. */
+/**
+ * Barra inferior blanca: Calendario · (+) Emitir · Caja (rediseño 2026-11; Clientes pasó a
+ * Ajustes). El (+) es redondo, del color del perfil, y sobresale de la barra.
+ */
 export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { accent } = useProfile();
 
@@ -38,13 +41,10 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
         style={styles.tab}>
         <TabIcon
           name={focused ? meta.iconActive : meta.icon}
-          color={focused ? accent : colors.subtle}
+          color={focused ? colors.text : colors.muted}
           focused={focused}
         />
-        <Text style={[styles.label, focused && { color: accent, fontWeight: '700' }]}>
-          {meta.label}
-        </Text>
-        <View style={[styles.dot, focused && { backgroundColor: accent }]} />
+        <Text style={[styles.label, focused && styles.labelActive]}>{meta.label}</Text>
       </Pressable>
     );
   };
@@ -55,7 +55,14 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
     <View style={styles.outer}>
       <View style={[styles.bar, { paddingBottom: 8 + insets.bottom }]}>
         {tab(0)}
-        <View style={styles.fabSpace} />
+        {/* Debajo del (+) va su nombre, alineado con los de las pestañas. */}
+        <Pressable
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          onPress={() => router.push('/boleto/nuevo')}
+          style={styles.fabSpace}>
+          <Text style={[styles.label, styles.labelActive]}>Emitir</Text>
+        </Pressable>
         {tab(1)}
       </View>
       <View style={styles.fabWrap} pointerEvents="box-none">
@@ -64,15 +71,10 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
           onPress={() => router.push('/boleto/nuevo')}
           style={({ pressed }) => [
             styles.fab,
-            {
-              backgroundColor: accent,
-              borderColor: colors.card,
-              outlineColor: tint(accent, 0.85),
-              boxShadow: `0px 10px 25px -4px ${alpha(accent, 0.45)}`,
-            },
+            { backgroundColor: accent, borderColor: colors.card, boxShadow: shadows.fab },
             pressed && { transform: [{ scale: 0.95 }] },
           ]}>
-          <Ionicons name="add" size={32} color="#FFFFFF" />
+          <Ionicons name="add" size={30} color="#FFFFFF" />
         </Pressable>
       </View>
     </View>
@@ -99,34 +101,30 @@ function TabIcon({ name, color, focused }: { name: IconName; color: string; focu
   );
 }
 
-const FAB_OVERHANG = 26;
+const FAB_OVERHANG = 30;
 
 const styles = StyleSheet.create({
   outer: { paddingTop: FAB_OVERHANG, backgroundColor: colors.background },
   bar: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
     backgroundColor: colors.card,
-    paddingTop: 10,
+    paddingTop: 8,
     paddingHorizontal: 24,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
     borderTopWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     boxShadow: shadows.bar,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  label: { fontSize: 11, fontWeight: '500', color: colors.subtle },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
-  fabSpace: { width: 72 },
+  tab: { flex: 1, alignItems: 'center', gap: 4, minHeight: 48, justifyContent: 'flex-end' },
+  label: { fontSize: 11, fontWeight: '600', color: colors.muted },
+  labelActive: { color: colors.text, fontWeight: '800' },
+  fabSpace: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', minHeight: 48 },
   fabWrap: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   fab: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     borderWidth: 4,
-    outlineWidth: 2,
-    outlineStyle: 'solid',
     alignItems: 'center',
     justifyContent: 'center',
   },

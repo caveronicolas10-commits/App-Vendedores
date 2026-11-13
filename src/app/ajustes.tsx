@@ -1,16 +1,32 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Section } from '@/components/ui';
+import { Section, type IconName } from '@/components/ui';
 import { countTrash } from '@/db/tickets';
 import { useProfile } from '@/lib/profile-context';
-import { colors, tint } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 import { TRASH_DAYS } from '@/lib/trash';
 
+/** Iniciales del vendedor para el avatar: "Roland Cavero" -> "RC". */
+function initials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0))
+    .join('')
+    .toUpperCase();
+}
+
+/**
+ * Ajustes (rediseño 2026-11). Se abre con el engranaje del calendario. Desde el rediseño
+ * también reúne Clientes y Todos los boletos (antes pestaña y lupa del encabezado).
+ */
 export default function Ajustes() {
   const db = useSQLiteContext();
   const { profile, accent } = useProfile();
@@ -25,85 +41,171 @@ export default function Ajustes() {
   if (!profile) return null;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16 }}>
-      <Section title="Perfil">
-        <Pressable onPress={() => router.push('/perfil')} style={styles.profile}>
-          <View style={[styles.logo, { backgroundColor: tint(accent, 0.85) }]}>
-            {profile.logo ? (
-              <Image source={{ uri: profile.logo }} style={styles.logoImg} />
-            ) : (
-              <Ionicons name="business-outline" size={26} color={accent} />
-            )}
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.business}>{profile.business_name}</Text>
-            <Text style={styles.meta}>
-              {profile.seller_name} · {profile.phone}
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
+      <View style={[styles.group, { marginBottom: 16 }]}>
+        <Pressable
+          onPress={() => router.push('/perfil')}
+          style={({ pressed }) => [styles.profile, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+          accessibilityLabel={`${profile.seller_name}. Perfil del negocio ${profile.business_name}`}>
+          {profile.logo ? (
+            <Image source={{ uri: profile.logo }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, { backgroundColor: colors.dark }]}>
+              <Text style={styles.avatarText}>{initials(profile.seller_name)}</Text>
+            </View>
+          )}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.seller} numberOfLines={1}>
+              {profile.seller_name}
+            </Text>
+            <Text style={styles.meta} numberOfLines={1}>
+              Perfil del negocio · {profile.business_name}
             </Text>
           </View>
-          <Ionicons name="create-outline" size={22} color={accent} />
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
+        <View style={[styles.item, styles.itemTop]}>
+          <ItemIcon name="phone-portrait-outline" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.itemTitle}>Datos en este teléfono</Text>
+            <Text style={styles.meta}>Funciona sin internet</Text>
+          </View>
+        </View>
+      </View>
+
+      <Section title="Pasajeros">
+        <Item
+          icon="people-outline"
+          title="Clientes"
+          text="Fichas de los pasajeros, por DNI"
+          href="/clientes"
+        />
+        <Item
+          icon="search"
+          title="Todos los boletos"
+          text="Buscar por apellido, DNI o fecha"
+          href="/boletos"
+          last
+        />
       </Section>
 
       <Section title="Datos">
-        <Pressable
-          onPress={() => router.push('/respaldo')}
-          style={[styles.item, styles.itemBorder]}>
-          <Ionicons name="cloud-upload-outline" size={22} color={accent} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.itemTitle}>Respaldo</Text>
-            <Text style={styles.meta}>En Google Drive o en un archivo</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-        </Pressable>
-        <Pressable onPress={() => router.push('/papelera')} style={styles.item}>
-          <Ionicons name="trash-outline" size={22} color={accent} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.itemTitle}>Papelera</Text>
-            <Text style={styles.meta}>Boletos anulados, se borran a los {TRASH_DAYS} días</Text>
-          </View>
-          {trash > 0 ? (
-            <View style={[styles.count, { backgroundColor: tint(accent, 0.9) }]}>
-              <Text style={[styles.countText, { color: accent }]}>{trash}</Text>
-            </View>
-          ) : null}
-          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-        </Pressable>
+        <Item
+          icon="cloud-upload-outline"
+          title="Respaldo"
+          text="En Google Drive o en un archivo"
+          href="/respaldo"
+        />
+        <Item
+          icon="trash-outline"
+          title="Papelera"
+          text={`Boletos anulados, se borran a los ${TRASH_DAYS} días`}
+          href="/papelera"
+          badge={trash > 0 ? trash : undefined}
+          last
+        />
       </Section>
 
       <Section title="Notificaciones">
-        <Pressable onPress={() => router.push('/avisos')} style={styles.item}>
-          <Ionicons name="notifications-outline" size={22} color={accent} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.itemTitle}>Avisos</Text>
-            <Text style={styles.meta}>Resumen del día y saldos de mañana</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-        </Pressable>
+        <Item
+          icon="notifications-outline"
+          title="Avisos"
+          text="Resumen del día y saldos de mañana"
+          href="/avisos"
+          last
+        />
       </Section>
 
-      <Text style={styles.version}>Mis Pasajeros · versión {Constants.expoConfig?.version}</Text>
+      <Text style={styles.version}>
+        <Text style={{ color: accent }}>●</Text> Mis Pasajeros · versión{' '}
+        {Constants.expoConfig?.version}
+      </Text>
     </ScrollView>
   );
 }
 
+function ItemIcon({ name }: { name: IconName }) {
+  return (
+    <View style={styles.icon}>
+      <Ionicons name={name} size={18} color={colors.text} />
+    </View>
+  );
+}
+
+function Item(props: {
+  icon: IconName;
+  title: string;
+  text: string;
+  href: Href;
+  badge?: number;
+  last?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={() => router.push(props.href)}
+      style={({ pressed }) => [
+        styles.item,
+        !props.last && styles.itemBorder,
+        pressed && { opacity: 0.7 },
+      ]}
+      accessibilityRole="button">
+      <ItemIcon name={props.icon} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.itemTitle}>{props.title}</Text>
+        <Text style={styles.meta}>{props.text}</Text>
+      </View>
+      {props.badge !== undefined ? (
+        <View style={styles.count}>
+          <Text style={styles.countText}>{props.badge}</Text>
+        </View>
+      ) : null}
+      <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  logo: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
+  group: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76 },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
+    resizeMode: 'cover',
   },
-  logoImg: { width: 52, height: 52, resizeMode: 'contain' },
-  business: { fontSize: 17, fontWeight: '700', color: colors.text },
-  meta: { fontSize: 14, color: colors.muted, marginTop: 2 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  avatarText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  seller: { fontSize: 16, fontWeight: '800', color: colors.text },
+  meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60 },
+  itemTop: { borderTopWidth: 1, borderTopColor: colors.hairline },
   itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
-  itemTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-  count: { minWidth: 26, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  countText: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  version: { textAlign: 'center', color: colors.muted, fontSize: 13, marginTop: 8 },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  itemTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  count: {
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 6,
+    borderRadius: 12,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { fontSize: 12, fontWeight: '800', color: colors.text },
+  version: {
+    textAlign: 'center',
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
+  },
 });

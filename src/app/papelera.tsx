@@ -13,7 +13,6 @@ import {
   formatDni,
   formatMoney,
   formatTicketNumber,
-  padTicketNumber,
 } from '@/lib/format';
 import { colors, shadows } from '@/lib/theme';
 import { TRASH_DAYS, trashDaysLeft } from '@/lib/trash';
@@ -54,10 +53,14 @@ export default function Papelera() {
       ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
       ListHeaderComponent={
         tickets && tickets.length > 0 ? (
-          <Text style={styles.intro}>
-            Los boletos anulados se pueden restaurar durante {TRASH_DAYS} días. Después se borran
-            definitivamente, con sus pagos. Su número no se vuelve a usar.
-          </Text>
+          <View style={styles.intro}>
+            <Ionicons name="information-circle-outline" size={18} color={colors.muted} />
+            <Text style={styles.introText}>
+              Al anular un boleto, el asiento queda libre y el boleto pasa acá. Se puede restaurar
+              durante {TRASH_DAYS} días; después se borra definitivamente, con sus pagos. Su número
+              no se vuelve a usar.
+            </Text>
+          </View>
         ) : undefined
       }
       renderItem={({ item: t }) => {
@@ -68,31 +71,34 @@ export default function Papelera() {
             onPress={() => router.push(`/boleto/${t.id}`)}
             style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}>
             <View style={styles.head}>
-              <Text style={styles.name} numberOfLines={1}>
-                {t.first_name} {t.last_name}
-              </Text>
-              <Text style={styles.number}>#{padTicketNumber(t.number)}</Text>
-            </View>
-            <Text style={styles.meta}>DNI {formatDni(t.dni)}</Text>
-            <Text style={styles.trip} numberOfLines={1}>
-              {t.origin} → {t.destination} · {formatDateShort(t.departure_date)} {t.departure_time}{' '}
-              h
-            </Text>
-            <Text style={styles.meta}>
-              Total {formatMoney(t.price)} · Pagado {formatMoney(t.paid)}
-            </Text>
-
-            <View style={styles.footer}>
+              <View style={styles.seat}>
+                <Text style={styles.seatText} numberOfLines={1} adjustsFontSizeToFit>
+                  {t.seat || '—'}
+                </Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {t.last_name}, {t.first_name}
+                </Text>
+                <Text style={styles.meta} numberOfLines={1}>
+                  DNI {formatDni(t.dni)} · {formatTicketNumber(t.number)}
+                </Text>
+                <Text style={styles.trip} numberOfLines={1}>
+                  {formatDateShort(t.departure_date)} {t.departure_time} h · {t.origin} →{' '}
+                  {t.destination}
+                </Text>
+              </View>
               <View style={[styles.days, urgent && styles.daysUrgent]}>
-                <Ionicons
-                  name="time-outline"
-                  size={15}
-                  color={urgent ? colors.danger : colors.warning}
-                />
                 <Text style={[styles.daysText, urgent && { color: colors.danger }]}>
                   {left === 1 ? 'Queda 1 día' : `Quedan ${left} días`}
                 </Text>
               </View>
+            </View>
+
+            <View style={styles.footer}>
+              <Text style={styles.meta}>
+                Total {formatMoney(t.price)} · Pagado {formatMoney(t.paid)}
+              </Text>
               <Text style={styles.voidedAt}>
                 Anulado el {formatDateOf(t.voided_at!)}
               </Text>
@@ -101,8 +107,9 @@ export default function Papelera() {
             <Button
               title="Restaurar"
               icon="arrow-undo"
-              variant="soft"
+              variant="secondary"
               size="small"
+              color={colors.text}
               onPress={() => restore(t)}
               loading={restoring === t.id}
               style={{ marginTop: 12 }}
@@ -125,39 +132,57 @@ export default function Papelera() {
 
 const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 32 },
-  intro: { fontSize: 13, color: colors.muted, marginBottom: 14, lineHeight: 19 },
-  card: {
+  intro: {
+    flexDirection: 'row',
+    gap: 10,
     backgroundColor: colors.card,
     borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.hairline,
+    padding: 12,
+    marginBottom: 14,
+  },
+  introText: { flex: 1, fontSize: 12, color: '#4A4A4F', lineHeight: 17 },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: 20,
+    padding: 14,
     boxShadow: shadows.card,
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  name: { fontSize: 16, fontWeight: '700', color: colors.strong, flexShrink: 1 },
-  number: { fontSize: 11, fontWeight: '700', color: colors.subtle },
-  meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  trip: { fontSize: 14, fontWeight: '600', color: colors.strong, marginTop: 6 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  seat: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  seatText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.muted,
+    textDecorationLine: 'line-through',
+  },
+  name: { fontSize: 15, fontWeight: '700', color: colors.text },
+  meta: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  trip: { fontSize: 12, fontWeight: '600', color: '#4A4A4F', marginTop: 2 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 12,
-    paddingTop: 10,
+    gap: 8,
+    marginTop: 10,
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: colors.hairline,
   },
   days: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
     borderRadius: 999,
     backgroundColor: colors.warningSoft,
   },
   daysUrgent: { backgroundColor: colors.dangerSoft },
-  daysText: { fontSize: 13, fontWeight: '700', color: colors.warning },
-  voidedAt: { fontSize: 12, color: colors.subtle },
+  daysText: { fontSize: 11, fontWeight: '800', color: '#B45309' },
+  voidedAt: { fontSize: 12, color: colors.muted },
 });

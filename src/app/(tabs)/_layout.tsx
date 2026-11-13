@@ -13,7 +13,7 @@ export default function TabLayout() {
         animation: 'fade',
       }}>
       <Tabs.Screen name="index" options={{ title: 'Calendario' }} />
-      <Tabs.Screen name="clientes" options={{ title: 'Clientes' }} />
+      <Tabs.Screen name="caja" options={{ title: 'Caja' }} />
     </Tabs>
   );
 }

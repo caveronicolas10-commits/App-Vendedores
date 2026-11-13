@@ -1,16 +1,17 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, Pressable, Text } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { findDniMatch, type PaymentDraft } from '@/db/tickets';
 import { SEX_OPTIONS, type PaymentMethod, type TicketInput } from '@/db/types';
 import { classifyDni, type DniNotice } from '@/lib/dni-check';
 import { formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
+import { colors } from '@/lib/theme';
 import { cleanDni, dniError, lettersError, phoneError, seatError } from '@/lib/validate';
 import { FormScreen } from './form-screen';
 import { METHOD_OPTIONS, PaymentList } from './payment-list';
-import { Button, Chips, DateField, Field, Section, TimeField } from './ui';
+import { Button, Chips, DateField, Field, FieldCell, FieldRow, Section, TimeField } from './ui';
 
 type FormState = Omit<TicketInput, 'price' | 'seat' | 'departure_date' | 'departure_time'> & {
   departure_date: string | null;
@@ -183,36 +184,130 @@ export function TicketForm({
     }
   };
 
+  // Lo que queda debiendo según lo cargado, para el pie (se actualiza mientras se escribe).
+  const priceNow = parseMoney(form.price) ?? 0;
+  const paidNow = isNew ? (parseMoney(payAmount) ?? 0) : payments.reduce((s, p) => s + p.amount, 0);
+  const owing = Math.max(priceNow - paidNow, 0);
+
   return (
     <FormScreen
       footer={
-        <Button
-          title={submitLabel}
-          icon="checkmark"
-          onPress={submit}
-          loading={saving}
-          style={{ flex: 1 }}
-        />
+        <>
+          {priceNow > 0 ? (
+            <View style={styles.owing}>
+              <Text style={styles.owingLabel}>
+                {owing > 0 ? 'Queda debiendo' : 'Pago completo'}
+              </Text>
+              <Text
+                style={[styles.owingAmount, { color: owing > 0 ? colors.danger : colors.success }]}>
+                {formatMoney(owing)}
+              </Text>
+            </View>
+          ) : null}
+          <Button
+            title={submitLabel}
+            icon="checkmark"
+            onPress={submit}
+            loading={saving}
+            style={{ flex: 1 }}
+          />
+        </>
       }>
+      {/* Orden del rediseño 2026-11: Viaje, Pasajero, Pago. Los campos y reglas no cambian. */}
+      <Section title="Viaje">
+        <FieldRow>
+          <FieldCell>
+            <DateField
+              label="Fecha de salida"
+              required
+              value={form.departure_date}
+              onChange={(v) => {
+                set('departure_date', v);
+                checkDni(v);
+              }}
+              error={errors.departure_date}
+            />
+          </FieldCell>
+          <FieldCell>
+            <TimeField
+              label="Hora de salida"
+              required
+              value={form.departure_time}
+              onChange={(v) => set('departure_time', v)}
+              error={errors.departure_time}
+            />
+          </FieldCell>
+        </FieldRow>
+        <FieldRow>
+          <FieldCell>
+            <Field
+              label="Origen"
+              required
+              value={form.origin}
+              onChangeText={(t) => set('origin', t)}
+              error={errors.origin}
+              autoCapitalize="words"
+            />
+          </FieldCell>
+          <FieldCell>
+            <Field
+              label="Destino"
+              required
+              value={form.destination}
+              onChangeText={(t) => set('destination', t)}
+              error={errors.destination}
+              autoCapitalize="words"
+            />
+          </FieldCell>
+        </FieldRow>
+        <FieldRow>
+          <FieldCell>
+            <Field
+              label="Empresa"
+              required
+              value={form.company}
+              onChangeText={(t) => set('company', t)}
+              error={errors.company}
+              autoCapitalize="words"
+            />
+          </FieldCell>
+          <FieldCell>
+            <Field
+              label="Asiento"
+              value={form.seat}
+              onChangeText={(t) => set('seat', t)}
+              error={errors.seat}
+              placeholder="Opcional"
+            />
+          </FieldCell>
+        </FieldRow>
+      </Section>
+
       <Section title="Pasajero">
-        <Field
-          label="Apellido"
-          required
-          value={form.last_name}
-          onChangeText={(t) => set('last_name', t)}
-          onBlur={() => form.dni && checkDni()}
-          error={errors.last_name}
-          autoCapitalize="words"
-        />
-        <Field
-          label="Nombre"
-          required
-          value={form.first_name}
-          onChangeText={(t) => set('first_name', t)}
-          onBlur={() => form.dni && checkDni()}
-          error={errors.first_name}
-          autoCapitalize="words"
-        />
+        <FieldRow>
+          <FieldCell>
+            <Field
+              label="Apellido"
+              required
+              value={form.last_name}
+              onChangeText={(t) => set('last_name', t)}
+              onBlur={() => form.dni && checkDni()}
+              error={errors.last_name}
+              autoCapitalize="words"
+            />
+          </FieldCell>
+          <FieldCell>
+            <Field
+              label="Nombre"
+              required
+              value={form.first_name}
+              onChangeText={(t) => set('first_name', t)}
+              onBlur={() => form.dni && checkDni()}
+              error={errors.first_name}
+              autoCapitalize="words"
+            />
+          </FieldCell>
+        </FieldRow>
         <Field
           label="DNI"
           required
@@ -227,7 +322,7 @@ export function TicketForm({
           autoCapitalize="characters"
         />
         <Field
-          label="Contacto (celular)"
+          label="Celular"
           value={form.phone}
           onChangeText={(t) => set('phone', t)}
           error={errors.phone}
@@ -242,87 +337,43 @@ export function TicketForm({
         />
       </Section>
 
-      <Section title="Viaje">
-        <DateField
-          label="Fecha de salida"
-          required
-          value={form.departure_date}
-          onChange={(v) => {
-            set('departure_date', v);
-            checkDni(v);
-          }}
-          error={errors.departure_date}
-        />
-        <TimeField
-          label="Hora de salida"
-          required
-          value={form.departure_time}
-          onChange={(v) => set('departure_time', v)}
-          error={errors.departure_time}
-        />
-        <Field
-          label="Empresa"
-          required
-          value={form.company}
-          onChangeText={(t) => set('company', t)}
-          error={errors.company}
-          autoCapitalize="words"
-        />
-        <Field
-          label="Origen"
-          required
-          value={form.origin}
-          onChangeText={(t) => set('origin', t)}
-          error={errors.origin}
-          autoCapitalize="words"
-        />
-        <Field
-          label="Destino"
-          required
-          value={form.destination}
-          onChangeText={(t) => set('destination', t)}
-          error={errors.destination}
-          autoCapitalize="words"
-        />
-        <Field
-          label="Asiento"
-          value={form.seat}
-          onChangeText={(t) => set('seat', t)}
-          error={errors.seat}
-          hint="Opcional. Si queda vacío no aparece en el boleto."
-        />
-      </Section>
-
-      <Section title={isNew ? 'Precio' : 'Precio y pagos'}>
-        <Field
-          label="Precio total ($)"
-          required
-          value={form.price}
-          onChangeText={(t) => set('price', moneyInput(t))}
-          error={errors.price}
-          keyboardType="number-pad"
-          placeholder="0"
-        />
+      <Section title={isNew ? 'Pago' : 'Precio y pagos'}>
         {isNew ? (
           <>
-            <Field
-              label="Pagado ahora ($)"
-              value={payAmount}
-              onChangeText={(t) => {
-                setPayAmount(moneyInput(t));
-                setErrors((e) => ({ ...e, payment: null }));
-              }}
-              error={errors.payment}
-              keyboardType="number-pad"
-              placeholder="0"
-              hint="Seña o pago total. Dejalo vacío si todavía no pagó."
-            />
+            <FieldRow>
+              <FieldCell>
+                <Field
+                  label="Precio ($)"
+                  required
+                  value={form.price}
+                  onChangeText={(t) => set('price', moneyInput(t))}
+                  error={errors.price}
+                  keyboardType="number-pad"
+                  placeholder="0"
+                />
+              </FieldCell>
+              <FieldCell>
+                <Field
+                  label="Pagó ahora ($)"
+                  value={payAmount}
+                  onChangeText={(t) => {
+                    setPayAmount(moneyInput(t));
+                    setErrors((e) => ({ ...e, payment: null }));
+                  }}
+                  error={errors.payment}
+                  keyboardType="number-pad"
+                  placeholder="0"
+                />
+              </FieldCell>
+            </FieldRow>
+            <Text style={styles.hint}>Seña o pago total. Dejalo vacío si todavía no pagó.</Text>
             {form.price ? (
               <Pressable
                 onPress={() => setPayAmount(form.price)}
                 hitSlop={8}
-                style={{ marginTop: -6, marginBottom: 12 }}>
-                <Text style={{ color: accent, fontWeight: '700', fontSize: 15 }}>
+                accessibilityRole="button"
+                style={styles.payAll}>
+                <Text style={{ color: accent, fontWeight: '800', fontSize: 15 }}>
                   Pagó el total
                 </Text>
               </Pressable>
@@ -337,14 +388,25 @@ export function TicketForm({
             ) : null}
           </>
         ) : (
-          <PaymentList
-            price={parseMoney(form.price) ?? 0}
-            payments={payments}
-            onChange={(p) => {
-              setPayments(p);
-              setErrors((e) => ({ ...e, price: null }));
-            }}
-          />
+          <>
+            <Field
+              label="Precio total ($)"
+              required
+              value={form.price}
+              onChangeText={(t) => set('price', moneyInput(t))}
+              error={errors.price}
+              keyboardType="number-pad"
+              placeholder="0"
+            />
+            <PaymentList
+              price={parseMoney(form.price) ?? 0}
+              payments={payments}
+              onChange={(p) => {
+                setPayments(p);
+                setErrors((e) => ({ ...e, price: null }));
+              }}
+            />
+          </>
         )}
       </Section>
 
@@ -360,3 +422,11 @@ export function TicketForm({
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  owing: { justifyContent: 'center', paddingRight: 4 },
+  owingLabel: { fontSize: 12, fontWeight: '600', color: colors.muted },
+  owingAmount: { fontSize: 20, fontWeight: '800' },
+  hint: { color: colors.muted, fontSize: 13, marginTop: -6, marginBottom: 10 },
+  payAll: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center', marginBottom: 8 },
+});

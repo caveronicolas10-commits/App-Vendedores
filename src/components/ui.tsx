@@ -18,6 +18,7 @@ import { colors, shadows, tint } from '@/lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
+/** Bloque con título en mayúsculas (con un punto del color del perfil) y tarjeta blanca. */
 export function Section({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
@@ -27,9 +28,25 @@ export function Section({ title, children }: { title?: string; children: ReactNo
   );
 }
 
-/** Título chico en mayúsculas que va arriba de una sección. */
+/** Título chico en mayúsculas, con un punto del color del perfil, arriba de una sección. */
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <Text style={styles.sectionTitle}>{children}</Text>;
+  const { accent } = useProfile();
+  return (
+    <View style={styles.sectionHead}>
+      <View style={[styles.sectionDot, { backgroundColor: accent }]} />
+      <Text style={styles.sectionTitle}>{children}</Text>
+    </View>
+  );
+}
+
+/** Dos (o más) campos en la misma fila, del mismo ancho. */
+export function FieldRow({ children }: { children: ReactNode }) {
+  return <View style={styles.fieldRow}>{children}</View>;
+}
+
+/** Celda de FieldRow: ocupa su parte del ancho. */
+export function FieldCell({ children }: { children: ReactNode }) {
+  return <View style={styles.fieldCell}>{children}</View>;
 }
 
 type FieldProps = TextInputProps & {
@@ -61,7 +78,12 @@ export function Field({
         placeholderTextColor={colors.subtle}
         style={[
           styles.input,
-          focused && { borderColor: accent, borderWidth: 2, paddingHorizontal: 13 },
+          focused && {
+            borderColor: accent,
+            borderWidth: 2,
+            paddingHorizontal: 12,
+            backgroundColor: colors.card,
+          },
           error ? styles.inputError : null,
           style,
         ]}
@@ -196,7 +218,6 @@ export function Chips<T extends string>({
   onChange: (value: T) => void;
   error?: string | null;
 }) {
-  const { accent } = useProfile();
   return (
     <View style={styles.field}>
       {label ? <Label text={label} /> : null}
@@ -207,10 +228,10 @@ export function Chips<T extends string>({
             <Pressable
               key={o.value}
               onPress={() => onChange(o.value)}
-              style={[styles.chip, selected && { backgroundColor: accent, borderColor: accent }]}>
-              <Text style={[styles.chipText, selected && { color: '#FFFFFF', fontWeight: '700' }]}>
-                {o.label}
-              </Text>
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              style={[styles.chip, selected && styles.chipSelected]}>
+              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -220,40 +241,35 @@ export function Chips<T extends string>({
   );
 }
 
-/** Filtro tipo píldora con contador: "Todos (4)". */
+/**
+ * Filtro tipo píldora con punto de color y contador: "● Todos 4". Elegido: fondo oscuro.
+ * `dot`: color del punto (por defecto el del perfil).
+ */
 export function FilterChip({
   label,
   count,
   selected,
   onPress,
-  tone,
+  dot,
 }: {
   label: string;
   count?: number;
   selected: boolean;
   onPress: () => void;
-  /** Color propio del filtro (ej. rojo para "Con saldo"); elegido, se llena con `fg`. */
-  tone?: { fg: string; border: string };
+  dot?: string;
 }) {
   const { accent } = useProfile();
-  const fill = tone?.fg ?? accent;
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        styles.filter,
-        tone && { borderColor: tone.border },
-        selected && { backgroundColor: fill, borderColor: fill },
-      ]}>
-      <Text
-        style={[
-          styles.filterText,
-          tone && { color: tone.fg },
-          selected && { color: '#FFFFFF', fontWeight: '700' },
-        ]}>
-        {label}
-        {count !== undefined ? ` (${count})` : ''}
-      </Text>
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={[styles.filter, selected && styles.filterSelected]}>
+      <View style={[styles.filterDot, { backgroundColor: dot ?? accent }]} />
+      <Text style={[styles.filterText, selected && { color: '#FFFFFF' }]}>{label}</Text>
+      {count !== undefined ? (
+        <Text style={[styles.filterCount, selected && { color: '#FFFFFF' }]}>{count}</Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -389,39 +405,46 @@ export function CountPill({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  section: { marginBottom: 18 },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
+  section: { marginBottom: 16 },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     marginBottom: 8,
     marginLeft: 4,
   },
+  sectionDot: { width: 8, height: 8, borderRadius: 4 },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#5F5F64',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.hairline,
     boxShadow: shadows.card,
   },
+  fieldRow: { flexDirection: 'row', gap: 10 },
+  fieldCell: { flex: 1, minWidth: 0 },
   field: { marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.text, marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginBottom: 6 },
   input: {
-    minHeight: 52,
-    borderWidth: 1.5,
+    minHeight: 48,
+    borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
     fontSize: 16,
+    fontWeight: '600',
     color: colors.strong,
-    backgroundColor: colors.card,
+    backgroundColor: colors.soft,
   },
-  inputError: { borderColor: colors.danger },
-  error: { color: colors.danger, fontSize: 13, marginTop: 4 },
+  inputError: { borderColor: colors.danger, borderWidth: 1.5 },
+  error: { color: colors.danger, fontSize: 13, fontWeight: '600', marginTop: 4 },
   hint: { color: colors.muted, fontSize: 13, marginTop: 4 },
   notice: { flexDirection: 'row', gap: 6, marginTop: 6, padding: 10, borderRadius: 10 },
   noticeWarn: {
@@ -432,53 +455,61 @@ const styles = StyleSheet.create({
   noticeInfo: { backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#DBEAFE' },
   noticeText: { fontSize: 13, flex: 1 },
   pickerButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pickerText: { fontSize: 16, color: colors.strong, flex: 1 },
+  pickerText: { fontSize: 16, fontWeight: '600', color: colors.strong, flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  chipSelected: { borderWidth: 2, borderColor: colors.text, paddingHorizontal: 15 },
+  chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  chipTextSelected: { fontWeight: '800' },
+  filter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 12,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-  chipText: { fontSize: 14, fontWeight: '600', color: colors.muted },
-  filter: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.card,
-  },
-  filterText: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  filterSelected: { backgroundColor: colors.dark, borderColor: colors.dark },
+  filterDot: { width: 8, height: 8, borderRadius: 4 },
+  filterText: { fontSize: 13, fontWeight: '700', color: colors.text },
+  filterCount: { fontSize: 13, fontWeight: '800', color: colors.text },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
     minHeight: 52,
   },
-  buttonSmall: { minHeight: 40, paddingHorizontal: 10 },
-  buttonText: { fontSize: 16, fontWeight: '700' },
-  buttonTextSmall: { fontSize: 14 },
+  buttonSmall: { minHeight: 44, paddingHorizontal: 10, borderRadius: 12 },
+  buttonText: { fontSize: 15, fontWeight: '800' },
+  buttonTextSmall: { fontSize: 13 },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: colors.hairline,
-    boxShadow: shadows.card,
+    borderColor: colors.border,
   },
   searchInput: { flex: 1, fontSize: 15, paddingVertical: 11, color: colors.strong },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, gap: 12 },
-  infoLabel: { color: colors.subtle, fontSize: 14, fontWeight: '500' },
+  infoLabel: { color: colors.muted, fontSize: 14, fontWeight: '500' },
   infoValue: {
     color: colors.strong,
     fontSize: 14,

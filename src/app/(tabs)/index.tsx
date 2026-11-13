@@ -1,16 +1,26 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppHeader } from '@/components/app-header';
-import { MonthCalendar } from '@/components/month-calendar';
+import {
+  CalendarLegend,
+  MonthCalendar,
+  MonthHeader,
+  MonthSummary,
+} from '@/components/month-calendar';
 import { getDaySummaries, type DaySummary } from '@/db/tickets';
 import { addMonths, monthGrid } from '@/lib/calendar';
 import { toIsoDate } from '@/lib/format';
 
+/**
+ * Pantalla principal: calendario de salidas (rediseño 2026-11). El encabezado es el del diseño:
+ * mes con flechas y engranaje de Ajustes. La búsqueda de boletos y los Clientes están en Ajustes.
+ */
 export default function Calendario() {
   const db = useSQLiteContext();
+  const insets = useSafeAreaInsets();
   const [today, setToday] = useState(() => toIsoDate(new Date()));
   const [view, setView] = useState(() => {
     const now = new Date();
@@ -35,20 +45,37 @@ export default function Calendario() {
     }, [db, view]),
   );
 
+  const move = useCallback(
+    (delta: number) => setView((v) => addMonths(v.year, v.month, delta)),
+    [],
+  );
+
   return (
-    <View style={{ flex: 1 }}>
-      <AppHeader />
-      <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: 12 }}>
-        <MonthCalendar
-          year={view.year}
-          month={view.month}
-          today={today}
-          days={days}
-          onChangeMonth={(year, month) => setView({ year, month })}
-          onMove={(delta) => setView((v) => addMonths(v.year, v.month, delta))}
-          onSelectDay={(iso) => router.push(`/dia/${iso}`)}
-        />
-      </View>
-    </View>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{
+        paddingTop: insets.top + 12,
+        paddingHorizontal: 12,
+        paddingBottom: 16,
+        gap: 12,
+      }}>
+      <MonthHeader
+        year={view.year}
+        month={view.month}
+        today={today}
+        onChangeMonth={(year, month) => setView({ year, month })}
+        onMove={move}
+      />
+      <MonthCalendar
+        year={view.year}
+        month={view.month}
+        today={today}
+        days={days}
+        onMove={move}
+        onSelectDay={(iso) => router.push(`/dia/${iso}`)}
+      />
+      <CalendarLegend />
+      <MonthSummary year={view.year} month={view.month} days={days} />
+    </ScrollView>
   );
 }

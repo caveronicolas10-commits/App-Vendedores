@@ -58,7 +58,9 @@ function AppStack({ hasProfile }: { hasProfile: boolean }) {
       {/* Sin perfil cargado solo se puede ver la bienvenida. */}
       <Stack.Protected guard={hasProfile}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="dia/[fecha]" options={{ title: 'Pasajeros del día' }} />
+        {/* La lista del día dibuja su propio encabezado (fecha y flechas, como el diseño). */}
+        <Stack.Screen name="dia/[fecha]" options={{ headerShown: false }} />
+        <Stack.Screen name="clientes" options={{ title: 'Clientes' }} />
         <Stack.Screen name="boletos" options={{ title: 'Todos los boletos' }} />
         <Stack.Screen name="boleto/nuevo" options={{ title: 'Nuevo boleto' }} />
         <Stack.Screen name="boleto/[id]" options={{ title: 'Boleto' }} />

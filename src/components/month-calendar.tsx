@@ -1,40 +1,123 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { DaySummary } from '@/db/tickets';
-import { MONTHS, WEEKDAYS, monthGrid, monthLabel } from '@/lib/calendar';
+import { MONTHS, monthGrid, monthLabel } from '@/lib/calendar';
 import { useProfile } from '@/lib/profile-context';
-import { alpha, colors, shadows, tint } from '@/lib/theme';
+import { colors, shadows } from '@/lib/theme';
+
+// Saldo en rojo (no naranja): el naranja se confundía con el color de la app.
+export const DOT_PAID = '#10B981';
+export const DOT_OWING = '#EF4444';
+
+/** Días de la semana del encabezado del calendario (lunes a domingo). */
+const WEEKDAY_NAMES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+
+const monthKey = (year: number, month: number) => `${year}-${String(month + 1).padStart(2, '0')}`;
+
+/**
+ * Encabezado de la pantalla principal (rediseño 2026-11): "Salidas" + mes grande (tocarlo abre
+ * el selector de mes y año), botón "Hoy" si se está viendo otro mes, flechas y engranaje que
+ * lleva a Ajustes.
+ */
+export function MonthHeader({
+  year,
+  month,
+  today,
+  onChangeMonth,
+  onMove,
+}: {
+  year: number;
+  month: number;
+  today: string;
+  onChangeMonth: (year: number, month: number) => void;
+  onMove: (delta: number) => void;
+}) {
+  const { accent } = useProfile();
+  const [picker, setPicker] = useState(false);
+  const isCurrentMonth = today.startsWith(monthKey(year, month));
+
+  return (
+    <View style={styles.header}>
+      <Pressable
+        onPress={() => setPicker(true)}
+        style={styles.titleButton}
+        accessibilityRole="button"
+        accessibilityLabel={`${monthLabel(year, month)}. Elegir otro mes`}>
+        <Text style={styles.overline}>Salidas</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={1}>
+            {monthLabel(year, month)}
+          </Text>
+          <Ionicons name="chevron-down" size={18} color={colors.muted} />
+        </View>
+      </Pressable>
+
+      {!isCurrentMonth ? (
+        <Pressable
+          onPress={() => onChangeMonth(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1)}
+          style={[styles.todayPill, { borderColor: accent }]}
+          accessibilityRole="button"
+          accessibilityLabel="Volver al mes actual">
+          <Text style={[styles.todayText, { color: accent }]}>Hoy</Text>
+        </Pressable>
+      ) : null}
+      <Pressable
+        onPress={() => onMove(-1)}
+        style={styles.roundButton}
+        accessibilityRole="button"
+        accessibilityLabel="Mes anterior">
+        <Ionicons name="chevron-back" size={20} color={colors.text} />
+      </Pressable>
+      <Pressable
+        onPress={() => onMove(1)}
+        style={styles.roundButton}
+        accessibilityRole="button"
+        accessibilityLabel="Mes siguiente">
+        <Ionicons name="chevron-forward" size={20} color={colors.text} />
+      </Pressable>
+      <Pressable
+        onPress={() => router.push('/ajustes')}
+        style={[styles.roundButton, styles.darkButton]}
+        accessibilityRole="button"
+        accessibilityLabel="Ajustes y respaldo">
+        <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
+      </Pressable>
+
+      <MonthPicker
+        visible={picker}
+        year={year}
+        month={month}
+        onClose={() => setPicker(false)}
+        onPick={(y, m) => {
+          setPicker(false);
+          onChangeMonth(y, m);
+        }}
+      />
+    </View>
+  );
+}
 
 type Props = {
   year: number;
   month: number;
   today: string;
   days: Map<string, DaySummary>;
-  onChangeMonth: (year: number, month: number) => void;
   onMove: (delta: number) => void;
   onSelectDay: (iso: string) => void;
 };
 
-// Saldo en rojo (no naranja): el naranja se confundía con el color de la app.
-const DOT_PAID = '#10B981';
-const DOT_OWING = '#EF4444';
-
-/** Calendario mensual: puntos verdes (pagados) y rojos (saldos por cobrar) por día. */
-export function MonthCalendar({
-  year,
-  month,
-  today,
-  days,
-  onChangeMonth,
-  onMove,
-  onSelectDay,
-}: Props) {
+/**
+ * Calendario mensual (lunes a domingo). Cada día con pasajeros muestra una etiqueta con la
+ * cantidad (ícono de persona, para no confundirla con el número del día) y puntos: verde =
+ * hay pagados, rojo = hay saldos por cobrar. Los días pasados van en gris (con punto rojo si
+ * quedó saldo). Hoy lleva un borde del color del perfil.
+ */
+export function MonthCalendar({ year, month, today, days, onMove, onSelectDay }: Props) {
   const { accent } = useProfile();
-  const [picker, setPicker] = useState(false);
   const weeks = useMemo(() => monthGrid(year, month), [year, month]);
-  const isCurrentMonth = today.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`);
 
   // Deslizar a los costados cambia de mes.
   const pan = useMemo(
@@ -52,42 +135,9 @@ export function MonthCalendar({
 
   return (
     <View style={styles.card}>
-      <View style={styles.header}>
-        <Pressable onPress={() => setPicker(true)} style={styles.titleButton} hitSlop={6}>
-          <Text style={styles.title}>{monthLabel(year, month)}</Text>
-          <Ionicons name="chevron-down" size={20} color={accent} />
-        </Pressable>
-        <View style={styles.nav}>
-          {!isCurrentMonth ? (
-            <Pressable
-              onPress={() =>
-                onChangeMonth(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1)
-              }
-              style={[
-                styles.todayPill,
-                { backgroundColor: tint(accent, 0.92), borderColor: tint(accent, 0.8) },
-              ]}>
-              <Text style={[styles.todayText, { color: accent }]}>Hoy</Text>
-            </Pressable>
-          ) : null}
-          <Pressable
-            onPress={() => onMove(-1)}
-            style={styles.navButton}
-            accessibilityLabel="Mes anterior">
-            <Ionicons name="chevron-back" size={20} color={colors.muted} />
-          </Pressable>
-          <Pressable
-            onPress={() => onMove(1)}
-            style={styles.navButton}
-            accessibilityLabel="Mes siguiente">
-            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-          </Pressable>
-        </View>
-      </View>
-
       <View style={styles.weekdays}>
-        {WEEKDAYS.map((d, i) => (
-          <Text key={i} style={styles.weekday}>
+        {WEEKDAY_NAMES.map((d) => (
+          <Text key={d} style={styles.weekday}>
             {d}
           </Text>
         ))}
@@ -98,60 +148,54 @@ export function MonthCalendar({
           <View key={week[0].iso} style={styles.week}>
             {week.map((d) => {
               const info = days.get(d.iso);
+              const hasPassengers = !!info && info.passengers > 0;
               const isToday = d.iso === today;
               const past = d.iso < today;
               const dots: string[] = [];
               if (info) {
-                if (past) {
-                  // Lo ya viajado: gris, salvo que quede plata por cobrar.
-                  if (info.owing > 0) dots.push(DOT_OWING);
-                  else dots.push(colors.faint);
-                } else {
-                  if (info.paid > 0) dots.push(DOT_PAID);
-                  if (info.owing > 0) dots.push(DOT_OWING);
-                }
+                if (!past && info.paid > 0) dots.push(DOT_PAID);
+                if (info.owing > 0) dots.push(DOT_OWING);
               }
-              const numberColor = !d.inMonth
-                ? colors.faint
-                : past
-                  ? colors.subtle
-                  : info
-                    ? colors.strong
-                    : '#475569';
+              const label = hasPassengers
+                ? `${d.day}, ${info.passengers} ${info.passengers === 1 ? 'pasajero' : 'pasajeros'}` +
+                  (info.owing > 0 ? `, ${info.owing} con saldo` : '')
+                : String(d.day);
               return (
                 <Pressable
                   key={d.iso}
                   onPress={() => onSelectDay(d.iso)}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
                   style={({ pressed }) => [
                     styles.day,
-                    pressed && { backgroundColor: colors.soft },
+                    hasPassengers && (past ? styles.dayPast : styles.dayTrip),
+                    isToday && { borderColor: accent, borderWidth: 2 },
+                    pressed && { opacity: 0.6 },
                   ]}>
-                  {isToday ? (
+                  <Text
+                    style={[
+                      styles.number,
+                      !d.inMonth
+                        ? { color: colors.faint }
+                        : past
+                          ? { color: colors.muted }
+                          : { color: colors.text },
+                      hasPassengers && styles.numberStrong,
+                    ]}>
+                    {d.day}
+                  </Text>
+                  {hasPassengers ? (
                     <View
-                      style={[
-                        styles.todayCircle,
-                        {
-                          backgroundColor: accent,
-                          outlineColor: tint(accent, 0.75),
-                          boxShadow: `0px 4px 10px 0px ${alpha(accent, 0.3)}`,
-                        },
-                      ]}>
-                      <Text style={styles.todayNumber}>{d.day}</Text>
+                      style={[styles.count, past ? styles.countPast : { backgroundColor: accent }]}>
+                      <Ionicons name="person" size={9} color={past ? '#3D3D42' : '#FFFFFF'} />
+                      <Text style={[styles.countText, past && { color: '#3D3D42' }]}>
+                        {info.passengers}
+                      </Text>
                     </View>
-                  ) : (
-                    <Text
-                      style={[
-                        styles.number,
-                        { color: numberColor },
-                        info && !past && { fontWeight: '700' },
-                      ]}>
-                      {d.day}
-                    </Text>
-                  )}
-                  {/* Hoy también lleva sus puntos debajo del círculo, con sus colores. */}
-                  <View style={[styles.dots, isToday && styles.todayDots]}>
-                    {dots.map((c, i) => (
-                      <View key={i} style={[styles.dot, { backgroundColor: c }]} />
+                  ) : null}
+                  <View style={styles.dots}>
+                    {dots.map((c) => (
+                      <View key={c} style={[styles.dot, { backgroundColor: c }]} />
                     ))}
                   </View>
                 </Pressable>
@@ -160,22 +204,23 @@ export function MonthCalendar({
           </View>
         ))}
       </View>
+    </View>
+  );
+}
 
-      <View style={styles.legend}>
-        <Legend color={DOT_PAID} text="Pagados" />
-        <Legend color={DOT_OWING} text="Saldos por cobrar" />
+/** Referencias debajo del calendario. */
+export function CalendarLegend() {
+  const { accent } = useProfile();
+  return (
+    <View style={styles.legend}>
+      <View style={styles.legendItem}>
+        <View style={[styles.count, styles.legendCount, { backgroundColor: accent }]}>
+          <Ionicons name="person" size={8} color="#FFFFFF" />
+        </View>
+        <Text style={styles.legendText}>Pasajeros</Text>
       </View>
-
-      <MonthPicker
-        visible={picker}
-        year={year}
-        month={month}
-        onClose={() => setPicker(false)}
-        onPick={(y, m) => {
-          setPicker(false);
-          onChangeMonth(y, m);
-        }}
-      />
+      <Legend color={DOT_PAID} text="Pagados" />
+      <Legend color={DOT_OWING} text="Saldos por cobrar" />
     </View>
   );
 }
@@ -185,6 +230,44 @@ function Legend({ color, text }: { color: string; text: string }) {
     <View style={styles.legendItem}>
       <View style={[styles.legendDot, { backgroundColor: color }]} />
       <Text style={styles.legendText}>{text}</Text>
+    </View>
+  );
+}
+
+/** Resumen del mes visible (tarjeta oscura): días con viajes, pasajeros y días con saldo. */
+export function MonthSummary({
+  year,
+  month,
+  days,
+}: {
+  year: number;
+  month: number;
+  days: Map<string, DaySummary>;
+}) {
+  const key = monthKey(year, month);
+  let tripDays = 0;
+  let passengers = 0;
+  let owingDays = 0;
+  for (const d of days.values()) {
+    if (!d.date.startsWith(key) || d.passengers === 0) continue;
+    tripDays++;
+    passengers += d.passengers;
+    if (d.owing > 0) owingDays++;
+  }
+  return (
+    <View style={styles.summary} accessible accessibilityRole="summary">
+      <Stat value={tripDays} label="Días con viajes" />
+      <Stat value={passengers} label="Pasajeros del mes" />
+      <Stat value={owingDays} label="Días con saldo" />
+    </View>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
 }
@@ -208,11 +291,17 @@ function MonthPicker(props: {
       <Pressable style={styles.backdrop} onPress={props.onClose}>
         <Pressable style={styles.picker}>
           <View style={styles.pickerHeader}>
-            <Pressable onPress={() => setYear(year - 1)} style={styles.navButton}>
+            <Pressable
+              onPress={() => setYear(year - 1)}
+              style={styles.roundButton}
+              accessibilityLabel="Año anterior">
               <Ionicons name="chevron-back" size={22} color={colors.text} />
             </Pressable>
             <Text style={styles.pickerYear}>{year}</Text>
-            <Pressable onPress={() => setYear(year + 1)} style={styles.navButton}>
+            <Pressable
+              onPress={() => setYear(year + 1)}
+              style={styles.roundButton}
+              accessibilityLabel="Año siguiente">
               <Ionicons name="chevron-forward" size={22} color={colors.text} />
             </Pressable>
           </View>
@@ -239,84 +328,103 @@ function MonthPicker(props: {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderRadius: 24,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    boxShadow: shadows.soft,
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  titleButton: { flex: 1, minWidth: 0 },
+  overline: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  title: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: colors.text,
+    letterSpacing: -0.5,
+    flexShrink: 1,
   },
-  header: {
-    flexDirection: 'row',
+  roundButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  darkButton: { backgroundColor: colors.dark },
+  todayPill: {
+    minHeight: 32,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    backgroundColor: colors.card,
+  },
+  todayText: { fontSize: 13, fontWeight: '800' },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: 22,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    boxShadow: shadows.card,
+  },
+  weekdays: { flexDirection: 'row', paddingBottom: 8 },
+  weekday: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.muted,
+  },
+  grid: { gap: 4 },
+  week: { flexDirection: 'row', gap: 4 },
+  day: {
+    flex: 1,
+    height: 60,
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingBottom: 10,
-    marginBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.hairline,
-  },
-  titleButton: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontSize: 19, fontWeight: '700', color: colors.strong, letterSpacing: -0.3 },
-  nav: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  navButton: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 18,
-  },
-  todayPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
-    marginRight: 4,
-  },
-  todayText: { fontSize: 12, fontWeight: '700' },
-  weekdays: {
-    flexDirection: 'row',
-    backgroundColor: colors.soft,
+    paddingTop: 5,
+    paddingBottom: 6,
     borderRadius: 12,
-    paddingVertical: 6,
-    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
-  weekday: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: colors.subtle },
-  grid: { flex: 1 },
-  week: { flex: 1, flexDirection: 'row' },
-  day: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 16, margin: 2 },
-  number: { fontSize: 15, fontWeight: '500' },
-  dots: { flexDirection: 'row', gap: 3, height: 6, marginTop: 4 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  // Más separación: el círculo de hoy tiene un contorno de 4 px por fuera.
-  todayDots: { marginTop: 7 },
-  todayCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+  dayTrip: { backgroundColor: colors.soft, borderColor: colors.border },
+  dayPast: { backgroundColor: colors.sunken, borderColor: colors.sunken },
+  number: { fontSize: 14, fontWeight: '600' },
+  numberStrong: { fontWeight: '800' },
+  count: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    outlineWidth: 2,
-    outlineStyle: 'solid',
-    outlineOffset: 2,
+    gap: 2,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 6,
   },
-  todayNumber: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  countPast: { backgroundColor: '#DAD8CF' },
+  countText: { fontSize: 11, fontWeight: '800', color: '#FFFFFF' },
+  dots: { flexDirection: 'row', gap: 3, height: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
   legend: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 18,
-    paddingTop: 12,
-    marginTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: colors.hairline,
+    flexWrap: 'wrap',
+    gap: 14,
+    paddingHorizontal: 4,
+    marginTop: 12,
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendCount: { height: 16, paddingHorizontal: 4, borderRadius: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12, fontWeight: '500', color: colors.muted },
+  legendText: { fontSize: 12, fontWeight: '600', color: '#4A4A4F' },
+  summary: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 14,
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: colors.dark,
+  },
+  statValue: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
+  statLabel: { fontSize: 11, fontWeight: '600', color: colors.onDarkMuted },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 41, 66, 0.4)',
+    backgroundColor: 'rgba(23, 23, 26, 0.4)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -327,7 +435,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     padding: 16,
-    boxShadow: '0px 12px 32px 0px rgba(15, 41, 66, 0.16)',
+    boxShadow: '0px 12px 32px 0px rgba(23, 23, 26, 0.16)',
   },
   pickerHeader: {
     flexDirection: 'row',
