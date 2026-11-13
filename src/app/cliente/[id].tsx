@@ -14,10 +14,7 @@ import { formatDni, formatPhone } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { dniError, lettersError, phoneError } from '@/lib/validate';
 
-type Draft = Pick<
-  Client,
-  'last_name' | 'first_name' | 'dni' | 'phone' | 'nationality' | 'sex' | 'notes'
->;
+type Draft = Pick<Client, 'last_name' | 'first_name' | 'dni' | 'phone' | 'sex' | 'notes'>;
 
 export default function ClienteFicha() {
   const db = useSQLiteContext();
@@ -53,7 +50,7 @@ export default function ClienteFicha() {
     const next = {
       last_name: draft.last_name.trim() ? lettersError(draft.last_name) : 'Ingresá el apellido',
       first_name: draft.first_name.trim() ? lettersError(draft.first_name) : 'Ingresá el nombre',
-      dni: dniError(draft.dni, draft.nationality),
+      dni: dniError(draft.dni),
       phone: phoneError(draft.phone, false),
     };
     setErrors(next);
@@ -128,12 +125,6 @@ export default function ClienteFicha() {
               error={errors.phone}
               keyboardType="phone-pad"
             />
-            <Field
-              label="Nacionalidad"
-              value={draft.nationality}
-              onChangeText={(t) => set('nationality', t)}
-              autoCapitalize="words"
-            />
             <Chips
               label="Sexo"
               options={SEX_OPTIONS}
@@ -166,7 +157,6 @@ export default function ClienteFicha() {
         <InfoRow label="Nombre" value={client.first_name} />
         <InfoRow label="DNI" value={formatDni(client.dni)} />
         <InfoRow label="Contacto" value={client.phone ? formatPhone(client.phone) : '—'} />
-        <InfoRow label="Nacionalidad" value={client.nationality || '—'} />
         <InfoRow label="Sexo" value={client.sex ? SEX_LABELS[client.sex] : '—'} />
         {client.notes ? <InfoRow label="Notas" value={client.notes} /> : null}
         <View style={{ marginTop: 10 }}>
@@ -180,7 +170,6 @@ export default function ClienteFicha() {
                 first_name: client.first_name,
                 dni: client.dni,
                 phone: client.phone,
-                nationality: client.nationality,
                 sex: client.sex,
                 notes: client.notes,
               })

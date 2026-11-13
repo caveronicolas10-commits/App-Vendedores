@@ -42,7 +42,6 @@ export type Passenger = {
   first_name: string;
   dni: string;
   phone: string;
-  nationality: string;
   sex: Sex;
 };
 

@@ -99,16 +99,15 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   - Sello verde **PAGADO** con saldo 0. Firmas "pasajero" y del negocio. Texto final entre
     comillas al pie.
   - **Sin QR** y **sin fecha de regreso** (decisión del usuario).
-  - No salen en la imagen (se siguen guardando): contacto, nacionalidad, sexo, alias de cobro.
+  - No salen en la imagen (se siguen guardando): contacto, sexo, alias de cobro.
 
 ### Campos y validaciones
 
 | Campo | Obligatorio | Regla |
 |---|---|---|
 | Apellido, Nombre | Sí | Solo letras (tildes, ñ, espacio, `'`, `.`, `-`). Sin números ni símbolos. |
-| DNI | Sí | Se guardan sin puntos. Nacionalidad argentina (o vacía): 7 u 8 números. Otra nacionalidad: 5 a 15 letras o números. |
+| DNI | Sí | Se guarda sin puntos. **5 a 15 letras o números**, la misma regla para cualquier documento (DNI, cédula, pasaporte). |
 | Contacto (celular) | No | Si se carga: 8 a 15 números. |
-| Nacionalidad | No | Texto libre, sugerida "Argentina". |
 | Sexo | Sí | Femenino / Masculino / X. |
 | Fecha y hora de salida | Sí | Selector nativo; hora en formato 24 h. |
 | Empresa | Sí | Texto libre. |
@@ -118,6 +117,15 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 | Observaciones | No | Texto libre. |
 
 Las reglas de formato se marcan en rojo mientras se escribe y no dejan guardar.
+
+**Sin campo Nacionalidad** (decisión del usuario, 2026-11-13): se quitó del formulario de boleto
+y de la ficha del cliente. Antes decidía la regla del DNI (argentino: 7 u 8 números; otra
+nacionalidad: 5 a 15 letras o números); ahora hay una sola regla para todos. Consecuencias:
+- Ya no se avisa si a un DNI argentino le falta o le sobra un número (uno de 6 cifras pasa).
+- El campo DNI abre el teclado de letras (antes, numérico con nacionalidad argentina).
+- Las columnas `nationality` de `tickets` y `clients` siguen en la base (migración 1, ya
+  publicada) sin uso: lo cargado con versiones anteriores se conserva y viaja en el respaldo,
+  pero no se muestra ni se edita.
 
 ### Aviso de DNI repetido
 

@@ -60,16 +60,23 @@ describe('formatos', () => {
 });
 
 describe('validaciones', () => {
-  it('DNI argentino: 7 u 8 números, acepta puntos', () => {
-    assert.equal(v.dniError('30.123.456', 'Argentina'), null);
-    assert.equal(v.dniError('1234567', 'argentina'), null);
-    assert.notEqual(v.dniError('123', 'Argentina'), null);
-    assert.notEqual(v.dniError('', 'Argentina'), null);
+  it('documento: 5 a 15 letras o números, acepta puntos', () => {
+    assert.equal(v.dniError('30.123.456'), null);
+    assert.equal(v.dniError('1234567'), null);
+    assert.notEqual(v.dniError('123'), null);
+    assert.notEqual(v.dniError(''), null);
   });
 
-  it('documento extranjero: 5 a 15 letras o números', () => {
-    assert.equal(v.dniError('AB12345', 'Paraguaya'), null);
-    assert.notEqual(v.dniError('AB1', 'Paraguaya'), null);
+  it('documento: la misma regla para DNI, cédulas y pasaportes de cualquier país', () => {
+    assert.equal(v.dniError('AB12345'), null);
+    assert.equal(v.dniError('ab 123-456'), null);
+    assert.equal(v.dniError('123456'), null); // cédula de 6 cifras
+    assert.equal(v.dniError('12345'), null);
+    assert.equal(v.dniError('123456789012345'), null);
+    assert.notEqual(v.dniError('AB1'), null);
+    assert.notEqual(v.dniError('1234'), null);
+    assert.notEqual(v.dniError('1234567890123456'), null);
+    assert.notEqual(v.dniError('AB#12345'), null);
   });
 
   it('celular: 8 a 15 números, opcional en el boleto', () => {

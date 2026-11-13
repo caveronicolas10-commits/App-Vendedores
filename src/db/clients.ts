@@ -5,7 +5,7 @@ import { cleanDni, cleanPhone } from '@/lib/validate';
 import type { Client, Passenger } from './types';
 
 const CLIENT_COLUMNS = `
-  c.id, c.dni, c.last_name, c.first_name, c.phone, c.nationality, c.sex, c.notes,
+  c.id, c.dni, c.last_name, c.first_name, c.phone, c.sex, c.notes,
   c.created_at, c.updated_at,
   (SELECT COUNT(*) FROM tickets t WHERE t.client_id = c.id AND t.voided_at IS NULL) AS ticket_count`;
 
@@ -49,14 +49,13 @@ export async function updateClient(
 ) {
   await db.runAsync(
     `UPDATE clients SET dni = ?, last_name = ?, first_name = ?, last_name_norm = ?, phone = ?,
-                        nationality = ?, sex = ?, notes = ?, updated_at = ?
+                        sex = ?, notes = ?, updated_at = ?
       WHERE id = ?`,
     cleanDni(c.dni),
     c.last_name.trim(),
     c.first_name.trim(),
     normalize(c.last_name),
     cleanPhone(c.phone),
-    c.nationality.trim(),
     c.sex,
     c.notes.trim(),
     nowIso(),

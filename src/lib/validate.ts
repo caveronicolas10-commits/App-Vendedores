@@ -6,16 +6,13 @@ export function cleanDni(text: string): string {
 }
 
 /**
- * DNI argentino: 7 u 8 dígitos. Para otras nacionalidades se acepta un documento
- * o pasaporte de 5 a 15 letras y números.
+ * Documento del pasajero (DNI, cédula o pasaporte, de cualquier país): 5 a 15 letras o
+ * números. Los puntos, espacios y guiones no cuentan.
  */
-export function dniError(text: string, nationality: string): string | null {
+export function dniError(text: string): string | null {
   const dni = cleanDni(text);
   if (!dni) return 'Ingresá el DNI';
-  const isArgentina = /^argentin/i.test(nationality.trim()) || nationality.trim() === '';
-  if (isArgentina) {
-    if (!/^\d{7,8}$/.test(dni)) return 'El DNI debe tener 7 u 8 números';
-  } else if (!/^[A-Z0-9]{5,15}$/.test(dni)) {
+  if (!/^[A-Z0-9]{5,15}$/.test(dni)) {
     return 'El documento debe tener entre 5 y 15 letras o números';
   }
   return null;

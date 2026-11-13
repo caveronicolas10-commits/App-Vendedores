@@ -14,7 +14,6 @@ const BASE: TicketInput = {
   first_name: 'Juan',
   dni: '30.123.456',
   phone: '11 2345 6789',
-  nationality: 'Argentina',
   sex: 'M',
   departure_date: '2026-10-25',
   departure_time: '22:30',
@@ -86,6 +85,30 @@ describe('base y perfil', () => {
     const t = await tickets.getTicket(old, id);
     assert.equal(t?.number, 1);
     assert.equal(t?.paid, 15000);
+  });
+
+  it('la nacionalidad cargada con versiones anteriores queda en la base al editar', async () => {
+    // El campo se quitó de la app; las columnas siguen y lo guardado antes no se pisa.
+    const db = await createTestDb();
+    const id = await tickets.createTicket(db, BASE, []);
+    await db.runAsync(`UPDATE tickets SET nationality = 'Paraguaya' WHERE id = ?`, id);
+    await db.runAsync(`UPDATE clients SET nationality = 'Paraguaya'`);
+
+    await tickets.updateTicket(db, id, { ...BASE, price: 50000 }, []);
+    const [c] = await clients.searchClients(db, '');
+    await clients.updateClient(db, c.id, { ...c, notes: 'Viaja seguido' });
+    await tickets.createTicket(db, BASE, []); // otro boleto del mismo DNI actualiza la ficha
+
+    const ticket = await db.getFirstAsync<{ nationality: string }>(
+      'SELECT nationality FROM tickets WHERE id = ?',
+      id,
+    );
+    const client = await db.getFirstAsync<{ nationality: string }>(
+      'SELECT nationality FROM clients WHERE id = ?',
+      c.id,
+    );
+    assert.equal(ticket?.nationality, 'Paraguaya');
+    assert.equal(client?.nationality, 'Paraguaya');
   });
 });
 

@@ -12,7 +12,6 @@ const BASE: TicketInput = {
   first_name: 'Juan',
   dni: '30123456',
   phone: '',
-  nationality: 'Argentina',
   sex: 'M',
   departure_date: '2026-10-25',
   departure_time: '22:30',

@@ -5,8 +5,10 @@ import { trashCutoff } from '@/lib/trash';
 import { cleanDni, cleanPhone } from '@/lib/validate';
 import type { Payment, PaymentMethod, Ticket, TicketInput } from './types';
 
+// Las columnas `nationality` de tickets y clients (migración 1) ya no se usan: el campo se
+// quitó de la app. Lo cargado antes queda en la base y en los respaldos, sin mostrarse.
 const TICKET_COLUMNS = `
-  t.id, t.number, t.client_id, t.last_name, t.first_name, t.dni, t.phone, t.nationality, t.sex,
+  t.id, t.number, t.client_id, t.last_name, t.first_name, t.dni, t.phone, t.sex,
   t.departure_date, t.departure_time, t.company, t.origin, t.destination, t.seat, t.price,
   t.notes, t.created_at, t.updated_at, t.voided_at,
   COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.ticket_id = t.id), 0) AS paid`;
@@ -19,7 +21,6 @@ function clean(input: TicketInput): TicketInput {
     first_name: input.first_name.trim(),
     dni: cleanDni(input.dni),
     phone: cleanPhone(input.phone),
-    nationality: input.nationality.trim(),
     company: input.company.trim(),
     origin: input.origin.trim(),
     destination: input.destination.trim(),
@@ -32,15 +33,14 @@ function clean(input: TicketInput): TicketInput {
 async function upsertClient(db: SQLiteDatabase, t: TicketInput): Promise<number> {
   const now = nowIso();
   const row = await db.getFirstAsync<{ id: number }>(
-    `INSERT INTO clients (dni, last_name, first_name, last_name_norm, phone, nationality, sex,
+    `INSERT INTO clients (dni, last_name, first_name, last_name_norm, phone, sex,
                           created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (dni) DO UPDATE SET
        last_name = excluded.last_name,
        first_name = excluded.first_name,
        last_name_norm = excluded.last_name_norm,
        phone = excluded.phone,
-       nationality = excluded.nationality,
        sex = excluded.sex,
        updated_at = excluded.updated_at
      RETURNING id`,
@@ -49,7 +49,6 @@ async function upsertClient(db: SQLiteDatabase, t: TicketInput): Promise<number>
     t.first_name,
     normalize(t.last_name),
     t.phone,
-    t.nationality,
     t.sex,
     now,
     now,
@@ -126,9 +125,9 @@ export async function createTicket(
     const now = nowIso();
     const result = await txn.runAsync(
       `INSERT INTO tickets (number, client_id, last_name, first_name, last_name_norm, dni, phone,
-                            nationality, sex, departure_date, departure_time, company, origin,
+                            sex, departure_date, departure_time, company, origin,
                             destination, seat, price, notes, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       number,
       clientId,
       t.last_name,
@@ -136,7 +135,6 @@ export async function createTicket(
       normalize(t.last_name),
       t.dni,
       t.phone,
-      t.nationality,
       t.sex,
       t.departure_date,
       t.departure_time,
@@ -167,7 +165,7 @@ export async function updateTicket(
     await txn.runAsync(
       `UPDATE tickets SET
          client_id = ?, last_name = ?, first_name = ?, last_name_norm = ?, dni = ?, phone = ?,
-         nationality = ?, sex = ?, departure_date = ?, departure_time = ?, company = ?,
+         sex = ?, departure_date = ?, departure_time = ?, company = ?,
          origin = ?, destination = ?, seat = ?, price = ?, notes = ?, updated_at = ?
        WHERE id = ?`,
       clientId,
@@ -176,7 +174,6 @@ export async function updateTicket(
       normalize(t.last_name),
       t.dni,
       t.phone,
-      t.nationality,
       t.sex,
       t.departure_date,
       t.departure_time,

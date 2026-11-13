@@ -35,7 +35,6 @@ const EMPTY: FormState = {
   first_name: '',
   dni: '',
   phone: '',
-  nationality: 'Argentina',
   sex: '',
   departure_date: null,
   departure_time: null,
@@ -107,7 +106,7 @@ export function TicketForm({
   const checkDni = async (date: string | null = form.departure_date) => {
     const dniChanged = isNew || cleanDni(form.dni) !== cleanDni(initial.dni);
     const dateChanged = isNew || date !== initial.departure_date;
-    if (dniError(form.dni, form.nationality) || (!dniChanged && !dateChanged)) {
+    if (dniError(form.dni) || (!dniChanged && !dateChanged)) {
       setDniNotice(null);
       return null;
     }
@@ -129,7 +128,7 @@ export function TicketForm({
     const next: Errors = {
       last_name: text(form.last_name, 'Ingresá el apellido'),
       first_name: text(form.first_name, 'Ingresá el nombre'),
-      dni: dniError(form.dni, form.nationality),
+      dni: dniError(form.dni),
       phone: phoneError(form.phone, false),
       sex: form.sex ? null : 'Elegí una opción',
       departure_date: required(form.departure_date, 'Elegí la fecha de salida'),
@@ -225,7 +224,6 @@ export function TicketForm({
           onBlur={() => checkDni()}
           error={errors.dni}
           notice={dniNotice}
-          keyboardType={/^argentin/i.test(form.nationality.trim()) ? 'number-pad' : 'default'}
           autoCapitalize="characters"
         />
         <Field
@@ -234,12 +232,6 @@ export function TicketForm({
           onChangeText={(t) => set('phone', t)}
           error={errors.phone}
           keyboardType="phone-pad"
-        />
-        <Field
-          label="Nacionalidad"
-          value={form.nationality}
-          onChangeText={(t) => set('nationality', t)}
-          autoCapitalize="words"
         />
         <Chips
           label="Sexo"
