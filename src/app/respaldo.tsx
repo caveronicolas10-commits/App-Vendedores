@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   disconnectText: { color: colors.danger, fontSize: 14, fontWeight: '600' },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 41, 66, 0.4)',
+    backgroundColor: 'rgba(23, 23, 26, 0.4)',
     justifyContent: 'flex-end',
   },
   sheet: {

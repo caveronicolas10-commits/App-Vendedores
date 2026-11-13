@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     padding: 16,
     // Borde y sombra marcados: con el borde casi blanco se confundía con el fondo.
     borderWidth: 1,
-    borderColor: '#D5DEE8',
+    borderColor: colors.border,
     boxShadow: shadows.raised,
   },
   pressed: { opacity: 0.85 },
