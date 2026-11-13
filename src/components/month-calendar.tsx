@@ -6,7 +6,7 @@ import { Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-na
 import type { DaySummary } from '@/db/tickets';
 import { MONTHS, monthGrid, monthLabel } from '@/lib/calendar';
 import { useProfile } from '@/lib/profile-context';
-import { colors, shadows } from '@/lib/theme';
+import { colors, fontSizes, radii, shadows } from '@/lib/theme';
 
 /** Días de la semana del encabezado del calendario (lunes a domingo). */
 const WEEKDAY_NAMES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
@@ -326,10 +326,10 @@ function MonthPicker(props: {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titleButton: { flex: 1, minWidth: 0 },
-  overline: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  overline: { fontSize: fontSizes.label, fontWeight: '600', color: colors.muted },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   title: {
-    fontSize: 22,
+    fontSize: fontSizes.display,
     fontWeight: '800',
     color: colors.text,
     letterSpacing: -0.5,
@@ -348,11 +348,11 @@ const styles = StyleSheet.create({
     minHeight: 32,
     justifyContent: 'center',
     paddingHorizontal: 12,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     backgroundColor: colors.card,
   },
-  todayText: { fontSize: 13, fontWeight: '800' },
+  todayText: { fontSize: fontSizes.label, fontWeight: '800' },
   card: {
     backgroundColor: colors.card,
     borderRadius: 22,
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   weekday: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 11,
+    fontSize: fontSizes.caption,
     fontWeight: '700',
     color: colors.muted,
   },
@@ -377,13 +377,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 5,
     paddingBottom: 6,
-    borderRadius: 12,
+    borderRadius: radii.field,
     borderWidth: 1,
     borderColor: 'transparent',
   },
   dayTrip: { backgroundColor: colors.soft, borderColor: colors.border },
   dayPast: { backgroundColor: colors.sunken, borderColor: colors.sunken },
-  number: { fontSize: 14, fontWeight: '600' },
+  number: { fontSize: fontSizes.body, fontWeight: '600' },
   numberStrong: { fontWeight: '800' },
   count: {
     flexDirection: 'row',
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   countPast: { backgroundColor: colors.pastCount },
-  countText: { fontSize: 11, fontWeight: '800', color: colors.onColor },
+  countText: { fontSize: fontSizes.caption, fontWeight: '800', color: colors.onColor },
   dots: { flexDirection: 'row', gap: 3, height: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   legend: {
@@ -407,17 +407,17 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendCount: { height: 16, paddingHorizontal: 4, borderRadius: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12, fontWeight: '600', color: colors.body },
+  legendText: { fontSize: fontSizes.small, fontWeight: '600', color: colors.body },
   summary: {
     flexDirection: 'row',
     gap: 8,
     marginTop: 14,
     padding: 16,
-    borderRadius: 18,
+    borderRadius: radii.panel,
     backgroundColor: colors.dark,
   },
-  statValue: { fontSize: 20, fontWeight: '800', color: colors.onColor },
-  statLabel: { fontSize: 11, fontWeight: '600', color: colors.onDarkMuted },
+  statValue: { fontSize: fontSizes.heading, fontWeight: '800', color: colors.onColor },
+  statLabel: { fontSize: fontSizes.caption, fontWeight: '600', color: colors.onDarkMuted },
   backdrop: {
     flex: 1,
     backgroundColor: colors.backdrop,
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: radii.card,
     padding: 16,
     boxShadow: shadows.popup,
   },
@@ -439,14 +439,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12,
   },
-  pickerYear: { fontSize: 20, fontWeight: '800', color: colors.text },
+  pickerYear: { fontSize: fontSizes.heading, fontWeight: '800', color: colors.text },
   months: { flexDirection: 'row', flexWrap: 'wrap' },
   monthCell: {
     width: '33.33%',
     height: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: radii.field,
   },
-  monthText: { fontSize: 15, fontWeight: '600', color: colors.strong },
+  monthText: { fontSize: fontSizes.bodyLarge, fontWeight: '600', color: colors.strong },
 });

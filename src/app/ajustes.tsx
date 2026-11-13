@@ -8,7 +8,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Section, type IconName } from '@/components/ui';
 import { countTrash } from '@/db/tickets';
 import { useProfile } from '@/lib/profile-context';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes, radii } from '@/lib/theme';
 import { TRASH_DAYS } from '@/lib/trash';
 
 /** Iniciales del vendedor para el avatar: "Roland Cavero" -> "RC". */
@@ -166,7 +166,7 @@ function Item(props: {
 }
 
 const styles = StyleSheet.create({
-  group: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
+  group: { backgroundColor: colors.card, borderRadius: radii.card, paddingHorizontal: 16 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76 },
   avatar: {
     width: 48,
@@ -176,21 +176,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     resizeMode: 'cover',
   },
-  avatarText: { color: colors.onColor, fontSize: 16, fontWeight: '800' },
-  seller: { fontSize: 16, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  avatarText: { color: colors.onColor, fontSize: fontSizes.input, fontWeight: '800' },
+  seller: { fontSize: fontSizes.input, fontWeight: '800', color: colors.text },
+  meta: { fontSize: fontSizes.label, color: colors.muted, marginTop: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60 },
   itemTop: { borderTopWidth: 1, borderTopColor: colors.hairline },
   itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   icon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: radii.tile,
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  itemTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  itemTitle: { fontSize: fontSizes.bodyLarge, fontWeight: '700', color: colors.text },
   count: {
     minWidth: 24,
     height: 24,
@@ -200,11 +200,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { fontSize: 12, fontWeight: '800', color: colors.text },
+  countText: { fontSize: fontSizes.small, fontWeight: '800', color: colors.text },
   version: {
     textAlign: 'center',
     color: colors.muted,
-    fontSize: 12,
+    fontSize: fontSizes.small,
     fontWeight: '600',
     marginTop: 4,
   },

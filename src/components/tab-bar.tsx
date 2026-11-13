@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useProfile } from '@/lib/profile-context';
-import { colors, shadows } from '@/lib/theme';
+import { colors, fontSizes, shadows } from '@/lib/theme';
 import type { IconName } from './ui';
 
 const TABS: Record<string, { label: string; icon: IconName; iconActive: IconName }> = {
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     boxShadow: shadows.bar,
   },
   tab: { flex: 1, alignItems: 'center', gap: 4, minHeight: 48, justifyContent: 'flex-end' },
-  label: { fontSize: 11, fontWeight: '600', color: colors.muted },
+  label: { fontSize: fontSizes.caption, fontWeight: '600', color: colors.muted },
   labelActive: { color: colors.text, fontWeight: '800' },
   fabSpace: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', minHeight: 48 },
   fabWrap: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },

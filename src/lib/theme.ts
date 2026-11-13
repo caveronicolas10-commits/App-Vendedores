@@ -79,6 +79,62 @@ export const methodColors = {
   mercadopago: { bar: '#7DD3FC', soft: '#BAE6FD' },
 };
 
+/**
+ * Tamaños de letra de la app (fuente del sistema). La imagen del boleto (`ticket-view.tsx`)
+ * tiene los suyos y no usa esta escala.
+ */
+export const fontSizes = {
+  /** Siglas dentro de etiquetas muy chicas. */
+  micro: 10,
+  /** Rótulos en mayúsculas y contadores. */
+  caption: 11,
+  /** Textos de apoyo y títulos de sección. */
+  small: 12,
+  /** Etiquetas de campos, ayudas, errores y datos secundarios. */
+  label: 13,
+  /** Texto corrido. */
+  body: 14,
+  /** Nombres en listas y texto de botones. */
+  bodyLarge: 15,
+  /** Lo que se escribe en los campos y títulos de fila. */
+  input: 16,
+  /** Subtítulos de lista y trayecto del viaje. */
+  subtitle: 17,
+  /** Títulos de tarjeta y de hoja. */
+  title: 18,
+  /** Títulos de pantalla e importes destacados. */
+  heading: 20,
+  /** Mes del calendario. */
+  display: 22,
+  /** Título de la pantalla Caja. */
+  screenTitle: 24,
+  /** Total cobrado en Caja. */
+  hero: 32,
+};
+
+/**
+ * Radios de las esquinas. Los círculos (avatar, botón de WhatsApp, puntos) no están acá: su
+ * radio es la mitad de su tamaño y va junto a ese tamaño.
+ */
+export const radii = {
+  /** Cuadros chicos: asiento, ícono de fila, etiqueta, aviso dentro de una tarjeta. */
+  tile: 10,
+  /** Campos, opciones, botón chico y celdas del calendario. */
+  field: 12,
+  /** Botón normal, buscador y control segmentado. */
+  button: 14,
+  /** Recuadros dentro de la pantalla que no son tarjeta principal. */
+  box: 16,
+  /** Resumen del mes y cuadro del logo. */
+  panel: 18,
+  /** Tarjetas y grupos. */
+  card: 20,
+  /** Hojas que suben desde abajo. */
+  sheet: 24,
+  /** Píldoras: filtros, estados y contadores. */
+  pill: 999,
+};
+
 /** Sombras suaves (RN soporta boxShadow en Android con la nueva arquitectura). */
 export const shadows = {
   card: '0px 2px 10px -2px rgba(23, 23, 26, 0.05)',

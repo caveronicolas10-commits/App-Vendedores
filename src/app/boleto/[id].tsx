@@ -25,7 +25,7 @@ import type { Ticket } from '@/db/types';
 import { formatDateOf, formatTicketNumber } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { captureTicket, sendToWhatsApp, shareImage } from '@/lib/share';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes, radii } from '@/lib/theme';
 import { TRASH_DAYS, trashDaysLeft } from '@/lib/trash';
 
 /** Ancho del boleto con su marco (ver TicketView). */
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   content: { paddingVertical: 12, paddingHorizontal: 4 },
   note: {
     color: colors.muted,
-    fontSize: 13,
+    fontSize: fontSizes.label,
     textAlign: 'center',
     marginTop: 4,
     paddingHorizontal: 16,
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingVertical: 10,
   },
-  voidLinkText: { color: colors.danger, fontSize: 15, fontWeight: '600' },
+  voidLinkText: { color: colors.danger, fontSize: fontSizes.bodyLarge, fontWeight: '600' },
   voided: {
     flexDirection: 'row',
     gap: 8,
@@ -214,10 +214,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
     marginBottom: 12,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: radii.field,
     backgroundColor: colors.dangerSoft,
     borderWidth: 1,
     borderColor: colors.dangerBorder,
   },
-  voidedText: { flex: 1, color: colors.dangerText, fontSize: 14, fontWeight: '500' },
+  voidedText: { flex: 1, color: colors.dangerText, fontSize: fontSizes.body, fontWeight: '500' },
 });

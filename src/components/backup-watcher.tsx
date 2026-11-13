@@ -17,7 +17,7 @@ import {
 import { formatDateOf } from '@/lib/format';
 import { driveClient } from '@/lib/google';
 import { useProfile } from '@/lib/profile-context';
-import { alpha, colors } from '@/lib/theme';
+import { alpha, colors, fontSizes, radii } from '@/lib/theme';
 import { Button } from './ui';
 
 /**
@@ -135,8 +135,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: colors.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
     padding: 24,
   },
   icon: {
@@ -148,9 +148,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 14,
   },
-  title: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  title: { fontSize: fontSizes.heading, fontWeight: '800', color: colors.text, textAlign: 'center' },
   text: {
-    fontSize: 15,
+    fontSize: fontSizes.bodyLarge,
     color: colors.muted,
     textAlign: 'center',
     lineHeight: 22,

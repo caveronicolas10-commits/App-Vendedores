@@ -7,7 +7,7 @@ import { SEX_OPTIONS, type PaymentMethod, type TicketInput } from '@/db/types';
 import { classifyDni, type DniNotice } from '@/lib/dni-check';
 import { formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes } from '@/lib/theme';
 import { cleanDni, dniError, lettersError, phoneError, seatError } from '@/lib/validate';
 import { FormScreen } from './form-screen';
 import { METHOD_OPTIONS, PaymentList } from './payment-list';
@@ -373,7 +373,7 @@ export function TicketForm({
                 hitSlop={8}
                 accessibilityRole="button"
                 style={styles.payAll}>
-                <Text style={{ color: accent, fontWeight: '800', fontSize: 15 }}>
+                <Text style={{ color: accent, fontWeight: '800', fontSize: fontSizes.bodyLarge }}>
                   Pagó el total
                 </Text>
               </Pressable>
@@ -425,8 +425,8 @@ export function TicketForm({
 
 const styles = StyleSheet.create({
   owing: { justifyContent: 'center', paddingRight: 4 },
-  owingLabel: { fontSize: 12, fontWeight: '600', color: colors.muted },
-  owingAmount: { fontSize: 20, fontWeight: '800' },
-  hint: { color: colors.muted, fontSize: 13, marginTop: -6, marginBottom: 10 },
+  owingLabel: { fontSize: fontSizes.small, fontWeight: '600', color: colors.muted },
+  owingAmount: { fontSize: fontSizes.heading, fontWeight: '800' },
+  hint: { color: colors.muted, fontSize: fontSizes.label, marginTop: -6, marginBottom: 10 },
   payAll: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center', marginBottom: 8 },
 });

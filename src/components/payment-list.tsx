@@ -15,7 +15,7 @@ import type { PaymentDraft } from '@/db/tickets';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from '@/db/types';
 import { formatDate, formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes, radii } from '@/lib/theme';
 import { Button, Chips, DateField, Field } from './ui';
 
 export const METHOD_OPTIONS = (Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[]).map((m) => ({
@@ -197,15 +197,15 @@ function PaymentModal(props: {
 const styles = StyleSheet.create({
   summary: {
     backgroundColor: colors.soft,
-    borderRadius: 10,
+    borderRadius: radii.tile,
     padding: 12,
     marginBottom: 10,
     gap: 2,
   },
   line: { flexDirection: 'row', justifyContent: 'space-between' },
-  lineLabel: { fontSize: 15, color: colors.muted },
-  lineValue: { fontSize: 15, fontWeight: '700' },
-  warn: { color: colors.danger, fontSize: 13, marginTop: 4 },
+  lineLabel: { fontSize: fontSizes.bodyLarge, color: colors.muted },
+  lineValue: { fontSize: fontSizes.bodyLarge, fontWeight: '700' },
+  warn: { color: colors.danger, fontSize: fontSizes.label, marginTop: 4 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -213,8 +213,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  amount: { fontSize: 16, fontWeight: '700', color: colors.text },
-  meta: { fontSize: 14, color: colors.muted, marginTop: 2 },
+  amount: { fontSize: fontSizes.input, fontWeight: '700', color: colors.text },
+  meta: { fontSize: fontSizes.body, color: colors.muted, marginTop: 2 },
   icon: { padding: 8 },
   backdrop: {
     flex: 1,
@@ -223,10 +223,10 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.card,
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
     padding: 18,
   },
-  title: { fontSize: 18, fontWeight: '800', color: colors.text, marginBottom: 14 },
-  link: { color: colors.text, fontWeight: '700', fontSize: 15, textDecorationLine: 'underline' },
+  title: { fontSize: fontSizes.title, fontWeight: '800', color: colors.text, marginBottom: 14 },
+  link: { color: colors.text, fontWeight: '700', fontSize: fontSizes.bodyLarge, textDecorationLine: 'underline' },
 });

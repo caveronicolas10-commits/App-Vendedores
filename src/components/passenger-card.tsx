@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Ticket } from '@/db/types';
 import { formatDateShort, formatDni, formatMoney, padTicketNumber } from '@/lib/format';
-import { colors, shadows } from '@/lib/theme';
+import { colors, fontSizes, radii, shadows } from '@/lib/theme';
 import { payStatus } from '@/lib/trips';
 import { Button } from './ui';
 
@@ -104,7 +104,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radii.box,
     padding: 16,
     // Borde y sombra marcados: con el borde casi blanco se confundía con el fondo.
     borderWidth: 1,
@@ -113,22 +113,22 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  name: { fontSize: 16, fontWeight: '700', color: colors.strong, flexShrink: 1 },
+  name: { fontSize: fontSizes.input, fontWeight: '700', color: colors.strong, flexShrink: 1 },
   // Etiquetas y número en gris medio (antes gris claro): se leían mal con sol.
-  number: { fontSize: 11, fontWeight: '700', color: colors.muted },
-  dni: { fontSize: 13, fontWeight: '500', color: colors.muted, marginTop: 2 },
+  number: { fontSize: fontSizes.caption, fontWeight: '700', color: colors.muted },
+  dni: { fontSize: fontSizes.label, fontWeight: '500', color: colors.muted, marginTop: 2 },
   box: {
     marginTop: 10,
     padding: 10,
-    borderRadius: 12,
+    borderRadius: radii.field,
     backgroundColor: colors.soft,
     borderWidth: 1,
     borderColor: colors.hairline,
     gap: 3,
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  rowLabel: { fontSize: 13, color: colors.muted, fontWeight: '500' },
-  rowValue: { fontSize: 13, color: colors.strong, fontWeight: '500', flexShrink: 1 },
+  rowLabel: { fontSize: fontSizes.label, color: colors.muted, fontWeight: '500' },
+  rowValue: { fontSize: fontSizes.label, color: colors.strong, fontWeight: '500', flexShrink: 1 },
   rowStrong: { fontWeight: '600' },
   statusRow: {
     flexDirection: 'row',
@@ -140,9 +140,9 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   statusLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statusText: { fontSize: 13, fontWeight: '700' },
-  amount: { fontSize: 16, fontWeight: '800' },
-  amountNote: { fontSize: 11, fontWeight: '400', color: colors.muted },
+  statusText: { fontSize: fontSizes.label, fontWeight: '700' },
+  amount: { fontSize: fontSizes.input, fontWeight: '800' },
+  amountNote: { fontSize: fontSizes.caption, fontWeight: '400', color: colors.muted },
   actions: {
     flexDirection: 'row',
     gap: 8,

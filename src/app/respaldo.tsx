@@ -39,7 +39,7 @@ import { formatDateOf, plural, toTime } from '@/lib/format';
 import { connectGoogleDrive, disconnectGoogleDrive, driveClient, googleStatus } from '@/lib/google';
 import { rescheduleAvisos } from '@/lib/notifications';
 import { useProfile } from '@/lib/profile-context';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes, radii } from '@/lib/theme';
 
 const dateTime = (iso: string) => {
   const d = new Date(iso);
@@ -424,23 +424,23 @@ function DrivePicker({
 
 const styles = StyleSheet.create({
   account: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  accountText: { fontSize: 15, fontWeight: '700', color: colors.text },
-  meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  hint: { fontSize: 13, color: colors.muted, marginTop: -6, marginBottom: 14 },
+  accountText: { fontSize: fontSizes.bodyLarge, fontWeight: '700', color: colors.text },
+  meta: { fontSize: fontSizes.label, color: colors.muted, marginTop: 2 },
+  hint: { fontSize: fontSizes.label, color: colors.muted, marginTop: -6, marginBottom: 14 },
   row: { flexDirection: 'row', gap: 8 },
   error: {
     flexDirection: 'row',
     gap: 6,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: radii.tile,
     marginBottom: 14,
     backgroundColor: colors.warningSoft,
     borderWidth: 1,
     borderColor: colors.warningBorder,
   },
-  errorText: { flex: 1, fontSize: 13, color: colors.warningText },
+  errorText: { flex: 1, fontSize: fontSizes.label, color: colors.warningText },
   disconnect: { alignItems: 'center', paddingTop: 16 },
-  disconnectText: { color: colors.danger, fontSize: 14, fontWeight: '600' },
+  disconnectText: { color: colors.danger, fontSize: fontSizes.body, fontWeight: '600' },
   backdrop: {
     flex: 1,
     backgroundColor: colors.backdrop,
@@ -448,12 +448,12 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
     padding: 20,
   },
-  sheetTitle: { fontSize: 18, fontWeight: '800', color: colors.text, marginBottom: 12 },
+  sheetTitle: { fontSize: fontSizes.title, fontWeight: '800', color: colors.text, marginBottom: 12 },
   separator: { height: 1, backgroundColor: colors.hairline },
   file: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  fileTitle: { fontSize: 15, fontWeight: '600', color: colors.strong },
+  fileTitle: { fontSize: fontSizes.bodyLarge, fontWeight: '600', color: colors.strong },
 });

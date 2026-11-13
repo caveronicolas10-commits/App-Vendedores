@@ -20,7 +20,7 @@ import { findAdjacentTripDate, listTicketsByDate } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
 import { copyText } from '@/lib/clipboard';
 import { formatDateLong, formatDni, formatMoney, fromIsoDate, toIsoDate } from '@/lib/format';
-import { colors, shadows } from '@/lib/theme';
+import { colors, fontSizes, radii, shadows } from '@/lib/theme';
 import { dayListText, groupTrips, matchesQuery, payStatus, type Trip } from '@/lib/trips';
 
 type Filter = 'all' | 'paid' | 'owing';
@@ -380,13 +380,13 @@ const styles = StyleSheet.create({
   arrow: {
     width: 40,
     height: 44,
-    borderRadius: 12,
+    borderRadius: radii.field,
     alignItems: 'center',
     justifyContent: 'center',
   },
   arrowOff: { opacity: 0.3 },
-  overline: { fontSize: 12, fontWeight: '600', color: colors.muted },
-  title: { fontSize: 20, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
+  overline: { fontSize: fontSizes.small, fontWeight: '600', color: colors.muted },
+  title: { fontSize: fontSizes.heading, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
   list: { paddingHorizontal: 16, paddingBottom: 24 },
   filters: { gap: 8 },
   trip: {
@@ -394,26 +394,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     backgroundColor: colors.dark,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  tripTime: { fontSize: 12, fontWeight: '600', color: colors.onDarkMuted },
-  tripRoute: { fontSize: 17, fontWeight: '800', color: colors.onColor },
+  tripTime: { fontSize: fontSizes.small, fontWeight: '600', color: colors.onDarkMuted },
+  tripRoute: { fontSize: fontSizes.subtitle, fontWeight: '800', color: colors.onColor },
   companyPill: {
     backgroundColor: colors.card,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
     maxWidth: 140,
   },
-  companyText: { fontSize: 12, fontWeight: '800', color: colors.text },
-  tripCount: { fontSize: 12, fontWeight: '600', color: colors.onDarkSoft },
+  companyText: { fontSize: fontSizes.small, fontWeight: '800', color: colors.text },
+  tripCount: { fontSize: fontSizes.small, fontWeight: '600', color: colors.onDarkSoft },
   rows: {
     backgroundColor: colors.card,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    borderBottomLeftRadius: radii.card,
+    borderBottomRightRadius: radii.card,
     paddingHorizontal: 12,
     boxShadow: shadows.raised,
   },
@@ -422,18 +422,18 @@ const styles = StyleSheet.create({
   seat: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: radii.tile,
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
-  seatText: { fontSize: 13, fontWeight: '800', color: colors.text },
-  name: { fontSize: 14, fontWeight: '700', color: colors.text },
-  dni: { fontSize: 12, color: colors.muted, marginTop: 1 },
-  status: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5 },
-  statusText: { fontSize: 11, fontWeight: '800' },
-  statusNote: { fontSize: 11, color: colors.muted },
+  seatText: { fontSize: fontSizes.label, fontWeight: '800', color: colors.text },
+  name: { fontSize: fontSizes.body, fontWeight: '700', color: colors.text },
+  dni: { fontSize: fontSizes.small, color: colors.muted, marginTop: 1 },
+  status: { borderRadius: radii.pill, paddingHorizontal: 9, paddingVertical: 5 },
+  statusText: { fontSize: fontSizes.caption, fontWeight: '800' },
+  statusNote: { fontSize: fontSizes.caption, color: colors.muted },
   whatsapp: {
     width: 40,
     height: 40,

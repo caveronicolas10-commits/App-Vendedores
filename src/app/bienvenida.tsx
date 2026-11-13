@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ProfileForm } from '@/components/profile-form';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes } from '@/lib/theme';
 
 export default function Bienvenida() {
   return (
@@ -26,6 +26,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     gap: 4,
   },
-  title: { fontSize: 20, fontWeight: '800', color: colors.text },
-  text: { fontSize: 15, color: colors.muted },
+  title: { fontSize: fontSizes.heading, fontWeight: '800', color: colors.text },
+  text: { fontSize: fontSizes.bodyLarge, color: colors.muted },
 });

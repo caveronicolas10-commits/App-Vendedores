@@ -14,6 +14,8 @@ import {
   brandColorName,
   colors,
   DEFAULT_BRAND_COLOR,
+  fontSizes,
+  radii,
 } from '@/lib/theme';
 import { cleanPhone, phoneError } from '@/lib/validate';
 import { Button, Field, Section } from './ui';
@@ -273,13 +275,13 @@ export function ProfileForm({
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginBottom: 8 },
-  hintText: { fontSize: 13, color: colors.muted, marginTop: 8 },
+  label: { fontSize: fontSizes.label, fontWeight: '600', color: colors.muted, marginBottom: 8 },
+  hintText: { fontSize: fontSizes.label, color: colors.muted, marginTop: 8 },
   logoRow: { flexDirection: 'row', gap: 14, alignItems: 'center', marginBottom: 18 },
   logoBox: {
     width: 76,
     height: 76,
-    borderRadius: 18,
+    borderRadius: radii.panel,
     borderWidth: 1.5,
     borderColor: colors.faint,
     borderStyle: 'dashed',
@@ -290,21 +292,21 @@ const styles = StyleSheet.create({
   },
   logo: { width: 76, height: 76, resizeMode: 'cover' },
   removeLogo: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
-  removeLogoText: { fontSize: 13, fontWeight: '700', color: colors.danger },
+  removeLogoText: { fontSize: fontSizes.label, fontWeight: '700', color: colors.danger },
   colorHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
     marginBottom: 10,
   },
-  colorName: { fontSize: 13, fontWeight: '800' },
+  colorName: { fontSize: fontSizes.label, fontWeight: '800' },
   // Cinco por fila, en dos filas.
   swatches: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
   swatchCell: { width: '20%', alignItems: 'center', paddingVertical: 2 },
   swatch: {
     width: 48,
     height: 48,
-    borderRadius: 16,
+    borderRadius: radii.box,
     alignItems: 'center',
     justifyContent: 'center',
   },

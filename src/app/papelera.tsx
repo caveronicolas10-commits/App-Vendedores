@@ -14,7 +14,7 @@ import {
   formatMoney,
   formatTicketNumber,
 } from '@/lib/format';
-import { colors, shadows } from '@/lib/theme';
+import { colors, fontSizes, radii, shadows } from '@/lib/theme';
 import { TRASH_DAYS, trashDaysLeft } from '@/lib/trash';
 
 /** Boletos anulados: se pueden restaurar durante 30 días; después se borran solos. */
@@ -136,14 +136,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radii.box,
     padding: 12,
     marginBottom: 14,
   },
-  introText: { flex: 1, fontSize: 12, color: colors.body, lineHeight: 17 },
+  introText: { flex: 1, fontSize: fontSizes.small, color: colors.body, lineHeight: 17 },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: radii.card,
     padding: 14,
     boxShadow: shadows.card,
   },
@@ -151,21 +151,21 @@ const styles = StyleSheet.create({
   seat: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: radii.tile,
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
   seatText: {
-    fontSize: 13,
+    fontSize: fontSizes.label,
     fontWeight: '800',
     color: colors.muted,
     textDecorationLine: 'line-through',
   },
-  name: { fontSize: 15, fontWeight: '700', color: colors.text },
-  meta: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  trip: { fontSize: 12, fontWeight: '600', color: colors.body, marginTop: 2 },
+  name: { fontSize: fontSizes.bodyLarge, fontWeight: '700', color: colors.text },
+  meta: { fontSize: fontSizes.small, color: colors.muted, marginTop: 2 },
+  trip: { fontSize: fontSizes.small, fontWeight: '600', color: colors.body, marginTop: 2 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -179,10 +179,10 @@ const styles = StyleSheet.create({
   days: {
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     backgroundColor: colors.warningSoft,
   },
   daysUrgent: { backgroundColor: colors.dangerSoft },
-  daysText: { fontSize: 11, fontWeight: '800', color: colors.warningStrong },
-  voidedAt: { fontSize: 12, color: colors.muted },
+  daysText: { fontSize: fontSizes.caption, fontWeight: '800', color: colors.warningStrong },
+  voidedAt: { fontSize: fontSizes.small, color: colors.muted },
 });

@@ -9,7 +9,7 @@ import { searchClients } from '@/db/clients';
 import type { Client } from '@/db/types';
 import { formatDni, formatPhone } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
-import { colors, shadows, tint } from '@/lib/theme';
+import { colors, fontSizes, radii, shadows, tint } from '@/lib/theme';
 
 /** Fichas de clientes. Desde el rediseño 2026-11 se abre desde Ajustes (antes era pestaña). */
 export default function Clientes() {
@@ -91,14 +91,14 @@ export default function Clientes() {
 const styles = StyleSheet.create({
   searchWrap: { paddingHorizontal: 16, paddingTop: 8, gap: 14 },
   title: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  titleText: { fontSize: 15, fontWeight: '700', color: colors.text },
+  titleText: { fontSize: fontSizes.bodyLarge, fontWeight: '700', color: colors.text },
   list: { padding: 16, paddingBottom: 24 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radii.box,
     padding: 14,
     boxShadow: shadows.card,
   },
@@ -109,8 +109,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initials: { fontSize: 15, fontWeight: '800' },
-  name: { fontSize: 16, fontWeight: '700', color: colors.strong },
-  meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  count: { fontSize: 12, fontWeight: '600', color: colors.subtle },
+  initials: { fontSize: fontSizes.bodyLarge, fontWeight: '800' },
+  name: { fontSize: fontSizes.input, fontWeight: '700', color: colors.strong },
+  meta: { fontSize: fontSizes.label, color: colors.muted, marginTop: 2 },
+  count: { fontSize: fontSizes.small, fontWeight: '600', color: colors.subtle },
 });

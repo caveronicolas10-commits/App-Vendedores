@@ -11,7 +11,7 @@ import { dniTakenByOther, getClient, updateClient } from '@/db/clients';
 import { listTicketsByClient } from '@/db/tickets';
 import { SEX_LABELS, SEX_OPTIONS, type Client, type Ticket } from '@/db/types';
 import { formatDni, formatPhone } from '@/lib/format';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes } from '@/lib/theme';
 import { dniError, lettersError, phoneError } from '@/lib/validate';
 
 type Draft = Pick<Client, 'last_name' | 'first_name' | 'dni' | 'phone' | 'sex' | 'notes'>;
@@ -140,7 +140,7 @@ export default function ClienteFicha() {
               hint="Solo para vos, no aparecen en el boleto."
             />
           </Section>
-          <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>
+          <Text style={{ color: colors.muted, fontSize: fontSizes.label, textAlign: 'center' }}>
             Los boletos ya emitidos conservan los datos con que se cargaron.
           </Text>
         </FormScreen>

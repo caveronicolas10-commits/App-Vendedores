@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 
 import { useProfile } from '@/lib/profile-context';
-import { accentGlow, colors } from '@/lib/theme';
+import { accentGlow, colors, fontSizes } from '@/lib/theme';
 
 /** Tiempo mínimo en pantalla, para que no parpadee cuando la carga es instantánea. */
 const MIN_MS = 600;
@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     resizeMode: 'contain',
   },
-  name: { marginTop: 16, fontSize: 20, fontWeight: '800', color: colors.text },
+  name: { marginTop: 16, fontSize: fontSizes.heading, fontWeight: '800', color: colors.text },
 });

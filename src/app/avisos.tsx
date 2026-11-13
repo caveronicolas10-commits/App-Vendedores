@@ -18,7 +18,7 @@ import {
   type AvisosPermission,
 } from '@/lib/notifications';
 import { useProfile } from '@/lib/profile-context';
-import { colors, tint } from '@/lib/theme';
+import { colors, fontSizes, tint } from '@/lib/theme';
 
 const DEFAULTS: Record<keyof AvisosConfig, string> = {
   resumen: DEFAULT_RESUMEN_TIME,
@@ -168,7 +168,7 @@ function AvisoSection(props: {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { fontSize: 16, fontWeight: '700', color: colors.text },
-  text: { fontSize: 14, color: colors.muted, marginTop: 4, lineHeight: 20 },
-  footer: { textAlign: 'center', color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  title: { fontSize: fontSizes.input, fontWeight: '700', color: colors.text },
+  text: { fontSize: fontSizes.body, color: colors.muted, marginTop: 4, lineHeight: 20 },
+  footer: { textAlign: 'center', color: colors.muted, fontSize: fontSizes.label, lineHeight: 19, marginTop: 4 },
 });

@@ -9,7 +9,7 @@ import { IntroOverlay } from '@/components/intro-overlay';
 import { DATABASE_NAME, migrateDb } from '@/db/schema';
 import { purgeExpiredTrash } from '@/db/tickets';
 import { ProfileProvider, useProfile } from '@/lib/profile-context';
-import { colors } from '@/lib/theme';
+import { colors, fontSizes } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -52,7 +52,7 @@ function AppStack({ hasProfile }: { hasProfile: boolean }) {
         headerStyle: { backgroundColor: colors.background },
         headerShadowVisible: false,
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '700', fontSize: 18 },
+        headerTitleStyle: { fontWeight: '700', fontSize: fontSizes.title },
         contentStyle: { backgroundColor: colors.background },
       }}>
       {/* Sin perfil cargado solo se puede ver la bienvenida. */}
