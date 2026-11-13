@@ -21,7 +21,8 @@ export function IntroOverlay() {
   const [fade] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
-    // La pantalla de inicio nativa se reemplaza por esta, que tiene el mismo fondo.
+    // Se oculta la pantalla de inicio nativa (azul, ver app.json) y sigue esta animación, que
+    // va sobre el fondo claro de la app.
     SplashScreen.hideAsync();
     Animated.timing(appear, {
       toValue: 1,

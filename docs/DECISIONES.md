@@ -5,7 +5,9 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 
 ## Plataforma y datos
 
-- App solo Android, todo local: sin internet, sin servidor, sin cuentas.
+- App solo Android, todo local: funciona sin internet, sin servidor y sin cuentas propias. Lo
+  único que usa internet es el respaldo opcional en Google Drive, con la cuenta de Google del
+  vendedor (ver "Respaldo y recuperación").
 - Expo SDK 58 + Expo Router + SQLite (`expo-sqlite`). Base: `mispasajeros.db`.
 - Paquete Android **`com.mispasajeros.app`**: no se cambia nunca. Cada APK nuevo se instala
   encima del anterior y conserva los datos solo si el paquete y la firma son los mismos.
@@ -24,21 +26,22 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 - **Ícono de la app** (desde la 1.0.2, imagen de referencia del usuario): asiento con círculo y
   check, blanco sobre negro `#121212`. El mismo dibujo es el ícono de las notificaciones y el de
   la pantalla de carga (sobre su azul `#1E6FD9`). Sin cuadrado redondeado propio: la forma la
-  pone Android. Se arman con un script de Python a partir de la referencia (`assets/images`).
+  pone Android. Los archivos de `assets/images` se armaron con un script de Python a partir de
+  la referencia (el script no está en el repositorio).
 - Encabezado de las pantallas principales: **logo y nombre del negocio** (si no hay logo, ícono
   de micro), lupa (todos los boletos) y menú ⋮ (Todos los boletos, Perfil, Ajustes).
 - Barra inferior: **Calendario · (+) emitir · Clientes**.
 - Pantalla principal = **calendario mensual** (lunes a domingo). Puntos por día: verde = hay
   pasajeros pagados, **rojo** = hay saldos por cobrar. Días pasados: gris si todo está pagado,
-  rojo si quedó saldo. Hoy va en un círculo del color del perfil, con sus puntos debajo.
+  rojo si quedó saldo. Hoy va en un círculo del color del perfil, con sus puntos debajo. Se
+  cambia de mes con las flechas, deslizando o tocando el nombre del mes.
 - **"Saldo" siempre en rojo** (puntos del calendario, filtro "Con saldo", tarjeta del pasajero):
   el naranja se confundía con el color de la app (pedido del usuario, 2026-10-28).
 - Celulares argentinos de 10 números se muestran agrupados según la característica
   (`11 6106-0670`, `351 412-3456`, `2966 12-3456`); se guardan solo con números. Los
   **extranjeros** (cargados con "+" y código de país, o con otro largo) y lo que no empieza como
   una característica argentina (11, 2 o 3) se muestran tal como se cargaron (pedido del
-  usuario, 2026-10-28). Se cambia de mes con las
-  flechas, deslizando o tocando el nombre del mes.
+  usuario, 2026-10-28).
 - Tocar un día abre la **lista de pasajeros del día**: búsqueda (nombre, DNI o N° de boleto),
   filtros Todos / Cobrados / Con saldo con contador, tarjetas con trayecto, salida, asiento y
   estado de pago. En la tarjeta, "Cobrado" va en verde y el **saldo pendiente en rojo** (con

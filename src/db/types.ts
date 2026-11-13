@@ -3,7 +3,7 @@ export type Profile = {
   seller_name: string;
   phone: string;
   payment_alias: string;
-  /** Data URI (data:image/jpeg;base64,...) para que viaje dentro del respaldo. */
+  /** Data URI (data:image/png;base64,...) para que viaje dentro del respaldo. */
   logo: string | null;
   primary_color: string;
   document_title: string;
