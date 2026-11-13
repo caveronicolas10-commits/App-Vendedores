@@ -18,9 +18,18 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 
 ## Diseño y navegación
 
-- Referencia visual: carpetas `screen_principal_and_calendar` y `screen_for_day` (en
-  `OneDrive\Escritorio\MisPasajes`), estilo "MisPasajes": fondo claro, tarjetas blancas,
-  textos azul marino `#0F2942`, verde/naranja/rojo para estados de pago.
+- **Rediseño "Destino" (2026-11, pedido del usuario)**, a partir del diseño armado con Claude:
+  fondo cálido claro `#F5F4EF`, tarjetas blancas sin borde, textos casi negros `#17171A`,
+  tarjetas oscuras para resúmenes (mes, caja, encabezado de viaje), títulos de sección en
+  mayúsculas con un punto del color del perfil. Paleta en `src/lib/theme.ts`. Reemplaza el
+  estilo "MisPasajes" (azul marino `#0F2942`).
+- **Los valores de diseño viven en `src/lib/theme.ts`**: colores (`colors`, `methodColors`),
+  tamaños de letra (`fontSizes`), radios (`radii`) y sombras (`shadows`). Las pantallas no
+  escriben colores ni tamaños de letra sueltos. Única excepción, a propósito: la imagen del
+  boleto (`ticket-view.tsx`), que es blanco y negro y tiene su propia paleta. Tipografía: la
+  del sistema (la Plus Jakarta Sans de la maqueta no se instaló).
+- Las hojas que suben desde abajo (recordatorio de respaldo, pago, respaldos de Drive) son
+  una sola pieza, `src/components/bottom-sheet.tsx`.
 - **El color del perfil tiñe toda la app** (botones, calendario, +, filtros); por defecto
   `#0066FF`, el azul del diseño. El resto de la paleta es fija (`src/lib/theme.ts`).
 - **Ícono de la app** (desde la 1.0.2, imagen de referencia del usuario): asiento con círculo y
@@ -28,35 +37,51 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   la pantalla de carga (sobre su azul `#1E6FD9`). Sin cuadrado redondeado propio: la forma la
   pone Android. Los archivos de `assets/images` se armaron con un script de Python a partir de
   la referencia (el script no está en el repositorio).
-- Encabezado de las pantallas principales: **logo y nombre del negocio** (si no hay logo, ícono
-  de micro), lupa (todos los boletos) y menú ⋮ (Todos los boletos, Perfil, Ajustes).
-- Barra inferior: **Calendario · (+) emitir · Clientes**.
-- Pantalla principal = **calendario mensual** (lunes a domingo). Puntos por día: verde = hay
-  pasajeros pagados, **rojo** = hay saldos por cobrar. Días pasados: gris si todo está pagado,
-  rojo si quedó saldo. Hoy va en un círculo del color del perfil, con sus puntos debajo. Se
+- Encabezado del calendario **como el diseño** (decisión del usuario, 2026-11): "Salidas" + mes
+  y año grandes (tocarlo abre el selector de mes), botón "Hoy" si se ve otro mes, flechas y
+  **engranaje → Ajustes**. Sin logo, lupa ni menú ⋮: **Clientes** y **Todos los boletos**
+  (búsqueda) pasaron a Ajustes → Pasajeros; el Perfil se abre desde Ajustes.
+- Barra inferior: **Calendario · (+) Emitir · Caja** (decisión del usuario, 2026-11; antes
+  Clientes). El (+) es redondo, del color del perfil, con su nombre debajo.
+- Pantalla principal = **calendario mensual** (lunes a domingo). Cada día con pasajeros muestra
+  una etiqueta con la **cantidad de pasajeros** (con ícono de persona, para no confundirla con
+  el número del día) y puntos: verde = hay pasajeros pagados, **rojo** = hay saldos por cobrar.
+  Días pasados en gris (punto rojo si quedó saldo). Hoy lleva un **borde del color del perfil**.
+  Debajo: referencias y un resumen del mes (días con viajes, pasajeros, días con saldo). Se
   cambia de mes con las flechas, deslizando o tocando el nombre del mes.
-- **"Saldo" siempre en rojo** (puntos del calendario, filtro "Con saldo", tarjeta del pasajero):
+- **Caja** (pestaña): lo cobrado **hoy / esta semana (desde el lunes) / este mes (desde el
+  día 1)** por medio de pago (efectivo, transferencia, Mercado Pago), por fecha del pago; lo que
+  falta cobrar de las salidas de hoy en adelante; y la lista de cobros (tocar uno abre el
+  boleto). Los pagos de boletos anulados no cuentan. Solo lee datos: no cambia la base.
+- **"Saldo" siempre en rojo** (puntos del calendario, filtro "Con saldo", fila y tarjeta del
+  pasajero, "Queda debiendo" al emitir):
   el naranja se confundía con el color de la app (pedido del usuario, 2026-10-28).
 - Celulares argentinos de 10 números se muestran agrupados según la característica
   (`11 6106-0670`, `351 412-3456`, `2966 12-3456`); se guardan solo con números. Los
   **extranjeros** (cargados con "+" y código de país, o con otro largo) y lo que no empieza como
   una característica argentina (11, 2 o 3) se muestran tal como se cargaron (pedido del
   usuario, 2026-10-28).
-- Tocar un día abre la **lista de pasajeros del día**: búsqueda (nombre, DNI o N° de boleto),
-  filtros Todos / Cobrados / Con saldo con contador, tarjetas con trayecto, salida, asiento y
-  estado de pago. En la tarjeta, "Cobrado" va en verde y el **saldo pendiente en rojo** (con
-  seña o sin pago; la seña se aclara entre paréntesis), para no confundirlo con el color de la
-  app (pedido del usuario, 2026-10-28). La tarjeta lleva **borde gris visible y sombra más
-  marcada** para separarse del fondo a simple vista; el fondo de la app no cambia (pedido del
-  usuario, 2026-10-28). Si ese día hay más de un viaje, los pasajeros de cada viaje quedan
-  juntos (por hora, origen y destino) **sin encabezado de viaje**: la tarjeta ya muestra
-  trayecto y salida (pedido del usuario, 2026-10-28).
+- Tocar un día abre la **lista de pasajeros del día** (rediseño 2026-11): encabezado con la
+  fecha ("Hoy", "Mañana"…) y flechas al día con pasajeros anterior y siguiente; búsqueda
+  (nombre, DNI o N° de boleto); filtros Todos / Cobrados / Con saldo con contador. Cada viaje
+  (hora, origen y destino) va en un bloque con **encabezado oscuro** (hora, trayecto, empresa,
+  cantidad): las filas ya no muestran trayecto ni salida, por eso vuelve el encabezado de viaje
+  que se había sacado el 2026-10-28. Una fila por pasajero: asiento, "Apellido, Nombre", DNI,
+  estado de pago y botón de WhatsApp. "Cobrado" va en verde y el **saldo pendiente en rojo**
+  ("Debe $ …"; con seña, debajo dice "Seña $ …"), para no confundirlo con el color de la app.
   Un día vacío ofrece "Emitir boleto para este día" con la fecha ya cargada.
-- Botón **"Lista del día"** (ícono de copiar) en la lista de pasajeros del día: copia a todos
+- Botón **"Lista del día"** (ícono de copiar, fijo al pie de la lista del día): copia a todos
   los que viajan ese día (sin anulados, sin importar búsqueda ni filtro), una línea por
   pasajero, `APELLIDO NOMBRE DNI` en mayúsculas, sin separar por viaje. Reemplaza la
   exportación a CSV que estaba planeada (pedido del usuario, 2026-10-28).
 - El dato opcional del boleto se sigue llamando **"Asiento"** (no "Categoría").
+
+- **Emitir / editar boleto** (rediseño 2026-11): secciones en el orden del diseño, **Viaje**
+  (fecha y hora, origen y destino, empresa y asiento) · **Pasajero** · **Pago** ·
+  Observaciones, con campos de a dos por fila. Mismos campos y validaciones que antes (sin
+  Nacionalidad, que ya se había quitado; el campo "Contacto (celular)" ahora dice
+  "Celular"). El pie muestra "Queda debiendo $ …" (o "Pago completo") mientras se carga,
+  junto al botón.
 
 ## WhatsApp
 
@@ -107,7 +132,7 @@ El plan general (etapas, alcance) está en `contextplan.md`.
 |---|---|---|
 | Apellido, Nombre | Sí | Solo letras (tildes, ñ, espacio, `'`, `.`, `-`). Sin números ni símbolos. |
 | DNI | Sí | Se guarda sin puntos. **5 a 15 letras o números**, la misma regla para cualquier documento (DNI, cédula, pasaporte). |
-| Contacto (celular) | No | Si se carga: 8 a 15 números. |
+| Celular | No | Si se carga: 8 a 15 números. |
 | Sexo | Sí | Femenino / Masculino / X. |
 | Fecha y hora de salida | Sí | Selector nativo; hora en formato 24 h. |
 | Empresa | Sí | Texto libre. |

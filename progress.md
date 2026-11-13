@@ -17,6 +17,11 @@ lo de riesgo bajo y después las decisiones del usuario una por una (incluye **q
 Nacionalidad**, que es un cambio de regla). Todavía **sin unir a `main`**, sin subir a GitHub
 y sin probar en el celular. Detalle y pendientes en "Auditoría y
 limpieza previa al rediseño", más abajo.
+**Rediseño "Destino" aplicado** en la rama `rediseno` (sale de `limpieza-base`; 7 commits,
+sin unir y sin subir a GitHub): paleta nueva, barra Calendario · (+) Emitir · Caja, pantalla
+Caja, lista del día por viaje, formulario reordenado, y los valores de diseño centralizados
+en `src/lib/theme.ts`. `npm run check` con 116 pruebas y `expo export` de Android sin
+errores. **Sin probar en el celular.** Detalle en la feature 22.
 
 **Al 2026-10-28:** **Etapa 1 (Base) completa. Features 1–18 implementadas, con pruebas automáticas (107) y
 probadas por el usuario en la build de desarrollo** (rediseño, talonario, WhatsApp directo,
@@ -85,10 +90,12 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    `caveronicolas10-commits/mis-pasajeros-web`. Dominio autorizado
    `caveronicolas10-commits.github.io`. Ya entra cualquier cuenta de Google, sin anotarla.
 8. [ ] Juntar lo que reporte el vendedor que prueba el APK 1.0.2.
-9. [ ] Limpieza previa al rediseño: falta la Fase 6 (resumen para el rediseño), probar la rama
-   `limpieza-base` en el celular, unirla a `main` y subir
-   `web/privacidad.html` al repo `mis-pasajeros-web`.
-10. [ ] Rediseño visual (lo aplica el usuario después de la limpieza).
+9. [ ] Limpieza previa al rediseño: la rama `limpieza-base` quedó adentro de `rediseno`, así
+   que se prueba junto con el rediseño (paso 10). Falta subir `web/privacidad.html` al repo
+   `mis-pasajeros-web`.
+10. [ ] Rediseño "Destino" (feature 22): hecho en la rama `rediseno`. Falta **probarlo en el
+    celular** (lista en la feature 22) y, si está bien, unir `rediseno` a `main` y subirla a
+    GitHub (lleva también la limpieza).
 
 ---
 
@@ -98,10 +105,10 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 |---|---|
 | Código | `C:\dev\MisPasajeros` (fuera de OneDrive a propósito: `node_modules` rompe la sincronización). |
 | Probar en el celular | `npm start` → escanear el QR con **Expo Go 58.0.5** (si cambia la IP de la PC hay que volver a escanear). La de Play Store estaba atrasada: el APK oficial está en https://github.com/expo/expo-go-releases/releases (`Expo-Go-58.0.5.apk`). Celular y PC en la misma Wi-Fi. |
-| Verificar | `npm run check` (typecheck + lint + 109 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
+| Verificar | `npm run check` (typecheck + lint + 116 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
-| Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. |
+| Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. Ramas locales sin unir ni subir: `limpieza-base` y, encima, `rediseno` (rediseño "Destino"). |
 
 **Cuidado:**
 - No cambiar `android.package` (`com.mispasajeros.app`) ni la firma: los APK nuevos dejarían de
@@ -497,7 +504,9 @@ muestra logo y nombre del negocio.
   nativa generada es idéntica). Si no abre, compilar una build de desarrollo nueva.
 - **Fase 6** (resumen para el rediseño): entregada, es la sección que sigue.
 
-### Preparación para el rediseño (2026-11-13, solo listado: nada de esto está implementado)
+### Preparación para el rediseño (2026-11-13, listado previo al rediseño)
+- **Esta lista describe la app antes del rediseño "Destino".** Lo que se resolvió y lo que
+  quedó está en la feature 22, más abajo.
 - **Dónde vive cada cosa**
   - Pantallas, `src/app/` (14 rutas; títulos del encabezado en `src/app/_layout.tsx`):
     `(tabs)/index` calendario · `(tabs)/clientes` · `dia/[fecha]` lista del día · `boletos`
@@ -540,11 +549,93 @@ muestra logo y nombre del negocio.
   `clientes`, `papelera`, `passenger-card`), encabezado "nombre + #número" (2, con grises
   distintos), contador de Ajustes frente a `CountPill`, y los separadores de lista.
 
+### 22. Rediseño "Destino" (2026-11-13) ✅ 🧪 ⏳
+- Pedido del usuario: aplicar el diseño "Destino", que entregó como parche ya armado
+  (`rediseno.patch`, `APLICAR.md` y los archivos, en `OneDrive\Escritorio\rediseno-mispasajeros`,
+  fuera del repo). El parche estaba hecho sobre `main`, sin la limpieza: se trajo a la rama
+  **`rediseno`** (sale de `limpieza-base`) y los 8 choques se resolvieron **conservando la
+  limpieza** (confirmado por el usuario: "Sí, seguí").
+- **No es solo apariencia** (lo trae el diseño y el usuario lo confirmó): pantalla **Caja**
+  nueva, **Clientes** y **Todos los boletos** pasan a Ajustes → Pasajeros, se borra el
+  encabezado con logo, lupa y menú ⋮ (`app-header.tsx`), y la lista del día suma flechas al
+  día con pasajeros anterior y siguiente. Reglas en `docs/DECISIONES.md` → "Diseño y
+  navegación". **Sin cambios en la base** (sin migración), ni en `app.json`, ni dependencias.
+- Lo que el diseño de muestra traía distinto de lo acordado se dejó como estaba: saldo en
+  rojo, filtros Todos / Cobrados / Con saldo, DNI obligatorio, papelera sin borrar ni vaciar a
+  mano, color del perfil como acento, Respaldo y Avisos en sus pantallas.
+- **Qué cambió, por archivo**
+  - `src/lib/theme.ts`: paleta nueva (fondo cálido `#F5F4EF`, textos `#17171A`, tarjetas
+    oscuras) y nombres de los 10 colores del perfil (`brandColorName`).
+  - `src/components/ui.tsx`: secciones con título en mayúsculas y punto del color del perfil,
+    campos con fondo claro, opciones con borde oscuro al elegir, filtros con punto y contador,
+    `FieldRow` / `FieldCell` (dos campos por fila).
+  - `tab-bar.tsx` y `(tabs)/_layout.tsx`: barra **Calendario · (+) Emitir · Caja**.
+  - `(tabs)/index.tsx` y `month-calendar.tsx`: encabezado "Salidas" con mes grande, Hoy,
+    flechas y engranaje → Ajustes; cantidad de pasajeros por día; resumen del mes.
+  - `(tabs)/caja.tsx`, `db/caja.ts`, `lib/caja.ts` (nuevos): cobrado Hoy / Semana / Mes por
+    medio de pago, por cobrar en próximas salidas y lista de cobros. Solo lectura.
+  - `dia/[fecha].tsx` y `findAdjacentTripDate` en `db/tickets.ts`: encabezado propio con la
+    fecha, un bloque por viaje, WhatsApp por fila, "Lista del día" fijo abajo.
+  - `ticket-form.tsx` y `form-screen.tsx`: orden Viaje · Pasajero · Pago · Observaciones y
+    "Queda debiendo $ …" en el pie.
+  - `profile-form.tsx`, `ajustes.tsx`, `papelera.tsx`: restilizados. `clientes.tsx` dejó de ser
+    pestaña (ahora `src/app/clientes.tsx`).
+- **Diferencias con el parche tal como llegó** (por la limpieza):
+  - **Sin Nacionalidad**: el parche la traía de vuelta en el formulario y en las pruebas nuevas.
+    Se dejó quitada; "Celular" queda solo en su fila.
+  - Se mantienen `payment-list`, `use-ticket-sender`, las funciones en inglés (`copyList`, filtro
+    `all` / `paid` / `owing`), `formatDateOf`, y `SectionTitle` (ahora también lleva el punto de
+    color, así la ficha del cliente queda igual al resto).
+- **Centralización en `src/lib/theme.ts`** (pedida para el rediseño), después del parche:
+  - **Colores:** no queda ninguno escrito fuera del tema (27 lugares). Nombres nuevos:
+    `onColor`, `onDarkSoft`, `darkTrack`, `body`, `sectionTitle`, `backdrop`, `dangerText`,
+    `successText`, `warningText`, `warningStrong`, `info*`, `dotPaid`, `dotOwing`, `pastCount*`
+    y `methodColors` (medios de pago en Caja). Sombras nuevas: `segment`, `popup` y
+    `accentGlow()`.
+  - **Tamaños de letra:** escala `fontSizes` (13 tamaños con nombre); ninguna pantalla escribe
+    el número.
+  - **Radios:** escala `radii` (`tile`, `field`, `button`, `box`, `panel`, `card`, `sheet`,
+    `pill`). Quedan como número los círculos (su radio es la mitad de su tamaño) y dos
+    etiquetas chicas (6 y 8).
+  - **Hoja inferior:** una sola pieza, `src/components/bottom-sheet.tsx`, para el recordatorio
+    de respaldo, el pago y los respaldos de Drive.
+  - Cambios de apariencia mínimos por unificar: fondo del resumen de pagos (`#F7F8FA` →
+    `colors.soft`), fondo oscurecido de la hoja de pagos (igual a las otras), radio de esa hoja
+    (18 → 24) y márgenes de las tres hojas (16, 18 y 24 → 20).
+- **No se hizo**
+  - **Espaciados:** no se armó una escala; siguen como números en cada pantalla (son muchos
+    valores sueltos de un solo uso y una escala no los ordenaba mejor).
+  - **Tarjeta base:** las 4 tarjetas siguen separadas; el diseño les da forma distinta a cada una.
+  - **Tipografía Plus Jakarta Sans**, vista previa del boleto en el Perfil y mapa de butacas:
+    estaban en la maqueta y no venían en el parche.
+  - El detalle del boleto, la ficha del cliente, Respaldo, Avisos y Bienvenida no se rediseñaron
+    una por una: toman la paleta y las piezas nuevas. La imagen del boleto no se tocó.
+  - Fuera del código: `app.json` (colores de la pantalla de carga y del ícono) y `web/`.
+- 🧪 `tests/caja.test.ts` (6) y `tests/dia.test.ts` (1). `npm run check`: typecheck, lint y
+  **116 pruebas** sin fallas; ningún símbolo sin usar (`tsc --noUnusedLocals`);
+  `npx expo export --platform android` empaqueta sin errores.
+- ⏳ **Sin probar en el celular.** No hay código nativo nuevo, así que sirve la build de
+  desarrollo actual (`$env:APP_VARIANT = 'development'; npx expo start`) o Expo Go. Revisar:
+  1. Calendario: cantidad de pasajeros por día, puntos, hoy con borde, resumen del mes, flechas,
+     deslizar, tocar el mes, engranaje → Ajustes. En un teléfono chico, que entren el calendario
+     y la barra.
+  2. Barra: Calendario, (+) Emitir (también tocando la palabra), Caja.
+  3. Caja: Hoy / Semana / Mes con los totales correctos; "Por cobrar" lleva al calendario; tocar
+     un cobro abre el boleto; al anular un boleto pagado su cobro desaparece.
+  4. Lista del día: flechas, bloques por viaje, filtros, búsqueda, WhatsApp por fila, "Lista del
+     día".
+  5. Emitir y editar: orden nuevo, "Queda debiendo" cambia al cargar precio y pago, validaciones
+     y avisos de DNI como antes; **la hoja de pago sube con el teclado**.
+  6. Ajustes: Perfil, Clientes, Todos los boletos, Respaldo (hoja de respaldos de Drive: se
+     cierra tocando afuera), Papelera, Avisos.
+  7. Perfil: elegir y quitar logo, cambiar color (cambia toda la app al guardar).
+  8. De la limpieza, todavía sin probar: formulario sin Nacionalidad y DNI con teclado de letras.
+
 ---
 
 ## Pruebas automáticas
 
-`npm test` — 109 pruebas en 26 grupos, todas pasando (2026-11-13):
+`npm test` — 116 pruebas en 30 grupos, todas pasando (2026-11-13):
 
 | Archivo | Grupos |
 |---|---|
@@ -556,6 +647,8 @@ muestra logo y nombre del negocio.
 | `tests/backup.test.ts` | crear respaldo · restaurar respaldo · aviso de datos que se pierden · archivos que no sirven |
 | `tests/drive.test.ts` | cuándo toca el respaldo automático · recordatorio · cliente de Google Drive · respaldo automático a Drive · configuración fuera del respaldo |
 | `tests/avisos.test.ts` | avisos: qué se programa · avisos: reprogramar de a una · avisos: datos de la base |
+| `tests/caja.test.ts` | caja: cobros por período · caja: por cobrar · caja: períodos |
+| `tests/dia.test.ts` | lista del día: flechas |
 
 Regla: toda lógica nueva de base o validación lleva su prueba.
 
@@ -604,3 +697,6 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 - Auditoría y limpieza previa al rediseño: informe completo y cambios de riesgo bajo en la
   rama `limpieza-base` (ver la sección con ese nombre). Quedan las decisiones del usuario, la
   prueba en el celular, unir a `main` y la Fase 6 (resumen para el rediseño).
+- Rediseño "Destino" (feature 22) en la rama `rediseno`: parche del usuario traído sobre la
+  limpieza, valores de diseño centralizados en `theme.ts` y hoja inferior única. Falta
+  probarlo en el celular.
