@@ -51,7 +51,7 @@ export default function Ajustes() {
           style={[styles.item, styles.itemBorder]}>
           <Ionicons name="cloud-upload-outline" size={22} color={accent} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: colors.text }]}>Respaldo</Text>
+            <Text style={styles.itemTitle}>Respaldo</Text>
             <Text style={styles.meta}>En Google Drive o en un archivo</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.faint} />
@@ -59,7 +59,7 @@ export default function Ajustes() {
         <Pressable onPress={() => router.push('/papelera')} style={styles.item}>
           <Ionicons name="trash-outline" size={22} color={accent} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: colors.text }]}>Papelera</Text>
+            <Text style={styles.itemTitle}>Papelera</Text>
             <Text style={styles.meta}>Boletos anulados, se borran a los {TRASH_DAYS} días</Text>
           </View>
           {trash > 0 ? (
@@ -75,7 +75,7 @@ export default function Ajustes() {
         <Pressable onPress={() => router.push('/avisos')} style={styles.item}>
           <Ionicons name="notifications-outline" size={22} color={accent} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: colors.text }]}>Avisos</Text>
+            <Text style={styles.itemTitle}>Avisos</Text>
             <Text style={styles.meta}>Resumen del día y saldos de mañana</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.faint} />
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: 14, color: colors.muted, marginTop: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
-  itemTitle: { fontSize: 16, fontWeight: '600' },
+  itemTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   count: { minWidth: 26, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   countText: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
   version: { textAlign: 'center', color: colors.muted, fontSize: 13, marginTop: 8 },

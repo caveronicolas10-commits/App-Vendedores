@@ -48,6 +48,19 @@ export async function getSetting(db: SQLiteDatabase, key: SettingKey): Promise<s
   return row?.value ?? null;
 }
 
+export async function setSetting(db: SQLiteDatabase, key: SettingKey, value: string | null) {
+  if (value === null) {
+    await db.runAsync('DELETE FROM meta WHERE key = ?', key);
+  } else {
+    await db.runAsync(
+      `INSERT INTO meta (key, value) VALUES (?, ?)
+       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      key,
+      value,
+    );
+  }
+}
+
 const AVISO_OFF = 'off';
 
 function parseAvisoTime(value: string | null, fallback: string): string | null {
@@ -71,17 +84,4 @@ export async function setAvisoTime(
 ) {
   const key = which === 'resumen' ? SETTINGS.avisoResumen : SETTINGS.avisoSaldos;
   await setSetting(db, key, time ?? AVISO_OFF);
-}
-
-export async function setSetting(db: SQLiteDatabase, key: SettingKey, value: string | null) {
-  if (value === null) {
-    await db.runAsync('DELETE FROM meta WHERE key = ?', key);
-  } else {
-    await db.runAsync(
-      `INSERT INTO meta (key, value) VALUES (?, ?)
-       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-      key,
-      value,
-    );
-  }
 }

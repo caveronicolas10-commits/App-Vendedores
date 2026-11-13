@@ -21,10 +21,15 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 export function Section({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
-      {title ? <Text style={styles.sectionTitle}>{title}</Text> : null}
+      {title ? <SectionTitle>{title}</SectionTitle> : null}
       <View style={styles.card}>{children}</View>
     </View>
   );
+}
+
+/** Título chico en mayúsculas que va arriba de una sección. */
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return <Text style={styles.sectionTitle}>{children}</Text>;
 }
 
 type FieldProps = TextInputProps & {
@@ -383,7 +388,7 @@ export function CountPill({ text }: { text: string }) {
   );
 }
 
-export const styles = StyleSheet.create({
+const styles = StyleSheet.create({
   section: { marginBottom: 18 },
   sectionTitle: {
     fontSize: 12,

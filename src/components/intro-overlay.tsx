@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, Text } from 'react-native';
+import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 
 import { useProfile } from '@/lib/profile-context';
 import { alpha, colors } from '@/lib/theme';
@@ -53,13 +53,13 @@ export function IntroOverlay() {
         {profile?.logo ? (
           <Image source={{ uri: profile.logo }} style={styles.logo} />
         ) : (
-          <Animated.View
+          <View
             style={[
               styles.logo,
               { backgroundColor: accent, boxShadow: `0px 10px 25px -4px ${alpha(accent, 0.45)}` },
             ]}>
             <Ionicons name="bus" size={48} color="#FFFFFF" />
-          </Animated.View>
+          </View>
         )}
         <Text style={styles.name}>{profile?.business_name ?? 'Mis Pasajeros'}</Text>
       </Animated.View>

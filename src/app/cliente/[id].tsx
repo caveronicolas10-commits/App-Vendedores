@@ -6,7 +6,7 @@ import { Alert, Text, View } from 'react-native';
 import { FormScreen } from '@/components/form-screen';
 import { PassengerCard } from '@/components/passenger-card';
 import { useTicketSender } from '@/components/ticket-sender';
-import { Button, Chips, Field, InfoRow, Section, styles as uiStyles } from '@/components/ui';
+import { Button, Chips, Field, InfoRow, Section, SectionTitle } from '@/components/ui';
 import { dniTakenByOther, getClient, updateClient } from '@/db/clients';
 import { listTicketsByClient } from '@/db/tickets';
 import { SEX_LABELS, SEX_OPTIONS, type Client, type Ticket } from '@/db/types';
@@ -189,7 +189,7 @@ export default function ClienteFicha() {
         </View>
       </Section>
 
-      <Text style={uiStyles.sectionTitle}>Boletos ({tickets.length})</Text>
+      <SectionTitle>Boletos ({tickets.length})</SectionTitle>
       <View style={{ gap: 12 }}>
         {tickets.map((t) => (
           <PassengerCard

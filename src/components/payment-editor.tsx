@@ -60,7 +60,7 @@ export function PaymentList({ price, payments, onChange }: Props) {
         <Line
           label="Saldo"
           value={formatMoney(balance)}
-          color={balance > 0 ? colors.danger : balance < 0 ? colors.danger : colors.success}
+          color={balance !== 0 ? colors.danger : colors.success}
           strong
         />
         {balance < 0 ? (
