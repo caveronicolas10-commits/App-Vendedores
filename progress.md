@@ -379,6 +379,17 @@ muestra logo y nombre del negocio.
   actualización. `expo install` trajo `expo-notifications` 58.1.7. Los 10 parches nuevos de
   Expo se aplicaron después (ver Estado actual).
 
+### Prueba con un vendedor (desde 2026-10-28)
+- Decisión del usuario: GitHub queda para después. El APK 1.0.2 se le da a **un vendedor para
+  probarlo una semana**. Claude armó el texto con cómo instalarla y usarla (en el chat).
+- ⏳ Juntar lo que reporte el vendedor y anotarlo acá.
+
+### Repositorio en GitHub (2026-11-13)
+- El código se subió a https://github.com/caveronicolas10-commits/App-Vendedores (rama `main`)
+  para poder trabajar desde otra PC. En la PC nueva: `git clone` + `npm install`.
+- No se suben `node_modules/`, `.expo/`, `android/`/`ios/` ni claves (`*.jks`, `*.p12`, etc.,
+  ver `.gitignore`). La clave de firma del APK la guarda EAS en la nube, no el repo.
+
 ### 21. Ícono nuevo de la app ✅ ⏳
 - Pedido del usuario (2026-10-28), con una imagen de referencia: asiento con círculo y check.
   Respuestas: fondo **negro** (`#121212`), también en la **pantalla de carga** (dibujo nuevo
