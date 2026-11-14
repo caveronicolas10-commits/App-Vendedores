@@ -11,8 +11,8 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-11-14)
 
-**Al 2026-11-14:** rediseño "Destino" y limpieza **unidos a `main`** (local, 24 commits
-adelante de GitHub, **sin subir**). Revisado cómo se adapta a pantallas angostas y a la letra
+**Al 2026-11-14:** rediseño "Destino" y limpieza **unidos a `main`** (solo en esta PC:
+**sin subir** a GitHub). Revisado cómo se adapta a pantallas angostas y a la letra
 grande del sistema, con seis ajustes (feature 22). **APK v1.0.3 en compilación** (build
 23865d1b, versionCode 6). **Nada de esto está probado en el celular todavía.**
 
