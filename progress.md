@@ -13,7 +13,7 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 **Al 2026-11-14:** rediseño "Destino" y limpieza **unidos a `main`** y **subidos a
 GitHub** (pedido del usuario). Revisado cómo se adapta a pantallas angostas y a la letra
-grande del sistema, con seis ajustes (feature 22). **APK v1.0.3 en compilación** (build
+grande del sistema, con seis ajustes (feature 22). **APK v1.0.3 compilado** (build
 23865d1b, versionCode 6). **Nada de esto está probado en el celular todavía.**
 
 **Al 2026-11-13:** APK **v1.0.2** compilado y en prueba con un vendedor. Código en GitHub.
@@ -98,7 +98,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 9. [ ] Limpieza previa al rediseño: unida a `main` junto con el rediseño. Falta subir
    `web/privacidad.html` al repo `mis-pasajeros-web`.
 10. [ ] Rediseño "Destino" (feature 22): unido a `main` (2026-11-14, pedido del usuario) y
-    **APK v1.0.3 en compilación**. Falta: instalar el APK **encima** del 1.0.2 y probarlo
+    **APK v1.0.3 compilado**. Falta: instalar el APK **encima** del 1.0.2 y probarlo
     (lista en la feature 22; mirar sobre todo cómo se ve en el teléfono). `main` ya está
     subida a GitHub (2026-11-14).
 
@@ -140,7 +140,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 
 | Fecha | Versión | versionCode | Build | Resultado | Notas |
 |---|---|---|---|---|---|
-| 2026-11-14 | 1.0.3 | 6 | [23865d1b](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/23865d1b-f22c-45c5-9359-bbe606017059) | ⏳ Lanzado | APK de producción (commit c285f7d): limpieza (sin Nacionalidad), rediseño "Destino" con Caja y ajustes para pantallas angostas. Misma firma: se instala encima del 1.0.2. Sin migración nueva. Resultado de la compilación sin confirmar al escribir esto. |
+| 2026-11-14 | 1.0.3 | 6 | [23865d1b](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/23865d1b-f22c-45c5-9359-bbe606017059) | ✅ Compilado | APK de producción (commit c285f7d): limpieza (sin Nacionalidad), rediseño "Destino" con Caja y ajustes para pantallas angostas. Misma firma: se instala encima del 1.0.2. Sin migración nueva. Instalación en el celular: pendiente. |
 | 2026-10-21 | 1.0.0 | 2 | [80517061](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/80517061-354a-48fe-ad7f-04b8b37c3b0f) | ✅ Compilado | Primera build. Firma (keystore) generada en la nube de Expo, guardada en la cuenta. versionCode lo incrementa EAS solo (`appVersionSource: remote`). Instalación en el celular: pendiente de confirmar. |
 | 2026-10-27 | 1.0.0 (dev) | — | [57afd0f2](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/57afd0f2-8318-4156-955c-4377907b9af8) | ✅ Compilado | Build de desarrollo (`com.mispasajeros.app.dev`, "Mis Pasajeros (dev)") con los parches de Expo. Keystore propio generado en EAS. Para probar Drive y WhatsApp directo. |
 | 2026-10-28 | 1.0.2 | 5 | [cb5dfafe](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/cb5dfafe-3984-42fd-a915-058ae09f7ecf) | ✅ Compilado | APK de producción (commit 8ae3eb3): botón "Lista del día", tarjeta con más contraste, lista sin encabezado de viaje, arreglos de respaldo y celulares, ícono nuevo. La build anterior 4eee3647 (versionCode 4, ícono viejo) se canceló. |
