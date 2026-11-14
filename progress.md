@@ -11,8 +11,8 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ## Estado actual (2026-11-14)
 
-**Al 2026-11-14:** rediseño "Destino" y limpieza **unidos a `main`** (solo en esta PC:
-**sin subir** a GitHub). Revisado cómo se adapta a pantallas angostas y a la letra
+**Al 2026-11-14:** rediseño "Destino" y limpieza **unidos a `main`** y **subidos a
+GitHub** (pedido del usuario). Revisado cómo se adapta a pantallas angostas y a la letra
 grande del sistema, con seis ajustes (feature 22). **APK v1.0.3 en compilación** (build
 23865d1b, versionCode 6). **Nada de esto está probado en el celular todavía.**
 
@@ -99,8 +99,8 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    `web/privacidad.html` al repo `mis-pasajeros-web`.
 10. [ ] Rediseño "Destino" (feature 22): unido a `main` (2026-11-14, pedido del usuario) y
     **APK v1.0.3 en compilación**. Falta: instalar el APK **encima** del 1.0.2 y probarlo
-    (lista en la feature 22; mirar sobre todo cómo se ve en el teléfono), y subir `main` a
-    GitHub (`git push`), que todavía no se hizo.
+    (lista en la feature 22; mirar sobre todo cómo se ve en el teléfono). `main` ya está
+    subida a GitHub (2026-11-14).
 
 ---
 
@@ -113,7 +113,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 | Verificar | `npm run check` (typecheck + lint + 116 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
-| Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. `main` local tiene la limpieza y el rediseño (2026-11-14) y está **sin subir** a GitHub; las ramas `limpieza-base` y `rediseno` quedaron adentro de `main` y se pueden borrar. |
+| Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. `main` tiene la limpieza y el rediseño y está subida a GitHub (2026-11-14); las ramas locales `limpieza-base` y `rediseno` quedaron adentro de `main` y se pueden borrar. |
 
 **Cuidado:**
 - No cambiar `android.package` (`com.mispasajeros.app`) ni la firma: los APK nuevos dejarían de
@@ -732,4 +732,4 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 ### 2026-11-14
 - Revisión de tamaños de pantalla y seis ajustes (feature 22). Versión **1.0.3**. Por pedido
   del usuario, `rediseno` (con la limpieza) se unió a `main` y se lanzó el APK de producción
-  (build 23865d1b). Sin subir a GitHub.
+  (build 23865d1b). Después, también por pedido del usuario, `main` se subió a GitHub.
