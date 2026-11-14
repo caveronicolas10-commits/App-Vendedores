@@ -9,7 +9,12 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ---
 
-## Estado actual (2026-11-13)
+## Estado actual (2026-11-14)
+
+**Al 2026-11-14:** rediseño "Destino" y limpieza **unidos a `main`** (local, 24 commits
+adelante de GitHub, **sin subir**). Revisado cómo se adapta a pantallas angostas y a la letra
+grande del sistema, con seis ajustes (feature 22). **APK v1.0.3 en compilación** (build
+23865d1b, versionCode 6). **Nada de esto está probado en el celular todavía.**
 
 **Al 2026-11-13:** APK **v1.0.2** compilado y en prueba con un vendedor. Código en GitHub.
 **Auditoría y limpieza previa al rediseño visual** hecha en la rama `limpieza-base`: primero
@@ -17,8 +22,8 @@ lo de riesgo bajo y después las decisiones del usuario una por una (incluye **q
 Nacionalidad**, que es un cambio de regla). Todavía **sin unir a `main`**, sin subir a GitHub
 y sin probar en el celular. Detalle y pendientes en "Auditoría y
 limpieza previa al rediseño", más abajo.
-**Rediseño "Destino" aplicado** en la rama `rediseno` (sale de `limpieza-base`; 7 commits,
-sin unir y sin subir a GitHub): paleta nueva, barra Calendario · (+) Emitir · Caja, pantalla
+**Rediseño "Destino" aplicado** en la rama `rediseno` (sale de `limpieza-base`; unida a
+`main` el 2026-11-14): paleta nueva, barra Calendario · (+) Emitir · Caja, pantalla
 Caja, lista del día por viaje, formulario reordenado, y los valores de diseño centralizados
 en `src/lib/theme.ts`. `npm run check` con 116 pruebas y `expo export` de Android sin
 errores. **Sin probar en el celular.** Detalle en la feature 22.
@@ -90,12 +95,12 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
    `caveronicolas10-commits/mis-pasajeros-web`. Dominio autorizado
    `caveronicolas10-commits.github.io`. Ya entra cualquier cuenta de Google, sin anotarla.
 8. [ ] Juntar lo que reporte el vendedor que prueba el APK 1.0.2.
-9. [ ] Limpieza previa al rediseño: la rama `limpieza-base` quedó adentro de `rediseno`, así
-   que se prueba junto con el rediseño (paso 10). Falta subir `web/privacidad.html` al repo
-   `mis-pasajeros-web`.
-10. [ ] Rediseño "Destino" (feature 22): hecho en la rama `rediseno`. Falta **probarlo en el
-    celular** (lista en la feature 22) y, si está bien, unir `rediseno` a `main` y subirla a
-    GitHub (lleva también la limpieza).
+9. [ ] Limpieza previa al rediseño: unida a `main` junto con el rediseño. Falta subir
+   `web/privacidad.html` al repo `mis-pasajeros-web`.
+10. [ ] Rediseño "Destino" (feature 22): unido a `main` (2026-11-14, pedido del usuario) y
+    **APK v1.0.3 en compilación**. Falta: instalar el APK **encima** del 1.0.2 y probarlo
+    (lista en la feature 22; mirar sobre todo cómo se ve en el teléfono), y subir `main` a
+    GitHub (`git push`), que todavía no se hizo.
 
 ---
 
@@ -108,7 +113,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 | Verificar | `npm run check` (typecheck + lint + 116 pruebas). Tiene que dar 0 fallas antes de guardar o compilar. |
 | Compilar APK | `npx eas-cli@latest build -p android --profile production` (15–30 min en la nube gratuita). |
 | Cuenta Expo | `carp1713` (entra con Google → en la terminal `npx eas-cli@latest login --device`). Proyecto: https://expo.dev/accounts/carp1713/projects/mis-pasajeros |
-| Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. Ramas locales sin unir ni subir: `limpieza-base` y, encima, `rediseno` (rediseño "Destino"). |
+| Git | Rama `main`, autor local `carp1713`. Remoto `origin`: https://github.com/caveronicolas10-commits/App-Vendedores. Punto de vuelta anterior a la limpieza: etiqueta local `pre-limpieza-2026-11-13`. `main` local tiene la limpieza y el rediseño (2026-11-14) y está **sin subir** a GitHub; las ramas `limpieza-base` y `rediseno` quedaron adentro de `main` y se pueden borrar. |
 
 **Cuidado:**
 - No cambiar `android.package` (`com.mispasajeros.app`) ni la firma: los APK nuevos dejarían de
@@ -135,6 +140,7 @@ de desarrollo 8ba47ac7 no los tiene (el APK v1.0.1 sí los va a llevar).
 
 | Fecha | Versión | versionCode | Build | Resultado | Notas |
 |---|---|---|---|---|---|
+| 2026-11-14 | 1.0.3 | 6 | [23865d1b](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/23865d1b-f22c-45c5-9359-bbe606017059) | ⏳ Lanzado | APK de producción (commit c285f7d): limpieza (sin Nacionalidad), rediseño "Destino" con Caja y ajustes para pantallas angostas. Misma firma: se instala encima del 1.0.2. Sin migración nueva. Resultado de la compilación sin confirmar al escribir esto. |
 | 2026-10-21 | 1.0.0 | 2 | [80517061](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/80517061-354a-48fe-ad7f-04b8b37c3b0f) | ✅ Compilado | Primera build. Firma (keystore) generada en la nube de Expo, guardada en la cuenta. versionCode lo incrementa EAS solo (`appVersionSource: remote`). Instalación en el celular: pendiente de confirmar. |
 | 2026-10-27 | 1.0.0 (dev) | — | [57afd0f2](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/57afd0f2-8318-4156-955c-4377907b9af8) | ✅ Compilado | Build de desarrollo (`com.mispasajeros.app.dev`, "Mis Pasajeros (dev)") con los parches de Expo. Keystore propio generado en EAS. Para probar Drive y WhatsApp directo. |
 | 2026-10-28 | 1.0.2 | 5 | [cb5dfafe](https://expo.dev/accounts/carp1713/projects/mis-pasajeros/builds/cb5dfafe-3984-42fd-a915-058ae09f7ecf) | ✅ Compilado | APK de producción (commit 8ae3eb3): botón "Lista del día", tarjeta con más contraste, lista sin encabezado de viaje, arreglos de respaldo y celulares, ícono nuevo. La build anterior 4eee3647 (versionCode 4, ícono viejo) se canceló. |
@@ -611,6 +617,25 @@ muestra logo y nombre del negocio.
   - El detalle del boleto, la ficha del cliente, Respaldo, Avisos y Bienvenida no se rediseñaron
     una por una: toman la paleta y las piezas nuevas. La imagen del boleto no se tocó.
   - Fuera del código: `app.json` (colores de la pantalla de carga y del ícono) y `web/`.
+- **Tamaños de pantalla (2026-11-14, pregunta del usuario).** Revisión leyendo los anchos de
+  cada pantalla para teléfonos de 320, 360 y 412 dp y con la letra del sistema agrandada (no
+  hay emulador: **no se vio en pantalla**). Las medidas son en dp y los anchos se reparten,
+  así que las proporciones se mantienen; lo que no entraba y se corrigió:
+  1. **Mes del calendario:** con el botón "Hoy" al lado de las flechas, "Septiembre 2026" se
+     cortaba incluso en teléfonos grandes. "Hoy" pasó arriba, junto a "Salidas", y el mes
+     achica la letra si hace falta.
+  2. **Fecha de salida del formulario:** en media fila la fecha larga ocupaba tres renglones
+     al lado de la hora de uno. Ahora se muestra corta, "Mié 21/10/2026" (`formatDateCompact`,
+     con prueba), en un renglón.
+  3. **Trayecto del viaje** en la lista del día: se cortaba el destino ("Buenos Aires → J…");
+     ahora puede usar dos renglones.
+  4. **Nombre del pasajero** en la lista del día: hasta dos renglones en vez de cortarse.
+  5. **Importes de Caja** (total y por medio de pago): achican la letra en vez de partirse.
+  6. **Celdas del calendario:** crecen en alto con la letra grande del sistema, que ahí
+     agranda hasta 1,3 veces.
+  Sin resolver, solo con pantalla muy angosta y letra grande a la vez: las etiquetas de dos
+  campos en la misma fila pueden quedar a distinta altura, y la cantidad de pasajeros de dos
+  cifras queda justa en la celda.
 - 🧪 `tests/caja.test.ts` (6) y `tests/dia.test.ts` (1). `npm run check`: typecheck, lint y
   **116 pruebas** sin fallas; ningún símbolo sin usar (`tsc --noUnusedLocals`);
   `npx expo export --platform android` empaqueta sin errores.
@@ -630,6 +655,9 @@ muestra logo y nombre del negocio.
      cierra tocando afuera), Papelera, Avisos.
   7. Perfil: elegir y quitar logo, cambiar color (cambia toda la app al guardar).
   8. De la limpieza, todavía sin probar: formulario sin Nacionalidad y DNI con teclado de letras.
+  9. Tamaños: el mes con "Hoy" visible (ir a otro mes), la fecha de salida en un renglón, un
+     trayecto largo y un nombre largo en la lista del día, y Caja con importes grandes. Si se
+     puede, también con la letra del teléfono agrandada (Ajustes de Android → Pantalla).
 
 ---
 
@@ -700,3 +728,8 @@ Regla: toda lógica nueva de base o validación lleva su prueba.
 - Rediseño "Destino" (feature 22) en la rama `rediseno`: parche del usuario traído sobre la
   limpieza, valores de diseño centralizados en `theme.ts` y hoja inferior única. Falta
   probarlo en el celular.
+
+### 2026-11-14
+- Revisión de tamaños de pantalla y seis ajustes (feature 22). Versión **1.0.3**. Por pedido
+  del usuario, `rediseno` (con la limpieza) se unió a `main` y se lanzó el APK de producción
+  (build 23865d1b). Sin subir a GitHub.
