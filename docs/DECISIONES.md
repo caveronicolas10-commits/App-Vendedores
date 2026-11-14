@@ -30,6 +30,14 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   del sistema (la Plus Jakarta Sans de la maqueta no se instaló).
 - Las hojas que suben desde abajo (recordatorio de respaldo, pago, respaldos de Drive) son
   una sola pieza, `src/components/bottom-sheet.tsx`.
+- **Tamaños de pantalla.** Las medidas son en puntos de Android (dp), así que el diseño
+  mantiene sus proporciones en teléfonos chicos y grandes; los anchos se reparten (no hay
+  anchos fijos de pantalla). Donde un texto puede no entrar (pantalla angosta o letra grande
+  del sistema) la regla es **no cortar el dato**: los importes de Caja, el mes del calendario y
+  la fecha y la hora del formulario achican la letra hasta entrar en un renglón; el nombre del
+  pasajero y el trayecto del viaje pasan a dos renglones. La fecha de salida del formulario se
+  muestra corta ("Mié 21/10/2026"). En las celdas del calendario la letra del sistema agranda
+  hasta 1,3 veces como máximo (son siete por fila) y la celda crece en alto.
 - **El color del perfil tiñe toda la app** (botones, calendario, +, filtros); por defecto
   `#0066FF`, el azul del diseño. El resto de la paleta es fija (`src/lib/theme.ts`).
 - **Ícono de la app** (desde la 1.0.2, imagen de referencia del usuario): asiento con círculo y
@@ -38,7 +46,8 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   pone Android. Los archivos de `assets/images` se armaron con un script de Python a partir de
   la referencia (el script no está en el repositorio).
 - Encabezado del calendario **como el diseño** (decisión del usuario, 2026-11): "Salidas" + mes
-  y año grandes (tocarlo abre el selector de mes), botón "Hoy" si se ve otro mes, flechas y
+  y año grandes (tocarlo abre el selector de mes), botón "Hoy" junto a "Salidas" si se ve otro
+  mes (al lado de las flechas le sacaba lugar al nombre del mes), flechas y
   **engranaje → Ajustes**. Sin logo, lupa ni menú ⋮: **Clientes** y **Todos los boletos**
   (búsqueda) pasaron a Ajustes → Pasajeros; el Perfil se abre desde Ajustes.
 - Barra inferior: **Calendario · (+) Emitir · Caja** (decisión del usuario, 2026-11; antes

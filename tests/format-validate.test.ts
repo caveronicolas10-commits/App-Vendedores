@@ -17,6 +17,8 @@ describe('formatos', () => {
     assert.equal(f.formatDate('2026-10-21'), '21/10/2026');
     assert.equal(f.formatDateLong('2026-10-21'), 'miércoles 21 de octubre de 2026');
     assert.equal(f.formatDateShort('2026-10-21'), 'Mié 21/10');
+    assert.equal(f.formatDateCompact('2026-10-21'), 'Mié 21/10/2026');
+    assert.equal(f.formatDateCompact('2027-01-03'), 'Dom 03/01/2027');
     assert.equal(f.toIsoDate(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
     // Fecha local de un momento, venga como Date o como texto ISO con hora.
     const moment = new Date(2026, 0, 5, 23, 59);

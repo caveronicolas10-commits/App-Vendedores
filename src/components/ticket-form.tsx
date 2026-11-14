@@ -220,6 +220,7 @@ export function TicketForm({
             <DateField
               label="Fecha de salida"
               required
+              compact
               value={form.departure_date}
               onChange={(v) => {
                 set('departure_date', v);

@@ -88,9 +88,15 @@ export default function Caja() {
 
       <View style={styles.total}>
         <View style={styles.totalTop}>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.totalLabel}>{periodTitle(period, today)}</Text>
-            <Text style={styles.totalAmount}>{formatMoney(totals.total)}</Text>
+            <Text
+              style={styles.totalAmount}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}>
+              {formatMoney(totals.total)}
+            </Text>
           </View>
           <Text style={styles.totalCount}>
             {totals.count} {totals.count === 1 ? 'cobro' : 'cobros'}
@@ -109,14 +115,24 @@ export default function Caja() {
         </View>
         <View style={styles.methods}>
           {METHOD_ORDER.map((m) => (
-            <View key={m} style={{ flex: 1, gap: 2 }}>
+            <View key={m} style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <View style={styles.methodLabelRow}>
                 <View style={[styles.methodDot, { backgroundColor: methodColors[m].bar }]} />
-                <Text style={styles.methodLabel} numberOfLines={1}>
+                <Text
+                  style={styles.methodLabel}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}>
                   {METHODS[m].label}
                 </Text>
               </View>
-              <Text style={styles.methodAmount}>{formatMoney(totals[m])}</Text>
+              <Text
+                style={styles.methodAmount}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}>
+                {formatMoney(totals[m])}
+              </Text>
             </View>
           ))}
         </View>

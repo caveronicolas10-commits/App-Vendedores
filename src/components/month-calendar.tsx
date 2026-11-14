@@ -11,6 +11,12 @@ import { colors, fontSizes, radii, shadows } from '@/lib/theme';
 /** Días de la semana del encabezado del calendario (lunes a domingo). */
 const WEEKDAY_NAMES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
+/**
+ * Tope de agrandado de la letra dentro de las celdas del calendario: son siete por fila y con
+ * la letra del sistema muy grande el número y la cantidad no entran.
+ */
+const CELL_FONT_MAX = 1.3;
+
 const monthKey = (year: number, month: number) => `${year}-${String(month + 1).padStart(2, '0')}`;
 
 /**
@@ -37,29 +43,36 @@ export function MonthHeader({
 
   return (
     <View style={styles.header}>
-      <Pressable
-        onPress={() => setPicker(true)}
-        style={styles.titleButton}
-        accessibilityRole="button"
-        accessibilityLabel={`${monthLabel(year, month)}. Elegir otro mes`}>
-        <Text style={styles.overline}>Salidas</Text>
-        <View style={styles.titleRow}>
-          <Text style={styles.title} numberOfLines={1}>
+      {/* "Hoy" va arriba, junto a "Salidas": al lado de las flechas le sacaba lugar al mes. */}
+      <View style={styles.titleBlock}>
+        <View style={styles.overlineRow}>
+          <Text style={styles.overline}>Salidas</Text>
+          {!isCurrentMonth ? (
+            <Pressable
+              onPress={() =>
+                onChangeMonth(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1)
+              }
+              hitSlop={8}
+              style={[styles.todayPill, { borderColor: accent }]}
+              accessibilityRole="button"
+              accessibilityLabel="Volver al mes actual">
+              <Text style={[styles.todayText, { color: accent }]}>Hoy</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        <Pressable
+          onPress={() => setPicker(true)}
+          hitSlop={6}
+          style={styles.titleRow}
+          accessibilityRole="button"
+          accessibilityLabel={`${monthLabel(year, month)}. Elegir otro mes`}>
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
             {monthLabel(year, month)}
           </Text>
           <Ionicons name="chevron-down" size={18} color={colors.muted} />
-        </View>
-      </Pressable>
-
-      {!isCurrentMonth ? (
-        <Pressable
-          onPress={() => onChangeMonth(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1)}
-          style={[styles.todayPill, { borderColor: accent }]}
-          accessibilityRole="button"
-          accessibilityLabel="Volver al mes actual">
-          <Text style={[styles.todayText, { color: accent }]}>Hoy</Text>
         </Pressable>
-      ) : null}
+      </View>
+
       <Pressable
         onPress={() => onMove(-1)}
         style={styles.roundButton}
@@ -133,7 +146,7 @@ export function MonthCalendar({ year, month, today, days, onMove, onSelectDay }:
     <View style={styles.card}>
       <View style={styles.weekdays}>
         {WEEKDAY_NAMES.map((d) => (
-          <Text key={d} style={styles.weekday}>
+          <Text key={d} style={styles.weekday} maxFontSizeMultiplier={CELL_FONT_MAX}>
             {d}
           </Text>
         ))}
@@ -169,6 +182,7 @@ export function MonthCalendar({ year, month, today, days, onMove, onSelectDay }:
                     pressed && { opacity: 0.6 },
                   ]}>
                   <Text
+                    maxFontSizeMultiplier={CELL_FONT_MAX}
                     style={[
                       styles.number,
                       !d.inMonth
@@ -184,7 +198,9 @@ export function MonthCalendar({ year, month, today, days, onMove, onSelectDay }:
                     <View
                       style={[styles.count, past ? styles.countPast : { backgroundColor: accent }]}>
                       <Ionicons name="person" size={9} color={past ? colors.pastCountText : colors.onColor} />
-                      <Text style={[styles.countText, past && { color: colors.pastCountText }]}>
+                      <Text
+                        maxFontSizeMultiplier={CELL_FONT_MAX}
+                        style={[styles.countText, past && { color: colors.pastCountText }]}>
                         {info.passengers}
                       </Text>
                     </View>
@@ -325,7 +341,9 @@ function MonthPicker(props: {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  titleButton: { flex: 1, minWidth: 0 },
+  titleBlock: { flex: 1, minWidth: 0 },
+  // Alto fijo para que el encabezado no salte cuando aparece "Hoy".
+  overlineRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28 },
   overline: { fontSize: fontSizes.label, fontWeight: '600', color: colors.muted },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   title: {
@@ -345,9 +363,9 @@ const styles = StyleSheet.create({
   },
   darkButton: { backgroundColor: colors.dark },
   todayPill: {
-    minHeight: 32,
+    minHeight: 26,
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     borderRadius: radii.pill,
     borderWidth: 1.5,
     backgroundColor: colors.card,
@@ -372,7 +390,7 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row', gap: 4 },
   day: {
     flex: 1,
-    height: 60,
+    minHeight: 60,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 5,
@@ -389,7 +407,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    height: 20,
+    minHeight: 20,
     paddingHorizontal: 5,
     borderRadius: 6,
   },

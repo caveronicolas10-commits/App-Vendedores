@@ -78,6 +78,11 @@ export function formatDateShort(iso: string): string {
   return `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 }
 
+/** "2026-10-21" -> "Mié 21/10/2026": fecha con año que entra en un campo de media fila. */
+export function formatDateCompact(iso: string): string {
+  return `${formatDateShort(iso)}/${iso.slice(0, 4)}`;
+}
+
 /** Date -> "08:30" */
 export function toTime(d: Date): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;

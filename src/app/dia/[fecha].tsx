@@ -251,7 +251,7 @@ function TripBlock({
       <View style={styles.trip}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.tripTime}>{trip.departure_time} h</Text>
-          <Text style={styles.tripRoute} numberOfLines={1}>
+          <Text style={styles.tripRoute} numberOfLines={2}>
             {trip.origin} → {trip.destination}
           </Text>
         </View>
@@ -321,7 +321,7 @@ function PassengerRow({
         </Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={2}>
           {t.last_name}, {t.first_name}
         </Text>
         <Text style={styles.dni} numberOfLines={1}>

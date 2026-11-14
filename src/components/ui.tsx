@@ -12,7 +12,14 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { formatDateLong, fromIsoDate, fromTime, toIsoDate, toTime } from '@/lib/format';
+import {
+  formatDateCompact,
+  formatDateLong,
+  fromIsoDate,
+  fromTime,
+  toIsoDate,
+  toTime,
+} from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { colors, fontSizes, radii, shadows, tint } from '@/lib/theme';
 
@@ -136,8 +143,18 @@ type PickerFieldProps = {
   required?: boolean;
 };
 
-/** Fecha en formato YYYY-MM-DD, con el selector nativo de Android. */
-export function DateField({ label, value, onChange, error, required }: PickerFieldProps) {
+/**
+ * Fecha en formato YYYY-MM-DD, con el selector nativo de Android. `compact`: para media fila;
+ * muestra "Mié 21/10/2026" en un solo renglón en vez de la fecha con todas las letras.
+ */
+export function DateField({
+  label,
+  value,
+  onChange,
+  error,
+  required,
+  compact,
+}: PickerFieldProps & { compact?: boolean }) {
   const open = () =>
     DateTimePickerAndroid.open({
       value: value ? fromIsoDate(value) : new Date(),
@@ -147,8 +164,9 @@ export function DateField({ label, value, onChange, error, required }: PickerFie
   return (
     <PickerButton
       label={label}
-      text={value ? formatDateLong(value) : 'Elegir fecha'}
+      text={value ? (compact ? formatDateCompact(value) : formatDateLong(value)) : 'Elegir fecha'}
       icon="calendar-outline"
+      oneLine={compact}
       empty={!value}
       onPress={open}
       error={error}
@@ -171,6 +189,7 @@ export function TimeField({ label, value, onChange, error, required }: PickerFie
       label={label}
       text={value ? `${value} h` : 'Elegir hora'}
       icon="time-outline"
+      oneLine
       empty={!value}
       onPress={open}
       error={error}
@@ -187,6 +206,8 @@ function PickerButton(props: {
   onPress: () => void;
   error?: string | null;
   required?: boolean;
+  /** Un solo renglón: si no entra, la letra se achica en vez de cortar el texto. */
+  oneLine?: boolean;
 }) {
   return (
     <View style={styles.field}>
@@ -194,7 +215,11 @@ function PickerButton(props: {
       <Pressable
         onPress={props.onPress}
         style={[styles.input, styles.pickerButton, props.error ? styles.inputError : null]}>
-        <Text style={[styles.pickerText, props.empty && { color: colors.subtle }]}>
+        <Text
+          style={[styles.pickerText, props.empty && { color: colors.subtle }]}
+          numberOfLines={props.oneLine ? 1 : undefined}
+          adjustsFontSizeToFit={props.oneLine}
+          minimumFontScale={0.7}>
           {props.text}
         </Text>
         <Ionicons name={props.icon} size={20} color={colors.muted} />
@@ -454,7 +479,12 @@ const styles = StyleSheet.create({
   },
   noticeInfo: { backgroundColor: colors.infoSoft, borderWidth: 1, borderColor: colors.infoBorder },
   noticeText: { fontSize: fontSizes.label, flex: 1 },
-  pickerButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pickerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
   pickerText: { fontSize: fontSizes.input, fontWeight: '600', color: colors.strong, flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
