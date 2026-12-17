@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { QueryState, useFocusedQuery } from '@/components/query-state';
 import { Button, Empty, FilterChip, SearchBox } from '@/components/ui';
 import { useTicketSender } from '@/components/use-ticket-sender';
 import { findAdjacentTripDate, listTicketsByDate } from '@/db/tickets';
@@ -50,33 +51,23 @@ export default function DiaPasajeros() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
-  const [tickets, setTickets] = useState<Ticket[] | null>(null);
-  const [adjacent, setAdjacent] = useState<{ prev: string | null; next: string | null }>({
-    prev: null,
-    next: null,
-  });
+  const { data, failed, retry } = useFocusedQuery(
+    useCallback(async () => {
+      const [tickets, prev, next] = await Promise.all([
+        listTicketsByDate(db, fecha),
+        findAdjacentTripDate(db, fecha, 'prev'),
+        findAdjacentTripDate(db, fecha, 'next'),
+      ]);
+      return { tickets, prev, next };
+    }, [db, fecha]),
+  );
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [copied, setCopied] = useState(false);
   const sender = useTicketSender();
 
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      Promise.all([
-        listTicketsByDate(db, fecha),
-        findAdjacentTripDate(db, fecha, 'prev'),
-        findAdjacentTripDate(db, fecha, 'next'),
-      ]).then(([rows, prev, next]) => {
-        if (!active) return;
-        setTickets(rows);
-        setAdjacent({ prev, next });
-      });
-      return () => {
-        active = false;
-      };
-    }, [db, fecha]),
-  );
+  const tickets = data?.tickets ?? null;
+  const adjacent = data ?? { prev: null, next: null };
 
   const long = formatDateLong(fecha).replace(/ de \d{4}$/, '');
   const title = long.charAt(0).toUpperCase() + long.slice(1);
@@ -146,7 +137,9 @@ export default function DiaPasajeros() {
         </Pressable>
       </View>
 
-      {tickets !== null && all.length === 0 ? (
+      {!tickets ? (
+        <QueryState failed={failed} retry={retry} />
+      ) : all.length === 0 ? (
         <View style={styles.emptyWrap}>
           <Empty
             icon="calendar-clear-outline"
@@ -210,9 +203,7 @@ export default function DiaPasajeros() {
               />
             )}
             ListEmptyComponent={
-              tickets === null ? undefined : (
-                <Empty icon="search" title="Nadie coincide con la búsqueda o el filtro" />
-              )
+              <Empty icon="search" title="Nadie coincide con la búsqueda o el filtro" />
             }
           />
           <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
@@ -220,7 +211,6 @@ export default function DiaPasajeros() {
               title={copied ? 'Lista copiada' : 'Lista del día'}
               icon={copied ? 'checkmark' : 'copy-outline'}
               color={colors.dark}
-              disabled={tickets === null}
               onPress={copyList}
               style={{ flex: 1 }}
             />

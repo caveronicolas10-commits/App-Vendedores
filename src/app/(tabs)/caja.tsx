@@ -1,17 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { QueryState, useFocusedQuery } from '@/components/query-state';
 import { Empty } from '@/components/ui';
-import {
-  getPendingBalance,
-  listPaymentsBetween,
-  type CashMovement,
-  type PendingBalance,
-} from '@/db/caja';
+import { getPendingBalance, listPaymentsBetween } from '@/db/caja';
 import type { PaymentMethod } from '@/db/types';
 import { periodRange, periodTitle, totalsByMethod, type CashPeriod } from '@/lib/caja';
 import { formatDateShort, formatMoney, formatTicketNumber, toIsoDate } from '@/lib/format';
@@ -40,31 +36,23 @@ export default function Caja() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [period, setPeriod] = useState<CashPeriod>('hoy');
-  const [today, setToday] = useState(() => toIsoDate(new Date()));
-  const [movements, setMovements] = useState<CashMovement[] | null>(null);
-  const [pending, setPending] = useState<PendingBalance | null>(null);
-
-  // Se recarga al volver a la pestaña (después de emitir o cargar un pago) y al cambiar período.
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      const now = toIsoDate(new Date());
-      setToday(now);
-      const { from, to } = periodRange(period, now);
-      Promise.all([listPaymentsBetween(db, from, to), getPendingBalance(db, now)]).then(
-        ([rows, owed]) => {
-          if (!active) return;
-          setMovements(rows);
-          setPending(owed);
-        },
-      );
-      return () => {
-        active = false;
-      };
+  const { data, failed, retry } = useFocusedQuery(
+    useCallback(async () => {
+      const today = toIsoDate(new Date());
+      const { from, to } = periodRange(period, today);
+      const [movements, pending] = await Promise.all([
+        listPaymentsBetween(db, from, to),
+        getPendingBalance(db, today),
+      ]);
+      return { today, movements, pending, totals: totalsByMethod(movements) };
     }, [db, period]),
+    true,
   );
 
-  const totals = totalsByMethod(movements ?? []);
+  // No mostrar $0 ni los totales del período anterior si falta la lectura actual.
+  const movements = data?.movements;
+  const pending = data?.pending;
+  const totals = data?.totals;
 
   const header = (
     <View style={{ gap: 12 }}>
@@ -86,57 +74,61 @@ export default function Caja() {
         })}
       </View>
 
-      <View style={styles.total}>
-        <View style={styles.totalTop}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.totalLabel}>{periodTitle(period, today)}</Text>
-            <Text
-              style={styles.totalAmount}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.6}>
-              {formatMoney(totals.total)}
-            </Text>
-          </View>
-          <Text style={styles.totalCount}>
-            {totals.count} {totals.count === 1 ? 'cobro' : 'cobros'}
-          </Text>
-        </View>
-        <View style={styles.bar}>
-          {totals.total > 0 ? (
-            METHOD_ORDER.map((m) =>
-              totals[m] > 0 ? (
-                <View key={m} style={{ flex: totals[m], backgroundColor: methodColors[m].bar }} />
-              ) : null,
-            )
-          ) : (
-            <View style={{ flex: 1, backgroundColor: colors.darkTrack }} />
-          )}
-        </View>
-        <View style={styles.methods}>
-          {METHOD_ORDER.map((m) => (
-            <View key={m} style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <View style={styles.methodLabelRow}>
-                <View style={[styles.methodDot, { backgroundColor: methodColors[m].bar }]} />
-                <Text
-                  style={styles.methodLabel}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}>
-                  {METHODS[m].label}
-                </Text>
-              </View>
+      {data && totals ? (
+        <View style={styles.total}>
+          <View style={styles.totalTop}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.totalLabel}>{periodTitle(period, data.today)}</Text>
               <Text
-                style={styles.methodAmount}
+                style={styles.totalAmount}
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                minimumFontScale={0.7}>
-                {formatMoney(totals[m])}
+                minimumFontScale={0.6}>
+                {formatMoney(totals.total)}
               </Text>
             </View>
-          ))}
+            <Text style={styles.totalCount}>
+              {totals.count} {totals.count === 1 ? 'cobro' : 'cobros'}
+            </Text>
+          </View>
+          <View style={styles.bar}>
+            {totals.total > 0 ? (
+              METHOD_ORDER.map((m) =>
+                totals[m] > 0 ? (
+                  <View key={m} style={{ flex: totals[m], backgroundColor: methodColors[m].bar }} />
+                ) : null,
+              )
+            ) : (
+              <View style={{ flex: 1, backgroundColor: colors.darkTrack }} />
+            )}
+          </View>
+          <View style={styles.methods}>
+            {METHOD_ORDER.map((m) => (
+              <View key={m} style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <View style={styles.methodLabelRow}>
+                  <View style={[styles.methodDot, { backgroundColor: methodColors[m].bar }]} />
+                  <Text
+                    style={styles.methodLabel}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}>
+                    {METHODS[m].label}
+                  </Text>
+                </View>
+                <Text
+                  style={styles.methodAmount}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}>
+                  {formatMoney(totals[m])}
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
-      </View>
+      ) : (
+        <QueryState failed={failed} retry={retry} />
+      )}
 
       {pending && pending.amount > 0 ? (
         <Pressable
@@ -201,7 +193,7 @@ export default function Caja() {
         );
       }}
       ListEmptyComponent={
-        movements === null ? undefined : (
+        !movements ? undefined : (
           <View style={styles.emptyCard}>
             <Empty
               icon="wallet-outline"

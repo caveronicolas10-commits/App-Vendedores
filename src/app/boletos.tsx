@@ -1,30 +1,16 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { PassengerCard } from '@/components/passenger-card';
 import { Empty, SearchBox } from '@/components/ui';
+import { usePagedSearch } from '@/components/use-paged-search';
 import { useTicketSender } from '@/components/use-ticket-sender';
 import { searchTickets } from '@/db/tickets';
-import type { Ticket } from '@/db/types';
 
 /** Todos los boletos emitidos, con búsqueda por apellido, DNI o fecha. */
 export default function Boletos() {
-  const db = useSQLiteContext();
-  const [query, setQuery] = useState('');
-  const [tickets, setTickets] = useState<Ticket[] | null>(null);
+  const { query, setQuery, rows: tickets, footer } = usePagedSearch(searchTickets);
   const sender = useTicketSender();
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      searchTickets(db, query).then((rows) => active && setTickets(rows));
-      return () => {
-        active = false;
-      };
-    }, [db, query]),
-  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -39,6 +25,7 @@ export default function Boletos() {
       </View>
       <FlatList
         data={tickets ?? []}
+        ListFooterComponent={footer}
         keyExtractor={(t) => String(t.id)}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}

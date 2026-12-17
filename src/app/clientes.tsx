@@ -1,32 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CountPill, Empty, SearchBox } from '@/components/ui';
+import { usePagedSearch } from '@/components/use-paged-search';
 import { searchClients } from '@/db/clients';
-import type { Client } from '@/db/types';
 import { formatDni, formatPhone } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { colors, fontSizes, radii, shadows, tint } from '@/lib/theme';
 
 /** Fichas de clientes. Desde el rediseño 2026-11 se abre desde Ajustes (antes era pestaña). */
 export default function Clientes() {
-  const db = useSQLiteContext();
   const { accent } = useProfile();
-  const [query, setQuery] = useState('');
-  const [clients, setClients] = useState<Client[] | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      searchClients(db, query).then((rows) => active && setClients(rows));
-      return () => {
-        active = false;
-      };
-    }, [db, query]),
-  );
+  const { query, setQuery, rows: clients, hasMore, footer } = usePagedSearch(searchClients);
 
   return (
     <View style={{ flex: 1 }}>
@@ -38,11 +24,12 @@ export default function Clientes() {
         />
         <View style={styles.title}>
           <Text style={styles.titleText}>Clientes</Text>
-          {clients ? <CountPill text={`${clients.length}`} /> : null}
+          {clients ? <CountPill text={`${clients.length}${hasMore ? '+' : ''}`} /> : null}
         </View>
       </View>
       <FlatList
         data={clients ?? []}
+        ListFooterComponent={footer}
         keyExtractor={(c) => String(c.id)}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}

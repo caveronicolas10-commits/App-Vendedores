@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
 import {
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import { FooterBar } from '@/components/form-screen';
+import { QueryState, useFocusedQuery } from '@/components/query-state';
 import {
   TICKET_FRAME,
   TICKET_WIDTH,
@@ -21,7 +22,6 @@ import {
 } from '@/components/ticket-view';
 import { Button } from '@/components/ui';
 import { getTicket, restoreTicket, voidTicket } from '@/db/tickets';
-import type { Ticket } from '@/db/types';
 import { formatDateOf, formatTicketNumber } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { captureTicket, sendToWhatsApp, shareImage } from '@/lib/share';
@@ -35,19 +35,23 @@ export default function BoletoDetalle() {
   const db = useSQLiteContext();
   const { profile } = useProfile();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [ticket, setTicket] = useState<Ticket | null>(null);
-  const [busy, setBusy] = useState<'whatsapp' | 'share' | null>(null);
+  const { data: ticket, failed, retry } = useFocusedQuery(
+    useCallback(() => getTicket(db, Number(id)), [db, id]),
+  );
+  const [busy, setBusy] = useState<'whatsapp' | 'share' | 'restore' | 'void' | null>(null);
   const [height, setHeight] = useState(0);
   const ticketRef = useRef<TicketViewRef>(null);
   const { width } = useWindowDimensions();
 
-  useFocusEffect(
-    useCallback(() => {
-      getTicket(db, Number(id)).then(setTicket);
-    }, [db, id]),
-  );
-
-  if (!ticket || !profile) return null;
+  if (!ticket || !profile) {
+    return (
+      <QueryState
+        failed={failed}
+        retry={retry}
+        missing={ticket === null ? 'Este boleto ya no está disponible.' : undefined}
+      />
+    );
+  }
 
   // En pantallas angostas el boleto se achica solo en la vista previa; la imagen sale completa.
   const scale = Math.min(1, (width - 8) / FRAMED_WIDTH);
@@ -65,16 +69,30 @@ export default function BoletoDetalle() {
           text: 'Anular',
           style: 'destructive',
           onPress: async () => {
-            await voidTicket(db, ticket.id);
-            router.back();
+            setBusy('void');
+            try {
+              await voidTicket(db, ticket.id);
+              router.back();
+            } catch {
+              Alert.alert('No se pudo anular el boleto', 'Volvé a intentarlo.');
+            } finally {
+              setBusy(null);
+            }
           },
         },
       ],
     );
 
   const restore = async () => {
-    await restoreTicket(db, ticket.id);
-    setTicket(await getTicket(db, ticket.id));
+    setBusy('restore');
+    try {
+      await restoreTicket(db, ticket.id);
+      retry();
+    } catch {
+      Alert.alert('No se pudo restaurar el boleto', 'Volvé a intentarlo.');
+    } finally {
+      setBusy(null);
+    }
   };
 
   const send = async (mode: 'whatsapp' | 'share') => {
@@ -131,6 +149,7 @@ export default function BoletoDetalle() {
             <View style={styles.links}>
               <Button
                 title="Editar"
+                disabled={busy !== null}
                 icon="create-outline"
                 variant="secondary"
                 onPress={() => router.push(`/boleto/editar/${ticket.id}`)}
@@ -146,7 +165,7 @@ export default function BoletoDetalle() {
                 />
               ) : null}
             </View>
-            <Pressable onPress={confirmVoid} style={styles.voidLink} hitSlop={6}>
+            <Pressable disabled={busy !== null} onPress={confirmVoid} style={styles.voidLink} hitSlop={6}>
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
               <Text style={styles.voidLinkText}>Anular boleto</Text>
             </Pressable>
@@ -159,6 +178,7 @@ export default function BoletoDetalle() {
             title="Restaurar boleto"
             icon="arrow-undo"
             onPress={restore}
+            loading={busy === 'restore'}
             style={{ flex: 1 }}
           />
         ) : (

@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView } from 'react-native';
@@ -10,7 +10,8 @@ import {
   MonthHeader,
   MonthSummary,
 } from '@/components/month-calendar';
-import { getDaySummaries, type DaySummary } from '@/db/tickets';
+import { QueryState, useFocusedQuery } from '@/components/query-state';
+import { getDaySummaries } from '@/db/tickets';
 import { addMonths, monthGrid } from '@/lib/calendar';
 import { toIsoDate } from '@/lib/format';
 
@@ -21,28 +22,20 @@ import { toIsoDate } from '@/lib/format';
 export default function Calendario() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
-  const [today, setToday] = useState(() => toIsoDate(new Date()));
+  const today = toIsoDate(new Date());
   const [view, setView] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
   });
-  const [days, setDays] = useState<Map<string, DaySummary>>(new Map());
-
-  // Se recarga al volver a la pantalla (después de emitir o editar) y al cambiar de mes.
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      setToday(toIsoDate(new Date()));
+  const { data: days, failed, retry } = useFocusedQuery(
+    useCallback(async () => {
       const grid = monthGrid(view.year, view.month);
       const from = grid[0][0].iso;
       const to = grid[grid.length - 1][6].iso;
-      getDaySummaries(db, from, to).then((rows) => {
-        if (active) setDays(new Map(rows.map((r) => [r.date, r])));
-      });
-      return () => {
-        active = false;
-      };
+      const rows = await getDaySummaries(db, from, to);
+      return new Map(rows.map((r) => [r.date, r]));
     }, [db, view]),
+    true,
   );
 
   const move = useCallback(
@@ -66,16 +59,22 @@ export default function Calendario() {
         onChangeMonth={(year, month) => setView({ year, month })}
         onMove={move}
       />
-      <MonthCalendar
-        year={view.year}
-        month={view.month}
-        today={today}
-        days={days}
-        onMove={move}
-        onSelectDay={(iso) => router.push(`/dia/${iso}`)}
-      />
-      <CalendarLegend />
-      <MonthSummary year={view.year} month={view.month} days={days} />
+      {days ? (
+        <>
+          <MonthCalendar
+            year={view.year}
+            month={view.month}
+            today={today}
+            days={days}
+            onMove={move}
+            onSelectDay={(iso) => router.push(`/dia/${iso}`)}
+          />
+          <CalendarLegend />
+          <MonthSummary year={view.year} month={view.month} days={days} />
+        </>
+      ) : (
+        <QueryState failed={failed} retry={retry} />
+      )}
     </ScrollView>
   );
 }

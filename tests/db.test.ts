@@ -88,6 +88,30 @@ describe('base y perfil', () => {
     assert.equal(t?.paid, 15000);
   });
 
+  it('la migración de índices preserva registros activos, anulados y pagos de la versión 2', async () => {
+    const old = await createTestDb({ migrate: false });
+    await MIGRATIONS[0](old);
+    await MIGRATIONS[1](old);
+    await old.execAsync('PRAGMA user_version = 2');
+    const id = await tickets.createTicket(old, BASE, pay(12000));
+    const voided = await tickets.createTicket(old, BASE, pay(1000));
+    await tickets.voidTicket(old, voided);
+    const active = await tickets.getTicket(old, id);
+    const trash = await tickets.listTrash(old);
+    await migrateDb(old);
+    await migrateDb(old);
+    assert.deepEqual(await tickets.getTicket(old, id), active);
+    assert.deepEqual(await tickets.listTrash(old), trash);
+    assert.equal((await clients.searchClients(old, ''))[0].ticket_count, 1);
+    const indexes = await old.getAllAsync<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'index'",
+    );
+    const names = indexes.map((row) => row.name);
+    for (const name of ['idx_payments_date', 'idx_payments_ticket_amount', 'idx_clients_name', 'idx_tickets_trash']) {
+      assert.ok(names.includes(name));
+    }
+  });
+
   it('la nacionalidad cargada con versiones anteriores queda en la base al editar', async () => {
     // El campo se quitó de la app; las columnas siguen y lo guardado antes no se pisa.
     const db = await createTestDb();
@@ -255,6 +279,13 @@ describe('agenda', () => {
     );
   });
 
+  it('el calendario cuenta al pasajero una vez aunque tenga varias señas', async () => {
+    await tickets.createTicket(db, BASE, [...pay(25000), ...pay(20000)]);
+    await tickets.createTicket(db, BASE, [...pay(25000), ...pay(10000)]);
+    const [day] = await tickets.getDaySummaries(db, '2026-10-25', '2026-10-25');
+    assert.deepEqual({ ...day }, { date: '2026-10-25', passengers: 2, paid: 1, owing: 1 });
+  });
+
   it('lista del día ordenada por hora y apellido', async () => {
     await tickets.createTicket(db, { ...BASE, last_name: 'Zárate', departure_time: '08:00' }, []);
     await tickets.createTicket(db, { ...BASE, last_name: 'Álvarez' }, []);
@@ -286,6 +317,35 @@ describe('búsqueda', () => {
       { ...BASE, last_name: 'Gómez', dni: '28999111', departure_date: '2026-11-02' },
       [],
     );
+  });
+
+  it('accede a más de 300 resultados sin saltos aunque coincidan los nombres', async () => {
+    for (let i = 0; i < 305; i++) {
+      await tickets.createTicket(db, { ...BASE, last_name: 'Prueba', dni: 'AB' + (10000 + i) }, []);
+    }
+    const found = [];
+    const people = [];
+    for (let offset = 0; offset < 305; offset += 60) {
+      found.push(...(await tickets.searchTickets(db, 'prueba', offset, 60)));
+      people.push(...(await clients.searchClients(db, 'AB', offset, 60)));
+    }
+    assert.equal(found.length, 305);
+    assert.equal(people.length, 305);
+    assert.equal(new Set(found.map((t) => t.id)).size, 305);
+    assert.equal(new Set(people.map((c) => c.id)).size, 305);
+    assert.equal(found[304].dni, 'AB10000');
+    assert.equal(people[304].dni, 'AB10304');
+  });
+
+  it('aplica el límite después del filtro y trata % y _ como texto', async () => {
+    for (const query of ['25/10', '25/10/2026', 'perez', '30123']) {
+      const [row] = await tickets.searchTickets(db, query, 1, 1);
+      assert.equal(row.number, 1);
+    }
+    for (const symbol of ['%', '_']) {
+      assert.deepEqual(await tickets.searchTickets(db, symbol), []);
+      assert.deepEqual(await clients.searchClients(db, symbol), []);
+    }
   });
 
   it('por apellido, sin tildes y parcial', async () => {

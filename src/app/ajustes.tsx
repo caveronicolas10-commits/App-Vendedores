@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useFocusedQuery } from '@/components/query-state';
 import { Section, type IconName } from '@/components/ui';
 import { countTrash } from '@/db/tickets';
 import { useProfile } from '@/lib/profile-context';
@@ -30,13 +31,7 @@ function initials(name: string): string {
 export default function Ajustes() {
   const db = useSQLiteContext();
   const { profile, accent } = useProfile();
-  const [trash, setTrash] = useState(0);
-
-  useFocusEffect(
-    useCallback(() => {
-      countTrash(db).then(setTrash);
-    }, [db]),
-  );
+  const { data: trash } = useFocusedQuery(useCallback(() => countTrash(db), [db]));
 
   if (!profile) return null;
 
@@ -102,7 +97,7 @@ export default function Ajustes() {
           title="Papelera"
           text={`Boletos anulados, se borran a los ${TRASH_DAYS} días`}
           href="/papelera"
-          badge={trash > 0 ? trash : undefined}
+          badge={trash || undefined}
           last
         />
       </Section>

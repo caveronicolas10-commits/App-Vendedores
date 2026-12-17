@@ -1,15 +1,16 @@
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
 import { PassengerCard } from '@/components/passenger-card';
+import { QueryState, useFocusedQuery } from '@/components/query-state';
 import { Button, Chips, Field, InfoRow, Section, SectionTitle } from '@/components/ui';
 import { useTicketSender } from '@/components/use-ticket-sender';
 import { dniTakenByOther, getClient, updateClient } from '@/db/clients';
 import { listTicketsByClient } from '@/db/tickets';
-import { SEX_LABELS, SEX_OPTIONS, type Client, type Ticket } from '@/db/types';
+import { SEX_LABELS, SEX_OPTIONS, type Client } from '@/db/types';
 import { formatDni, formatPhone } from '@/lib/format';
 import { colors, fontSizes } from '@/lib/theme';
 import { dniError, lettersError, phoneError } from '@/lib/validate';
@@ -19,25 +20,30 @@ type Draft = Pick<Client, 'last_name' | 'first_name' | 'dni' | 'phone' | 'sex' |
 export default function ClienteFicha() {
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [client, setClient] = useState<Client | null>(null);
-  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const { data, failed, retry } = useFocusedQuery(
+    useCallback(async () => {
+      const [client, tickets] = await Promise.all([
+        getClient(db, Number(id)),
+        listTicketsByClient(db, Number(id)),
+      ]);
+      return { client, tickets };
+    }, [db, id]),
+  );
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string | null>>>({});
   const [saving, setSaving] = useState(false);
   const sender = useTicketSender();
 
-  const load = useCallback(async () => {
-    setClient(await getClient(db, Number(id)));
-    setTickets(await listTicketsByClient(db, Number(id)));
-  }, [db, id]);
-
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
-
-  if (!client) return null;
+  if (!data?.client) {
+    return (
+      <QueryState
+        failed={failed}
+        retry={retry}
+        missing={data ? 'Este cliente ya no está disponible.' : undefined}
+      />
+    );
+  }
+  const { client, tickets } = data;
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => (d ? { ...d, [key]: value } : d));
@@ -55,15 +61,15 @@ export default function ClienteFicha() {
     };
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
-    if (await dniTakenByOther(db, draft.dni, client.id)) {
-      setErrors({ dni: 'Ya hay otro cliente con ese DNI' });
-      return;
-    }
     setSaving(true);
     try {
+      if (await dniTakenByOther(db, draft.dni, client.id)) {
+        setErrors({ dni: 'Ya hay otro cliente con ese DNI' });
+        return;
+      }
       await updateClient(db, client.id, draft);
       setDraft(null);
-      await load();
+      retry();
     } catch (e) {
       Alert.alert('No se pudo guardar', String(e));
     } finally {
@@ -80,6 +86,7 @@ export default function ClienteFicha() {
             <>
               <Button
                 title="Cancelar"
+                disabled={saving}
                 variant="secondary"
                 onPress={() => setDraft(null)}
                 style={{ flex: 1 }}

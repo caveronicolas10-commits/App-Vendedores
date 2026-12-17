@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { QueryState, useFocusedQuery } from '@/components/query-state';
 import { Button, Empty } from '@/components/ui';
 import { listTrash, restoreTicket } from '@/db/tickets';
 import type { Ticket } from '@/db/types';
@@ -20,26 +21,22 @@ import { TRASH_DAYS, trashDaysLeft } from '@/lib/trash';
 /** Boletos anulados: se pueden restaurar durante 30 días; después se borran solos. */
 export default function Papelera() {
   const db = useSQLiteContext();
-  const [tickets, setTickets] = useState<Ticket[] | null>(null);
-  const [restoring, setRestoring] = useState<number | null>(null);
-
-  const load = useCallback(async () => setTickets(await listTrash(db)), [db]);
-
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
+  const { data: tickets, failed, retry } = useFocusedQuery(
+    useCallback(() => listTrash(db), [db]),
   );
+  const [restoring, setRestoring] = useState<number | null>(null);
 
   const restore = async (t: Ticket) => {
     setRestoring(t.id);
     try {
       await restoreTicket(db, t.id);
-      await load();
+      retry();
       Alert.alert(
         'Boleto restaurado',
         `El boleto ${formatTicketNumber(t.number)} volvió al calendario con sus pagos.`,
       );
+    } catch {
+      Alert.alert('No se pudo restaurar el boleto', 'Volvé a intentarlo.');
     } finally {
       setRestoring(null);
     }
@@ -112,13 +109,14 @@ export default function Papelera() {
               color={colors.text}
               onPress={() => restore(t)}
               loading={restoring === t.id}
+              disabled={restoring !== null}
               style={{ marginTop: 12 }}
             />
           </Pressable>
         );
       }}
       ListEmptyComponent={
-        tickets === null ? undefined : (
+        !tickets ? <QueryState failed={failed} retry={retry} /> : (
           <Empty
             icon="trash-outline"
             title="La papelera está vacía"

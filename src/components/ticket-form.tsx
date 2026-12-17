@@ -95,8 +95,13 @@ export function TicketForm({
   const [dniNotice, setDniNotice] = useState<DniNotice | null>(null);
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
+  const dniRequest = useRef(0);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    if (['dni', 'last_name', 'first_name', 'departure_date'].includes(key)) {
+      dniRequest.current++;
+      setDniNotice(null);
+    }
     setForm((f) => ({ ...f, [key]: value }));
     const live = LIVE_CHECKS[key]?.(value as string) ?? null;
     setErrors((e) => ({ ...e, [key]: live }));
@@ -107,6 +112,7 @@ export function TicketForm({
    * revisa lo que cambió: el cliente si cambió el DNI, el mismo día si cambió DNI o fecha.
    */
   const checkDni = async (date: string | null = form.departure_date) => {
+    const request = ++dniRequest.current;
     const dniChanged = isNew || cleanDni(form.dni) !== cleanDni(initial.dni);
     const dateChanged = isNew || date !== initial.departure_date;
     if (dniError(form.dni) || (!dniChanged && !dateChanged)) {
@@ -117,8 +123,16 @@ export function TicketForm({
       checkClient: dniChanged,
       checkSameDay: dniChanged || dateChanged,
     });
-    setDniNotice(notice);
+    if (request === dniRequest.current) setDniNotice(notice);
     return notice;
+  };
+
+  // La verificación al guardar es obligatoria y maneja sus errores en submit.
+  const previewDni = (date = form.departure_date) => {
+    if (submitting.current) return;
+    void checkDni(date).catch(() => {
+      // La consulta se vuelve a ejecutar antes de guardar.
+    });
   };
 
   const required = (v: string | null, msg: string) => (v && v.trim() ? null : msg);
@@ -234,7 +248,7 @@ export function TicketForm({
               value={form.departure_date}
               onChange={(v) => {
                 set('departure_date', v);
-                checkDni(v);
+                previewDni(v);
               }}
               error={errors.departure_date}
             />
@@ -302,7 +316,7 @@ export function TicketForm({
               required
               value={form.last_name}
               onChangeText={(t) => set('last_name', t)}
-              onBlur={() => form.dni && checkDni()}
+              onBlur={() => previewDni()}
               error={errors.last_name}
               autoCapitalize="words"
             />
@@ -313,7 +327,7 @@ export function TicketForm({
               required
               value={form.first_name}
               onChangeText={(t) => set('first_name', t)}
-              onBlur={() => form.dni && checkDni()}
+              onBlur={() => previewDni()}
               error={errors.first_name}
               autoCapitalize="words"
             />
@@ -323,11 +337,8 @@ export function TicketForm({
           label="DNI"
           required
           value={form.dni}
-          onChangeText={(t) => {
-            set('dni', t);
-            setDniNotice(null);
-          }}
-          onBlur={() => checkDni()}
+          onChangeText={(t) => set('dni', t)}
+          onBlur={() => previewDni()}
           error={errors.dni}
           notice={dniNotice}
           autoCapitalize="characters"

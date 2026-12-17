@@ -9,6 +9,23 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ---
 
+## Segunda revisión en `fix/integridad-ventas` (2026-12-16)
+
+- Migración 3 de índices para Caja, calendario, clientes y papelera. Se conservan los datos
+  y las dos migraciones ya publicadas. La app actualizada lee respaldos anteriores. Antes
+  de actualizar, conservar una copia de la versión 2 para poder volver a un APK anterior.
+- Clientes y Todos los boletos comparten la búsqueda en páginas de 60, con pausa de 180 ms
+  al escribir, reintento y descarte de respuestas tardías. La consulta del calendario cuenta
+  los saldos una sola vez. Caja y calendario vuelven a consultar al regresar a la app.
+- Manejo de errores de carga en perfil, listas y detalles. Un fallo de Caja ya no parece
+  un total de cero. La validación del DNI al guardar sigue siendo obligatoria.
+- Prueba local en SQLite de Node con datos ficticios (100.000 boletos, 150.000 pagos y
+  20.000 clientes, mediana de 15 lecturas). Consulta de cobros de hoy de 13,38 a 0,73 ms,
+  calendario de 11,83 a 4,06 ms y primeros 300 clientes de 74,81 a 2,40 ms.
+- `npm run check` pasó con 136 pruebas. Exportación de Android correcta. Falta medir en
+  teléfono y probar el regreso desde segundo plano y el botón «Ver más» en listas largas.
+  Sin APK nueva.
+
 ## Correcciones en `fix/integridad-ventas` (2026-12-16)
 
 - Respaldo consistente durante una venta, validación previa a la restauración y aviso de

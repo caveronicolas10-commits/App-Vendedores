@@ -13,6 +13,10 @@ El plan general (etapas, alcance) está en `contextplan.md`.
   encima del anterior y conserva los datos solo si el paquete y la firma son los mismos.
 - La base evoluciona con **migraciones numeradas** (`src/db/schema.ts`, `PRAGMA user_version`).
   Una migración ya publicada en un APK no se modifica: los cambios van en una migración nueva.
+- La migración 3 agrega índices para consultar cobros por fecha, pagos por boleto, clientes
+  por apellido y nombre, y boletos anulados. Las filas y las columnas permanecen iguales.
+  Los respaldos anteriores se pueden importar. Un APK que solo conoce la versión 2 de la
+  base rechaza los respaldos generados con la versión 3.
 - El logo se guarda dentro de la base (como imagen PNG codificada), para que el respaldo sea un
   solo archivo.
 
@@ -200,6 +204,9 @@ nacionalidad: 5 a 15 letras o números); ahora hay una sola regla para todos. Co
 - "Todos los boletos" (Ajustes): apellido parcial sin tildes, documento parcial con letras o
   números, o fecha de salida (`25/10` cualquier año, `25/10/2026` exacta).
   Sin texto: últimos emitidos primero.
+- Clientes y Todos los boletos cargan de a 60 resultados. «Ver más» permite continuar
+  hasta el final. El signo + en el contador de clientes indica que quedan más resultados.
+  Si falla una página se puede reintentar sin perder los resultados ya cargados.
 - Lista del día: filtro local por nombre o apellido, DNI o número de boleto (`#12`, `0012`).
 
 ## Papelera

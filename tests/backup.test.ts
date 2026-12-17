@@ -284,6 +284,14 @@ describe('restaurar respaldo', () => {
     assert.equal(p?.routes, '');
   });
 
+  it('restaura un archivo de la versión 2 después de agregar los índices', async () => {
+    const backup = await createBackup(source);
+    backup.schema_version = 2;
+    const target = await createTestDb();
+    await restoreBackup(target, parseBackup(JSON.stringify(backup)));
+    assert.deepEqual(await snapshot(target), await snapshot(source));
+  });
+
   it('ignora columnas desconocidas en el archivo', async () => {
     const b = await createBackup(source);
     b.tables.tickets = b.tables.tickets.map((t) => ({ ...t, columna_rara: 'x' }));

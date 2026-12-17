@@ -9,23 +9,22 @@ const CLIENT_COLUMNS = `
   c.created_at, c.updated_at,
   (SELECT COUNT(*) FROM tickets t WHERE t.client_id = c.id AND t.voided_at IS NULL) AS ticket_count`;
 
-export async function searchClients(db: SQLiteDatabase, query: string): Promise<Client[]> {
+export async function searchClients(
+  db: SQLiteDatabase,
+  query: string,
+  offset = 0,
+  limit = 300,
+): Promise<Client[]> {
   const q = query.trim();
-  const order = `ORDER BY c.last_name_norm, c.first_name LIMIT 300`;
-  if (!q) return db.getAllAsync<Client>(`SELECT ${CLIENT_COLUMNS} FROM clients c ${order}`);
-
   const dni = cleanDni(q);
-  if (/^\d+$/.test(dni)) {
-    return db.getAllAsync<Client>(
-      `SELECT ${CLIENT_COLUMNS} FROM clients c WHERE c.dni LIKE ? ${order}`,
-      `%${dni}%`,
-    );
-  }
+  const filter = q ? 'WHERE instr(c.last_name_norm, ?) > 0 OR instr(c.dni, ?) > 0' : '';
+  const params = q ? [normalize(q), dni || null] : [];
   return db.getAllAsync<Client>(
-    `SELECT ${CLIENT_COLUMNS} FROM clients c
-      WHERE c.last_name_norm LIKE ? OR instr(c.dni, ?) > 0 ${order}`,
-    `%${normalize(q)}%`,
-    dni || null,
+    `SELECT ${CLIENT_COLUMNS} FROM clients c ${filter}
+      ORDER BY c.last_name_norm, c.first_name, c.id LIMIT ? OFFSET ?`,
+    ...params,
+    limit,
+    offset,
   );
 }
 

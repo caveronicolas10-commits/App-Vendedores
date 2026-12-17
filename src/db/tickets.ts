@@ -281,12 +281,23 @@ export async function getTicket(db: SQLiteDatabase, id: number): Promise<Ticket 
  * Busca por apellido, DNI o fecha de salida ("21/10" o "21/10/2026").
  * Sin texto devuelve los últimos emitidos.
  */
-export async function searchTickets(db: SQLiteDatabase, query: string): Promise<Ticket[]> {
+export async function searchTickets(
+  db: SQLiteDatabase,
+  query: string,
+  offset = 0,
+  limit = 300,
+): Promise<Ticket[]> {
   const q = query.trim();
   const base = `SELECT ${TICKET_COLUMNS} FROM tickets t WHERE t.voided_at IS NULL`;
-  const order = `ORDER BY t.number DESC LIMIT 300`;
+  const select = (filter = '', ...params: (string | null)[]) =>
+    db.getAllAsync<Ticket>(
+      `${base} ${filter} ORDER BY t.number DESC LIMIT ? OFFSET ?`,
+      ...params,
+      limit,
+      offset,
+    );
 
-  if (!q) return db.getAllAsync<Ticket>(`${base} ${order}`);
+  if (!q) return select();
 
   const date = q.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2}|\d{4}))?$/);
   if (date) {
@@ -294,25 +305,19 @@ export async function searchTickets(db: SQLiteDatabase, query: string): Promise<
     const mm = date[2].padStart(2, '0');
     if (date[3]) {
       const yyyy = date[3].length === 2 ? `20${date[3]}` : date[3];
-      return db.getAllAsync<Ticket>(
-        `${base} AND t.departure_date = ? ${order}`,
-        `${yyyy}-${mm}-${dd}`,
-      );
+      return select('AND t.departure_date = ?', `${yyyy}-${mm}-${dd}`);
     }
-    return db.getAllAsync<Ticket>(
-      `${base} AND substr(t.departure_date, 6) = ? ${order}`,
-      `${mm}-${dd}`,
-    );
+    return select('AND substr(t.departure_date, 6) = ?', `${mm}-${dd}`);
   }
 
   const dni = cleanDni(q);
   if (/^\d+$/.test(dni)) {
-    return db.getAllAsync<Ticket>(`${base} AND t.dni LIKE ? ${order}`, `%${dni}%`);
+    return select('AND instr(t.dni, ?) > 0', dni);
   }
 
-  return db.getAllAsync<Ticket>(
-    `${base} AND (t.last_name_norm LIKE ? OR instr(t.dni, ?) > 0) ${order}`,
-    `%${normalize(q)}%`,
+  return select(
+    'AND (instr(t.last_name_norm, ?) > 0 OR instr(t.dni, ?) > 0)',
+    normalize(q),
     dni || null,
   );
 }
@@ -379,10 +384,10 @@ export async function getDaySummaries(
   from: string,
   to: string,
 ): Promise<DaySummary[]> {
-  return db.getAllAsync<DaySummary>(
+  // SQLite puede repetir la subconsulta por cada uso de paid. Contar un solo estado.
+  const rows = await db.getAllAsync<Omit<DaySummary, 'paid'>>(
     `SELECT departure_date AS date,
             COUNT(*) AS passengers,
-            SUM(CASE WHEN price - paid <= 0 THEN 1 ELSE 0 END) AS paid,
             SUM(CASE WHEN price - paid > 0 THEN 1 ELSE 0 END) AS owing
        FROM (SELECT t.departure_date, t.price,
                     COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.ticket_id = t.id), 0) AS paid
@@ -392,6 +397,9 @@ export async function getDaySummaries(
     from,
     to,
   );
+  return rows.map(({ date, passengers, owing }) => ({
+    date, passengers, paid: passengers - owing, owing,
+  }));
 }
 
 /** Boletos activos con salida entre dos fechas (inclusive), para programar los avisos. */

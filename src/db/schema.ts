@@ -91,6 +91,18 @@ export const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       ALTER TABLE profile ADD COLUMN routes TEXT NOT NULL DEFAULT '';
     `);
   },
+
+  // 3 — Índices para Caja, calendario, clientes y papelera. No cambia las filas guardadas.
+  async (db) => {
+    await db.execAsync(`
+      CREATE INDEX idx_payments_date ON payments (paid_on, created_at);
+      CREATE INDEX idx_payments_ticket_amount ON payments (ticket_id, amount);
+      DROP INDEX idx_payments_ticket;
+      CREATE INDEX idx_clients_name ON clients (last_name_norm, first_name);
+      DROP INDEX idx_clients_last_name;
+      CREATE INDEX idx_tickets_trash ON tickets (voided_at) WHERE voided_at IS NOT NULL;
+    `);
+  },
 ];
 
 export async function migrateDb(db: SQLiteDatabase) {

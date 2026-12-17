@@ -1,5 +1,6 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Alert } from 'react-native';
 
 import { getProfile } from '@/db/profile';
 import type { Profile } from '@/db/types';
@@ -25,13 +26,29 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setLoaded(true);
   }, [db]);
 
-  // Carga inicial. No llama a `reload`: la regla de hooks no deja cambiar estado directo en un
-  // efecto, por eso va con `then`.
+  // Una falla de lectura no significa que el vendedor no tenga perfil.
   useEffect(() => {
-    getProfile(db).then((p) => {
-      setProfile(p);
-      setLoaded(true);
-    });
+    let active = true;
+    async function load() {
+      try {
+        const saved = await getProfile(db);
+        if (!active) return;
+        setProfile(saved);
+        setLoaded(true);
+      } catch {
+        if (!active) return;
+        Alert.alert(
+          'No se pudo abrir el perfil',
+          'Volvé a intentar para acceder a tus datos.',
+          [{ text: 'Reintentar', onPress: load }],
+          { cancelable: false },
+        );
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
   }, [db]);
 
   return (
