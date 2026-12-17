@@ -9,7 +9,21 @@ prueba o decisión, para poder retomar en otra sesión sin perder contexto.
 
 ---
 
-## Estado actual (2026-11-14)
+## Correcciones en `fix/integridad-ventas` (2026-12-16)
+
+- Respaldo consistente durante una venta, validación previa a la restauración y aviso de
+  cobros afectados. El contador de esta instalación ya no retrocede al recuperar una copia.
+  El respaldo manual se registra después de la confirmación del vendedor.
+- Al editar un boleto se conservan los datos de la ficha que no se corrigieron expresamente.
+  Se controlan los importes en el formulario y al escribir, y se bloquea el doble envío
+  durante la consulta del DNI. Búsqueda de documentos alfanuméricos en las tres listas.
+- `npm run check` pasó con 128 pruebas. Incluye una venta intercalada en el respaldo con dos
+  conexiones SQLite y recuperación de ambas copias. Exportación local de Android correcta.
+- Pendiente en Android con datos de prueba: cancelar y confirmar el envío manual, restaurar
+  desde archivo y Drive, pegar importes y tocar dos veces Emitir. Sin APK nueva ni cambios de
+  migraciones, identificador de Android o versión.
+
+## Estado anterior (2026-11-14)
 
 **Al 2026-11-14:** rediseño "Destino" y limpieza **unidos a `main`** y **subidos a
 GitHub** (pedido del usuario). Revisado cómo se adapta a pantallas angostas y a la letra

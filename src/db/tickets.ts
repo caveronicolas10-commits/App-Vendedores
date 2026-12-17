@@ -60,6 +60,24 @@ async function upsertClient(db: SQLiteDatabase, t: TicketInput): Promise<number>
 /** Pago tal como está en el formulario; sin id es nuevo. */
 export type PaymentDraft = { id?: number; amount: number; paid_on: string; method: PaymentMethod };
 
+function validateAmounts(price: number, payments: PaymentDraft[]) {
+  if (!Number.isSafeInteger(price) || price <= 0) throw new Error('Precio inválido.');
+  let balance = price;
+  const ids = new Set<number>();
+  for (const p of payments) {
+    if (!Number.isSafeInteger(p.amount) || p.amount <= 0 || p.amount > balance) {
+      throw new Error('Revisá el monto de los pagos y el saldo del boleto.');
+    }
+    if (p.id !== undefined) {
+      if (!Number.isSafeInteger(p.id) || p.id <= 0 || ids.has(p.id)) {
+        throw new Error('Pago inválido o repetido.');
+      }
+      ids.add(p.id);
+    }
+    balance -= p.amount;
+  }
+}
+
 /** Deja los pagos del boleto exactamente como la lista: borra, actualiza e inserta. */
 async function syncPayments(db: SQLiteDatabase, ticketId: number, payments: PaymentDraft[]) {
   const keep = payments.filter((p) => p.id).map((p) => p.id as number);
@@ -75,7 +93,7 @@ async function syncPayments(db: SQLiteDatabase, ticketId: number, payments: Paym
   const now = nowIso();
   for (const p of payments) {
     if (p.id) {
-      await db.runAsync(
+      const result = await db.runAsync(
         `UPDATE payments SET amount = ?, paid_on = ?, method = ? WHERE id = ? AND ticket_id = ?`,
         p.amount,
         p.paid_on,
@@ -83,6 +101,7 @@ async function syncPayments(db: SQLiteDatabase, ticketId: number, payments: Paym
         p.id,
         ticketId,
       );
+      if (!result.changes) throw new Error('El pago ya no pertenece al boleto.');
     } else {
       await db.runAsync(
         `INSERT INTO payments (ticket_id, amount, paid_on, method, created_at) VALUES (?, ?, ?, ?, ?)`,
@@ -110,12 +129,16 @@ export async function createTicket(
   payments: PaymentDraft[],
 ): Promise<number> {
   const t = clean(raw);
+  validateAmounts(t.price, payments);
   let ticketId = 0;
   await db.withExclusiveTransactionAsync(async (txn) => {
     const counter = await txn.getFirstAsync<{ value: string }>(
       `SELECT value FROM meta WHERE key = 'next_ticket_number'`,
     );
-    const number = parseInt(counter?.value ?? '1', 10);
+    const number = Number(counter?.value);
+    if (!Number.isSafeInteger(number) || number < 1 || number >= Number.MAX_SAFE_INTEGER) {
+      throw new Error('Revisá el contador de boletos antes de emitir.');
+    }
     await txn.runAsync(
       `UPDATE meta SET value = ? WHERE key = 'next_ticket_number'`,
       String(number + 1),
@@ -160,8 +183,34 @@ export async function updateTicket(
   payments: PaymentDraft[],
 ) {
   const t = clean(raw);
+  validateAmounts(t.price, payments);
   await db.withExclusiveTransactionAsync(async (txn) => {
-    const clientId = await upsertClient(txn, t);
+    const previous = await getTicket(txn, id);
+    if (!previous || previous.voided_at) throw new Error('El boleto ya no está activo.');
+    let clientId = previous.client_id;
+    if (previous.dni !== t.dni) {
+      clientId = await upsertClient(txn, t);
+    } else if (clientId !== null) {
+      // El boleto es una copia histórica. Solo trasladar las correcciones explícitas.
+      const fields = (['last_name', 'first_name', 'phone', 'sex'] as const).filter(
+        (field) => t[field] !== previous[field],
+      );
+      if (fields.length) {
+        const assignments = fields.map((field) => `${field} = ?`);
+        const values: string[] = fields.map((field) => t[field]);
+        if (fields.includes('last_name')) {
+          assignments.push('last_name_norm = ?');
+          values.push(normalize(t.last_name));
+        }
+        await txn.runAsync(
+          `UPDATE clients SET ${assignments.join(', ')}, updated_at = ? WHERE id = ? AND dni = ?`,
+          ...values,
+          nowIso(),
+          clientId,
+          t.dni,
+        );
+      }
+    }
     await txn.runAsync(
       `UPDATE tickets SET
          client_id = ?, last_name = ?, first_name = ?, last_name_norm = ?, dni = ?, phone = ?,
@@ -262,8 +311,9 @@ export async function searchTickets(db: SQLiteDatabase, query: string): Promise<
   }
 
   return db.getAllAsync<Ticket>(
-    `${base} AND t.last_name_norm LIKE ? ${order}`,
+    `${base} AND (t.last_name_norm LIKE ? OR instr(t.dni, ?) > 0) ${order}`,
     `%${normalize(q)}%`,
+    dni || null,
   );
 }
 

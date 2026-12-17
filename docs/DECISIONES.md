@@ -178,6 +178,8 @@ nacionalidad: 5 a 15 letras o números); ahora hay una sola regla para todos. Co
 ## Pagos
 
 - Saldo = precio − suma de pagos, en pesos.
+- Los precios y pagos son pesos enteros positivos. Al pegar `45.000,00` se toma `45.000`.
+  Los importes negativos, con centavos distintos de cero o formato inválido deben corregirse.
 - Cada pago: monto, fecha y medio (efectivo, transferencia, Mercado Pago).
 - Al emitir: un pago opcional ("Pagado ahora", con atajo "Pagó el total").
 - Al editar: lista de pagos para agregar, corregir y borrar (con confirmación). Los cambios se
@@ -188,12 +190,15 @@ nacionalidad: 5 a 15 letras o números); ahora hay una sola regla para todos. Co
 
 - La ficha se crea sola al emitir un boleto y se identifica por DNI (uno por DNI).
 - Cada boleto nuevo con ese DNI actualiza la ficha con los últimos datos escritos.
+- Al editar un boleto, solo se actualizan en la ficha los datos del pasajero que se corrigieron
+  expresamente, siempre que el DNI de la ficha siga coincidiendo. Cobrar o cambiar el asiento
+  conserva los datos actuales de la ficha. Cambiar el DNI del boleto lo vincula al nuevo DNI.
 - La ficha es editable (incluye notas privadas que no salen en el boleto) y lista sus boletos.
 
 ## Búsqueda
 
-- "Todos los boletos" (lupa del encabezado): apellido (parcial, sin tildes), DNI (desde 1
-  número, parcial) o fecha de salida (`25/10` cualquier año, `25/10/2026` exacta).
+- "Todos los boletos" (Ajustes): apellido parcial sin tildes, documento parcial con letras o
+  números, o fecha de salida (`25/10` cualquier año, `25/10/2026` exacta).
   Sin texto: últimos emitidos primero.
 - Lista del día: filtro local por nombre o apellido, DNI o número de boleto (`#12`, `0012`).
 
@@ -216,14 +221,21 @@ nacionalidad: 5 a 15 letras o números); ahora hay una sola regla para todos. Co
 - **Ajustes → Respaldo.** "Hacer respaldo ahora" guarda todo en un archivo JSON **sin
   contraseña** (`respaldo-mis-pasajeros-AAAA-MM-DD.json`) y abre el menú de compartir
   (WhatsApp, mail, Drive…). Incluye perfil (con logo), clientes, boletos (también los de la
-  papelera), pagos y el contador de numeración.
+  papelera), pagos y el contador de numeración. Todas las tablas se leen en la misma transacción.
+  Al regresar del menú, el vendedor confirma si guardó o envió el archivo. Solo al confirmarlo
+  se actualiza la fecha del último respaldo manual.
 - "Restaurar desde un archivo" abre el selector de archivos (acepta cualquier tipo: el contenido
   se valida). Antes de restaurar muestra: negocio, **fecha y hora** del respaldo, **pasajeros y
   viajes**, clientes y boletos en la papelera, que se **reemplaza todo**, y **cuántos boletos de
   este teléfono no están en el respaldo y se perderían** (comparados por número).
+  También se indican los boletos con cambios y los pagos actuales sin equivalente en el respaldo
+  por número de boleto, fecha, monto y medio. Se muestran hasta diez números afectados.
+  El monto indicado suma los pagos actuales afectados, no la diferencia entre ambos totales.
 - Restaurar es **todo o nada** (una transacción): si el archivo falla a mitad, el teléfono queda
   como estaba.
-- Después de restaurar, el próximo número de boleto es siempre mayor que todos los del respaldo.
+- Al restaurar se conserva el mayor de los contadores del teléfono y del archivo, como mínimo
+  uno más que el último número del respaldo. Esto puede dejar saltos si se cambia de negocio en
+  el mismo teléfono. Un teléfono nuevo no puede deducir números emitidos después de la copia.
 - Archivos rechazados con mensaje: no son de la app, están dañados o incompletos (sin perfil), o
   son de una versión más nueva de la app.
 - Compatibilidad: un respaldo de una versión **anterior** de la base se restaura (las columnas

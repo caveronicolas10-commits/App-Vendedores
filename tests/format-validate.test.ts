@@ -8,9 +8,21 @@ describe('formatos', () => {
   it('pesos', () => {
     assert.equal(f.formatMoney(1234567), '$ 1.234.567');
     assert.equal(f.formatMoney(0), '$ 0');
-    assert.equal(f.moneyInput('$12500a'), '12.500');
+    assert.equal(f.moneyInput('$12500'), '12.500');
+    assert.equal(f.parseMoney(f.moneyInput('$12500a')), null);
+    assert.equal(f.moneyInput('1.2345', '1.234'), '12.345');
+    assert.equal(f.moneyInput('12.34', '12.345'), '1.234');
+    assert.equal(f.moneyInput('1.23', '1.234'), '123');
     assert.equal(f.parseMoney('12.500'), 12500);
     assert.equal(f.parseMoney(''), null);
+  });
+
+  it('no convierte centavos ni signos en pesos', () => {
+    assert.equal(f.moneyInput('$ 45.000,00'), '45.000');
+    assert.equal(f.parseMoney('45000,00'), 45000);
+    for (const v of ['-100', '45.000,50', '1.25', '99,99', '9007199254740992']) {
+      assert.equal(f.parseMoney(f.moneyInput(v)), null, v);
+    }
   });
 
   it('fechas', () => {

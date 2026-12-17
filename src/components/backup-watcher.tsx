@@ -81,8 +81,7 @@ function BackupReminder({
           // Sin internet o sin permiso: se ofrece el archivo.
         }
       }
-      await exportBackupFile(db);
-      onClose();
+      if (await exportBackupFile(db)) onClose();
     } catch (e) {
       Alert.alert('No se pudo hacer el respaldo', String(e));
     } finally {

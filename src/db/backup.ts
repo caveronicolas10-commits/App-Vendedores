@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { toIsoDate, toTime } from '@/lib/format';
 import { tripKey } from '@/lib/trips';
+import { BackupError, validateRows } from './backup-validation';
 import { MIGRATIONS } from './schema';
 import { DATA_META_KEYS } from './settings';
 
@@ -42,17 +43,22 @@ export type BackupSummary = {
 
 /** Lee todas las tablas de la base. */
 export async function createBackup(db: SQLiteDatabase, now: Date = new Date()): Promise<Backup> {
-  const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  let version = 0;
   const tables = {} as Record<TableName, Row[]>;
-  for (const table of TABLES) {
-    tables[table] = await db.getAllAsync<Row>(`SELECT * FROM ${table} ORDER BY rowid`);
-  }
+  // La venta y su pago deben pertenecer al mismo instante, incluso al respaldar en segundo plano.
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+    version = row?.user_version ?? 0;
+    for (const table of TABLES) {
+      tables[table] = await txn.getAllAsync<Row>(`SELECT * FROM ${table} ORDER BY rowid`);
+    }
+  });
   // De `meta` solo viajan los datos del negocio, no la configuración de este teléfono.
   tables.meta = tables.meta.filter((m) => isDataMetaKey(m.key));
   return {
     app: BACKUP_APP,
     format: BACKUP_FORMAT,
-    schema_version: version?.user_version ?? 0,
+    schema_version: version,
     created_at: now.toISOString(),
     tables,
   };
@@ -70,7 +76,7 @@ export function backupFileName(createdAt: string, withTime = false): string {
   return `respaldo-mis-pasajeros-${toIsoDate(d)}${time}.json`;
 }
 
-export class BackupError extends Error {}
+export { BackupError };
 
 const NOT_A_BACKUP = 'El archivo no es un respaldo de Mis Pasajeros.';
 
@@ -85,6 +91,10 @@ export function parseBackup(text: string): Backup {
   } catch {
     throw new BackupError(NOT_A_BACKUP);
   }
+  return validateBackup(data);
+}
+
+function validateBackup(data: unknown): Backup {
   if (!data || typeof data !== 'object') throw new BackupError(NOT_A_BACKUP);
   const b = data as Partial<Backup>;
   if (b.app !== BACKUP_APP || typeof b.tables !== 'object' || b.tables === null) {
@@ -100,15 +110,16 @@ export function parseBackup(text: string): Backup {
       'Este respaldo es de una versión más nueva de la app. Actualizá Mis Pasajeros y probá de nuevo.',
     );
   }
+  if (b.format !== BACKUP_FORMAT || !Number.isInteger(b.schema_version) || b.schema_version < 1) {
+    throw new BackupError('El respaldo tiene una versión inválida.');
+  }
   for (const table of TABLES) {
     const rows = b.tables[table];
-    if (!Array.isArray(rows) || rows.some((r) => !r || typeof r !== 'object')) {
+    if (!Array.isArray(rows) || rows.some((r) => !r || typeof r !== 'object' || Array.isArray(r))) {
       throw new BackupError('El respaldo está incompleto o dañado.');
     }
   }
-  if (b.tables.profile.length !== 1) {
-    throw new BackupError('El respaldo está incompleto: no tiene el perfil del negocio.');
-  }
+  validateRows(b as Backup);
   if (typeof b.created_at !== 'string' || isNaN(new Date(b.created_at).getTime())) {
     throw new BackupError('El respaldo está incompleto o dañado.');
   }
@@ -137,14 +148,59 @@ export function summarizeBackup(b: Backup): BackupSummary {
   };
 }
 
-/**
- * Boletos de este teléfono (activos o en la papelera) que no están en el respaldo: se perderían
- * al restaurar. Se comparan por número, que es único y nunca se reutiliza.
- */
-export async function ticketsLostOnRestore(db: SQLiteDatabase, b: Backup): Promise<number> {
-  const inBackup = new Set(b.tables.tickets.map((t) => Number(t.number)));
-  const current = await db.getAllAsync<{ number: number }>('SELECT number FROM tickets');
-  return current.filter((t) => !inBackup.has(t.number)).length;
+/** Compara los datos visibles del boleto, sin depender de los ids internos de cada teléfono. */
+const ticketFields = [
+  'dni', 'first_name', 'last_name', 'phone', 'sex', 'departure_date', 'departure_time',
+  'origin', 'destination', 'company', 'seat', 'price', 'notes', 'voided_at',
+];
+
+function paymentKey(p: Row, number: number) {
+  return JSON.stringify([number, p.paid_on, p.method, p.amount]);
+}
+
+/** Cada pago actual se compara una sola vez, incluso si hay dos señas idénticas. */
+export async function restoreImpact(db: SQLiteDatabase, backup: Backup) {
+  const current = (await createBackup(db)).tables;
+  const saved = backup.tables;
+  const byNumber = new Map(saved.tickets.map((t) => [t.number, t]));
+  const oldNumbers = new Map(saved.tickets.map((t) => [t.id, Number(t.number)]));
+  const currentNumbers = new Map(current.tickets.map((t) => [t.id, Number(t.number)]));
+  const available = new Map<string, number>();
+  for (const p of saved.payments) {
+    const key = paymentKey(p, oldNumbers.get(p.ticket_id)!);
+    available.set(key, (available.get(key) ?? 0) + 1);
+  }
+
+  let missing = 0;
+  let modified = 0;
+  let payments = 0;
+  let amount = 0;
+  const affected = new Set<number>();
+  for (const t of current.tickets) {
+    const other = byNumber.get(t.number);
+    if (!other) missing++;
+    else if (ticketFields.some((k) => (t[k] ?? null) !== (other[k] ?? null))) modified++;
+    else continue;
+    affected.add(Number(t.number));
+  }
+  for (const p of current.payments) {
+    const number = currentNumbers.get(p.ticket_id)!;
+    const key = paymentKey(p, number);
+    const count = available.get(key) ?? 0;
+    if (count > 0) {
+      available.set(key, count - 1);
+    } else {
+      payments++;
+      amount += Number(p.amount);
+      affected.add(number);
+    }
+  }
+  return { missing, modified, payments, amount, numbers: [...affected].sort((a, b) => a - b) };
+}
+
+function safeCounter(value: unknown) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 && n < Number.MAX_SAFE_INTEGER ? n : 1;
 }
 
 /**
@@ -153,7 +209,12 @@ export async function ticketsLostOnRestore(db: SQLiteDatabase, b: Backup): Promi
  * quedan con su valor por defecto.
  */
 export async function restoreBackup(db: SQLiteDatabase, b: Backup): Promise<void> {
+  validateBackup(b);
   await db.withExclusiveTransactionAsync(async (txn) => {
+    // El archivo puede ser anterior a comprobantes que ya se enviaron desde este teléfono.
+    const local = await txn.getFirstAsync<{ value: string }>(
+      `SELECT value FROM meta WHERE key = 'next_ticket_number'`,
+    );
     const dataKeys = DATA_META_KEYS.map(() => '?').join(', ');
     for (const table of [...TABLES].reverse()) {
       // La configuración de este teléfono (Drive, recordatorio) se conserva.
@@ -171,7 +232,7 @@ export async function restoreBackup(db: SQLiteDatabase, b: Backup): Promise<void
         table === 'meta' ? b.tables.meta.filter((m) => isDataMetaKey(m.key)) : b.tables[table];
       for (const row of rows) {
         const cols = Object.keys(row).filter((c) => known.has(c));
-        if (cols.length === 0) continue;
+        if (!cols.length) throw new BackupError('El respaldo contiene una fila vacía.');
         await txn.runAsync(
           `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
           ...cols.map((c) => row[c] ?? null),
@@ -185,9 +246,7 @@ export async function restoreBackup(db: SQLiteDatabase, b: Backup): Promise<void
     const next = await txn.getFirstAsync<{ value: string }>(
       `SELECT value FROM meta WHERE key = 'next_ticket_number'`,
     );
-    // Un contador que no es número entero (archivo dañado o editado a mano) se ignora.
-    const stored = Number(next?.value);
-    const safe = Math.max(Number.isInteger(stored) ? stored : 1, (max?.n ?? 0) + 1);
+    const safe = Math.max(safeCounter(local?.value), safeCounter(next?.value), (max?.n ?? 0) + 1);
     await txn.runAsync(
       `INSERT INTO meta (key, value) VALUES ('next_ticket_number', ?)
        ON CONFLICT (key) DO UPDATE SET value = excluded.value`,

@@ -10,7 +10,7 @@ import {
 
 import type { PaymentDraft } from '@/db/tickets';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from '@/db/types';
-import { formatDate, formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
+import { formatDate, formatMoney, MONEY_ERROR, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { colors, fontSizes, radii } from '@/lib/theme';
 import { BottomSheet } from './bottom-sheet';
@@ -137,7 +137,7 @@ function PaymentModal(props: {
 
   const save = () => {
     const n = parseMoney(amount);
-    if (!n) return setError('Ingresá el monto');
+    if (!n) return setError(amount && n === null ? MONEY_ERROR : 'Ingresá el monto');
     if (n > props.max)
       return setError(`No puede superar el saldo pendiente (${formatMoney(props.max)})`);
     props.onSave({ id: props.initial?.id, amount: n, method, paid_on: date });
@@ -151,8 +151,9 @@ function PaymentModal(props: {
         required
         value={amount}
         onChangeText={(t) => {
-          setAmount(moneyInput(t));
-          setError(null);
+          const next = moneyInput(t, amount);
+          setAmount(next);
+          setError(next && parseMoney(next) === null ? MONEY_ERROR : null);
         }}
         error={error}
         keyboardType="number-pad"

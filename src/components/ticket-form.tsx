@@ -1,11 +1,11 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { findDniMatch, type PaymentDraft } from '@/db/tickets';
 import { SEX_OPTIONS, type PaymentMethod, type TicketInput } from '@/db/types';
 import { classifyDni, type DniNotice } from '@/lib/dni-check';
-import { formatMoney, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
+import { formatMoney, MONEY_ERROR, moneyInput, parseMoney, toIsoDate } from '@/lib/format';
 import { useProfile } from '@/lib/profile-context';
 import { colors, fontSizes } from '@/lib/theme';
 import { cleanDni, dniError, lettersError, phoneError, seatError } from '@/lib/validate';
@@ -29,6 +29,7 @@ const LIVE_CHECKS: Partial<Record<keyof FormState, (text: string) => string | nu
   origin: lettersError,
   destination: lettersError,
   seat: seatError,
+  price: (v) => (v && parseMoney(v) === null ? MONEY_ERROR : null),
 };
 
 const EMPTY: FormState = {
@@ -93,6 +94,7 @@ export function TicketForm({
   const [errors, setErrors] = useState<Errors>({});
   const [dniNotice, setDniNotice] = useState<DniNotice | null>(null);
   const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -123,6 +125,7 @@ export function TicketForm({
   const text = (v: string, msg: string) => required(v, msg) ?? lettersError(v);
 
   const submit = async () => {
+    if (submitting.current) return;
     const price = parseMoney(form.price);
     const paying = parseMoney(payAmount) ?? 0;
     const paidTotal = isNew ? paying : payments.reduce((s, p) => s + p.amount, 0);
@@ -139,11 +142,13 @@ export function TicketForm({
       destination: text(form.destination, 'Ingresá el destino'),
       seat: seatError(form.seat),
       price: !price
-        ? 'Ingresá el precio'
+        ? form.price && price === null ? MONEY_ERROR : 'Ingresá el precio'
         : !isNew && price < paidTotal
           ? `No puede ser menor a lo pagado (${formatMoney(paidTotal)}). Corregí los pagos.`
           : null,
-      payment: price && isNew && paying > price ? 'El pago no puede superar el precio' : null,
+      payment: payAmount && parseMoney(payAmount) === null
+        ? MONEY_ERROR
+        : price && isNew && paying > price ? 'El pago no puede superar el precio' : null,
     };
     setErrors(next);
     if (Object.values(next).some(Boolean)) {
@@ -151,19 +156,23 @@ export function TicketForm({
       return;
     }
 
-    // El cliente que vuelve solo se informa; DNI con otro nombre o mismo día piden confirmar.
-    const notice = await checkDni();
-    if (notice?.tone === 'warn') {
-      const go = await confirm(
-        'Revisá el DNI',
-        `${notice.message}\n\nSi seguís, la ficha del cliente se actualiza con los datos de este boleto.`,
-        isNew ? 'Emitir igual' : 'Guardar igual',
-      );
-      if (!go) return;
-    }
-
+    // Bloquear antes de la primera consulta, incluso si todavía no se dibujó el botón deshabilitado.
+    submitting.current = true;
     setSaving(true);
     try {
+      const notice = await checkDni();
+      if (notice?.tone === 'warn') {
+        const go = await confirm(
+          'Revisá el DNI',
+          `${notice.message}\n\nSi seguís, la ficha del cliente se actualiza con los datos de este boleto.`,
+          isNew ? 'Emitir igual' : 'Guardar igual',
+        );
+        if (!go) {
+          submitting.current = false;
+          setSaving(false);
+          return;
+        }
+      }
       await onSubmit(
         {
           ...form,
@@ -179,6 +188,7 @@ export function TicketForm({
           : payments,
       );
     } catch (e) {
+      submitting.current = false;
       Alert.alert('No se pudo guardar', String(e));
       setSaving(false);
     }
@@ -347,7 +357,7 @@ export function TicketForm({
                   label="Precio ($)"
                   required
                   value={form.price}
-                  onChangeText={(t) => set('price', moneyInput(t))}
+                  onChangeText={(t) => set('price', moneyInput(t, form.price))}
                   error={errors.price}
                   keyboardType="number-pad"
                   placeholder="0"
@@ -358,8 +368,12 @@ export function TicketForm({
                   label="Pagó ahora ($)"
                   value={payAmount}
                   onChangeText={(t) => {
-                    setPayAmount(moneyInput(t));
-                    setErrors((e) => ({ ...e, payment: null }));
+                    const next = moneyInput(t, payAmount);
+                    setPayAmount(next);
+                    setErrors((e) => ({
+                      ...e,
+                      payment: next && parseMoney(next) === null ? MONEY_ERROR : null,
+                    }));
                   }}
                   error={errors.payment}
                   keyboardType="number-pad"
@@ -368,9 +382,12 @@ export function TicketForm({
               </FieldCell>
             </FieldRow>
             <Text style={styles.hint}>Seña o pago total. Dejalo vacío si todavía no pagó.</Text>
-            {form.price ? (
+            {priceNow > 0 ? (
               <Pressable
-                onPress={() => setPayAmount(form.price)}
+                onPress={() => {
+                  setPayAmount(form.price);
+                  setErrors((e) => ({ ...e, payment: null }));
+                }}
                 hitSlop={8}
                 accessibilityRole="button"
                 style={styles.payAll}>
@@ -394,7 +411,7 @@ export function TicketForm({
               label="Precio total ($)"
               required
               value={form.price}
-              onChangeText={(t) => set('price', moneyInput(t))}
+              onChangeText={(t) => set('price', moneyInput(t, form.price))}
               error={errors.price}
               keyboardType="number-pad"
               placeholder="0"

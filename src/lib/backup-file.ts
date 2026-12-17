@@ -1,6 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { Alert } from 'react-native';
 
 import { backupFileName, createBackup, parseBackup, type Backup } from '@/db/backup';
 import { markManualBackup } from './drive-backup';
@@ -9,7 +10,7 @@ import { markManualBackup } from './drive-backup';
  * Guarda el respaldo en un archivo y abre el menú de compartir: el vendedor elige dónde
  * guardarlo (WhatsApp, mail, Drive, Archivos…).
  */
-export async function exportBackupFile(db: SQLiteDatabase): Promise<void> {
+export async function exportBackupFile(db: SQLiteDatabase): Promise<boolean> {
   const backup = await createBackup(db);
   const file = new File(Paths.cache, backupFileName(backup.created_at));
   if (file.exists) file.delete();
@@ -21,8 +22,20 @@ export async function exportBackupFile(db: SQLiteDatabase): Promise<void> {
     mimeType: 'application/json',
     dialogTitle: 'Guardar o enviar respaldo',
   });
-  // Cuenta para el recordatorio de 7 días.
-  await markManualBackup(db);
+  // El selector de Android también vuelve sin error cuando se cancela.
+  const saved = await new Promise<boolean>((resolve) => {
+    Alert.alert(
+      '¿Guardaste o enviaste el respaldo?',
+      'Solo si lo confirmás vamos a actualizar la fecha del último respaldo.',
+      [
+        { text: 'No', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Sí, lo guardé', onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
+  if (saved) await markManualBackup(db);
+  return saved;
 }
 
 /**

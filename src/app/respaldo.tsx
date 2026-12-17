@@ -19,7 +19,7 @@ import {
   BackupError,
   restoreBackup,
   summarizeBackup,
-  ticketsLostOnRestore,
+  restoreImpact,
   type Backup,
 } from '@/db/backup';
 import { exportBackupFile, pickBackupFile } from '@/lib/backup-file';
@@ -34,7 +34,7 @@ import {
   setDriveFrequency,
   type DriveState,
 } from '@/lib/drive-backup';
-import { formatDateOf, plural, toTime } from '@/lib/format';
+import { formatDateOf, formatMoney, plural, toTime } from '@/lib/format';
 import { connectGoogleDrive, disconnectGoogleDrive, driveClient, googleStatus } from '@/lib/google';
 import { rescheduleAvisos } from '@/lib/notifications';
 import { useProfile } from '@/lib/profile-context';
@@ -73,17 +73,22 @@ export default function Respaldo() {
     setBusy('import');
     try {
       await restoreBackup(db, backup);
-      await reload();
-      // Los avisos ya programados eran de los datos anteriores.
-      await rescheduleAvisos(db).catch(() => {});
-      Alert.alert('Datos restaurados', 'Ya tenés en este teléfono los datos del respaldo.', [
-        { text: 'OK', onPress: () => router.dismissAll() },
-      ]);
     } catch (e) {
+      setBusy(null);
       Alert.alert(
         'No se pudo restaurar',
         `No se cambió nada en este teléfono.\n\n${e instanceof Error ? e.message : String(e)}`,
       );
+      return;
+    }
+    try {
+      await reload();
+      await rescheduleAvisos(db).catch(() => {});
+      Alert.alert('Datos restaurados', 'Ya tenés en este teléfono los datos del respaldo.', [
+        { text: 'OK', onPress: () => router.dismissAll() },
+      ]);
+    } catch {
+      Alert.alert('Datos restaurados', 'Volvé a abrir la app para actualizar el perfil.');
     } finally {
       setBusy(null);
     }
@@ -91,7 +96,7 @@ export default function Respaldo() {
 
   const confirmRestore = async (backup: Backup) => {
     const s = summarizeBackup(backup);
-    const lost = await ticketsLostOnRestore(db, backup);
+    const { missing, modified, payments, amount, numbers } = await restoreImpact(db, backup);
     const created = new Date(s.createdAt);
     const lines = [
       `Respaldo de ${s.businessName}`,
@@ -102,8 +107,13 @@ export default function Respaldo() {
       s.trash > 0 ? `• ${plural(s.trash, 'boleto', 'boletos')} en la papelera` : null,
       '',
       'Va a reemplazar TODOS los datos de este teléfono: perfil, boletos, pagos y clientes.',
-      lost > 0
-        ? `\n⚠️ Se van a perder ${plural(lost, 'boleto', 'boletos')} de este teléfono que no ${lost === 1 ? 'está' : 'están'} en el respaldo.`
+      missing ? `⚠️ Se perderán ${plural(missing, 'boleto', 'boletos')} de este teléfono.` : null,
+      modified ? `• Boletos con datos diferentes: ${modified}.` : null,
+      payments
+        ? `⚠️ Cobros actuales que se perderán o cambiarán: ${payments} por ${formatMoney(amount)}.`
+        : null,
+      numbers.length
+        ? `Números afectados: ${numbers.slice(0, 10).join(', ')}${numbers.length > 10 ? '…' : ''}.`
         : null,
     ].filter((l) => l !== null);
 

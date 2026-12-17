@@ -22,8 +22,10 @@ export async function searchClients(db: SQLiteDatabase, query: string): Promise<
     );
   }
   return db.getAllAsync<Client>(
-    `SELECT ${CLIENT_COLUMNS} FROM clients c WHERE c.last_name_norm LIKE ? ${order}`,
+    `SELECT ${CLIENT_COLUMNS} FROM clients c
+      WHERE c.last_name_norm LIKE ? OR instr(c.dni, ?) > 0 ${order}`,
     `%${normalize(q)}%`,
+    dni || null,
   );
 }
 

@@ -1,4 +1,4 @@
-// Base SQLite en memoria (la de Node) con la misma API que usa la app de expo-sqlite.
+// Base SQLite de Node (en memoria por defecto) con la API que usa la app de expo-sqlite.
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
@@ -7,8 +7,10 @@ import { migrateDb } from '@/db/schema';
 type Params = SQLInputValue[] | [Record<string, SQLInputValue>];
 
 /** migrate: false deja la base vacía, para simular versiones viejas de la app. */
-export async function createTestDb({ migrate = true } = {}): Promise<SQLiteDatabase> {
-  const raw = new DatabaseSync(':memory:');
+export async function createTestDb({
+  migrate = true,
+  raw = new DatabaseSync(':memory:'),
+} = {}): Promise<SQLiteDatabase> {
   const db = {
     execAsync: async (sql: string) => raw.exec(sql),
     runAsync: async (sql: string, ...p: Params) => {

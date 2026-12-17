@@ -1,5 +1,6 @@
 import type { Ticket } from '@/db/types';
 import { normalize } from './format';
+import { cleanDni } from './validate';
 
 export type PayStatus = 'paid' | 'partial' | 'unpaid';
 
@@ -67,9 +68,8 @@ export function dayListText(tickets: Pick<Ticket, 'last_name' | 'first_name' | '
 export function matchesQuery(t: Ticket, query: string): boolean {
   const q = normalize(query).replace(/^#/, '');
   if (!q) return true;
-  const digits = q.replace(/[.\s-]/g, '');
-  if (/^\d+$/.test(digits)) {
-    return t.dni.includes(digits) || String(t.number) === String(Number(digits));
-  }
+  const document = cleanDni(q);
+  if (document && t.dni.includes(document)) return true;
+  if (/^\d+$/.test(document)) return String(t.number) === String(Number(document));
   return normalize(`${t.first_name} ${t.last_name}`).includes(q);
 }

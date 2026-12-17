@@ -28,17 +28,32 @@ export function formatMoney(amount: number): string {
   return `${sign}$ ${thousands(digits)}`;
 }
 
-/** Texto del usuario ("12.500", "$12500") -> 12500. Vacío o inválido -> null. */
+/** Pesos enteros en formato argentino. Nunca concatenar centavos con los pesos. */
 export function parseMoney(text: string): number | null {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return null;
-  return parseInt(digits, 10);
+  const match = text.trim().match(/^\$?\s*(\d+|\d{1,3}(?:\.\d{3})+)(?:,00?)?$/);
+  if (!match) return null;
+  const value = Number(match[1].replace(/\./g, ''));
+  return Number.isSafeInteger(value) ? value : null;
 }
 
-/** Para mostrar un monto dentro de un campo de texto mientras se escribe. */
-export function moneyInput(text: string): string {
-  const n = parseMoney(text);
-  return n === null ? '' : thousands(n.toString());
+export const MONEY_ERROR = 'Usá pesos enteros, por ejemplo 45.000, sin centavos ni signos.';
+
+/** Al teclear, los puntos insertados por la app se desplazan. Al pegar, validar el texto completo. */
+export function moneyInput(text: string, previous = ''): string {
+  if (!text.trim()) return '';
+  let value = parseMoney(text);
+  if (value === null && previous.includes('.') && parseMoney(previous) !== null) {
+    const [short, long] = text.length < previous.length ? [text, previous] : [previous, text];
+    if (long.length === short.length + 1) {
+      let i = 0;
+      while (i < short.length && short[i] === long[i]) i++;
+      if (/\d/.test(long[i]) && short.slice(i) === long.slice(i + 1)) {
+        value = parseMoney(text.replace(/\./g, ''));
+      }
+    }
+  }
+  // Mantener los valores inválidos visibles para que el vendedor pueda corregirlos.
+  return value === null ? text : thousands(String(value));
 }
 
 const pad = (n: number, len = 2) => n.toString().padStart(len, '0');

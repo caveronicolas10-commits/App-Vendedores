@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmdirSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, it } from 'node:test';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
@@ -8,8 +12,8 @@ import {
   createBackup,
   parseBackup,
   restoreBackup,
+  restoreImpact,
   summarizeBackup,
-  ticketsLostOnRestore,
   type Backup,
 } from '@/db/backup';
 import { getProfile, saveProfile } from '@/db/profile';
@@ -92,6 +96,47 @@ describe('crear respaldo', () => {
     assert.ok(b.tables.meta.some((m) => m.key === 'next_ticket_number' && m.value === '5'));
   });
 
+  it('lee todas las tablas desde la misma transacción aislada', async () => {
+    const isolated = Object.create(source) as SQLiteDatabase;
+    isolated.getAllAsync = async () => {
+      throw new Error('Lectura fuera de la transacción');
+    };
+    assert.deepEqual(await snapshot(isolated), await snapshot(source));
+  });
+
+  it('una venta concurrente queda completa en la siguiente copia y no rompe la anterior', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mis-pasajeros-'));
+    const path = join(dir, 'test.db');
+    const reader = new DatabaseSync(path);
+    const writer = new DatabaseSync(path);
+    try {
+      const reading = await createTestDb({ raw: reader });
+      const selling = await createTestDb({ raw: writer });
+      await saveProfile(reading, PROFILE);
+      const read = reading.getAllAsync.bind(reading);
+      reading.getAllAsync = async <T>(sql: string) => {
+        const rows = await read<T>(sql);
+        if (sql.startsWith('SELECT * FROM tickets ')) {
+          await tickets.createTicket(selling, BASE, pay(12000));
+        }
+        return rows;
+      };
+      const during = await createBackup(reading);
+      const after = await createBackup(selling);
+      assert.equal(during.tables.tickets.length, 0);
+      assert.equal(during.tables.payments.length, 0);
+      assert.equal(after.tables.tickets.length, 1);
+      assert.equal(after.tables.payments[0].amount, 12000);
+      await restoreBackup(await createTestDb(), during);
+      await restoreBackup(await createTestDb(), after);
+    } finally {
+      writer.close();
+      reader.close();
+      unlinkSync(path);
+      rmdirSync(dir);
+    }
+  });
+
   it('resumen: pasajeros, viajes, clientes y papelera', async () => {
     const s = summarizeBackup(await createBackup(source));
     assert.deepEqual(
@@ -131,7 +176,40 @@ describe('restaurar respaldo', () => {
     }
     await restoreBackup(target, await createBackup(source));
     assert.equal((await getProfile(target))?.business_name, 'Camila Viajes');
-    assert.deepEqual(await snapshot(target), await snapshot(source));
+    const expected = await snapshot(source);
+    // Los seis boletos ya entregados en este teléfono reservan sus números.
+    expected.meta[0].value = '7';
+    assert.deepEqual(await snapshot(target), expected);
+  });
+
+  it('una copia anterior no permite volver a emitir un número ya entregado', async () => {
+    const old = await createBackup(source);
+    await tickets.createTicket(source, BASE, []);
+    await restoreBackup(source, old);
+    const id = await tickets.createTicket(source, BASE, []);
+    assert.equal((await tickets.getTicket(source, id))?.number, 6);
+  });
+
+  it('rechaza filas incompletas, referencias rotas e importes inválidos sin tocar la base', async () => {
+    const before = await snapshot(source);
+    const corruptions: ((tables: Backup['tables']) => void)[] = [
+      (t) => { t.profile = [{}]; },
+      (t) => { t.profile[0].business_name = ' '; },
+      (t) => { t.clients[0] = {}; },
+      (t) => { t.tickets[0].price = 0; },
+      (t) => { t.tickets[0].client_id = 999; },
+      (t) => { t.tickets[0].departure_date = '2026-02-30'; },
+      (t) => { t.payments[0].amount = 1.5; },
+      (t) => { t.payments[0].amount = 50000; },
+      (t) => { t.payments[0].ticket_id = 999; },
+    ];
+    for (const corrupt of corruptions) {
+      const b = await createBackup(source);
+      corrupt(b.tables);
+      assert.throws(() => parseBackup(JSON.stringify(b)), BackupError);
+      await assert.rejects(restoreBackup(source, b), BackupError);
+      assert.deepEqual(await snapshot(source), before);
+    }
   });
 
   it('después de restaurar, la numeración sigue sin repetir', async () => {
@@ -216,17 +294,48 @@ describe('restaurar respaldo', () => {
 });
 
 describe('aviso de datos que se pierden', () => {
+  it('advierte sobre pagos nuevos y corregidos aunque el número siga en la copia', async () => {
+    const b = await createBackup(source);
+    const [first] = await tickets.listPayments(source, 1);
+    await tickets.updateTicket(source, 1, BASE, [
+      { ...first, method: 'transferencia' },
+      ...pay(5000),
+    ]);
+    const impact = await restoreImpact(source, b);
+    assert.equal(impact.missing, 0);
+    assert.equal(impact.payments, 2);
+    assert.equal(impact.amount, 20000);
+    assert.deepEqual(impact.numbers, [1]);
+  });
+
+  it('detecta cambios de pasajero con el mismo número y sin pagos', async () => {
+    const b = await createBackup(source);
+    b.tables.tickets[2].last_name = 'Otro';
+    const impact = await restoreImpact(source, b);
+    assert.equal(impact.modified, 1);
+    assert.equal(impact.payments, 0);
+    assert.deepEqual(impact.numbers, [3]);
+  });
+
+  it('si dos señas son idénticas y la copia solo tiene una, avisa por la otra', async () => {
+    const b = await createBackup(source);
+    await tickets.updateTicket(source, 1, BASE, [...pay(15000), ...pay(15000)]);
+    const impact = await restoreImpact(source, b);
+    assert.equal(impact.payments, 1);
+    assert.equal(impact.amount, 15000);
+  });
+
   it('cuenta los boletos del teléfono que no están en el respaldo', async () => {
     const b = await createBackup(source);
     await tickets.createTicket(source, { ...BASE, last_name: 'Nuevo' }, []);
     await tickets.createTicket(source, { ...BASE, last_name: 'Otro' }, []);
-    assert.equal(await ticketsLostOnRestore(source, b), 2);
+    assert.equal((await restoreImpact(source, b)).missing, 2);
   });
 
   it('teléfono vacío o igual al respaldo: no se pierde nada', async () => {
     const b = await createBackup(source);
-    assert.equal(await ticketsLostOnRestore(source, b), 0);
-    assert.equal(await ticketsLostOnRestore(await createTestDb(), b), 0);
+    assert.equal((await restoreImpact(source, b)).missing, 0);
+    assert.equal((await restoreImpact(await createTestDb(), b)).missing, 0);
   });
 });
 

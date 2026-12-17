@@ -7,6 +7,7 @@ import { getProfile, saveProfile } from '@/db/profile';
 import { MIGRATIONS, migrateDb } from '@/db/schema';
 import * as tickets from '@/db/tickets';
 import type { PaymentMethod, TicketInput } from '@/db/types';
+import { matchesQuery } from '@/lib/trips';
 import { createTestDb } from './sqlite';
 
 const BASE: TicketInput = {
@@ -146,6 +147,27 @@ describe('boletos', () => {
 });
 
 describe('pagos', () => {
+  it('cobrar o cambiar un asiento conserva la ficha corregida y su vínculo', async () => {
+    const id = await tickets.createTicket(db, BASE, []);
+    const [client] = await clients.searchClients(db, '');
+    await clients.updateClient(db, client.id, { ...client, dni: 'AR98765', phone: '1199998888' });
+    await tickets.updateTicket(db, id, { ...BASE, seat: '8' }, pay(15000));
+    const after = await clients.searchClients(db, '');
+    assert.equal(after.length, 1);
+    assert.equal(after[0].phone, '1199998888');
+    assert.equal((await tickets.getTicket(db, id))?.client_id, client.id);
+    assert.equal((await tickets.getTicket(db, id))?.paid, 15000);
+  });
+
+  it('impide montos no enteros y sobrepagos incluso fuera del formulario', async () => {
+    await assert.rejects(tickets.createTicket(db, BASE, pay(45001)));
+    await assert.rejects(tickets.createTicket(db, { ...BASE, price: 2.5 }, []));
+    const id = await tickets.createTicket(db, BASE, pay(5000));
+    await assert.rejects(tickets.updateTicket(db, id, BASE, [...pay(30000), ...pay(20000)]));
+    assert.equal((await tickets.getTicket(db, id))?.paid, 5000);
+    assert.equal((await tickets.getTicket(db, id))?.number, 1);
+  });
+
   it('corregir, agregar y borrar pagos', async () => {
     const id = await tickets.createTicket(db, BASE, pay(10000));
     const [first] = await tickets.listPayments(db, id);
@@ -194,6 +216,20 @@ describe('clientes', () => {
     assert.equal((await clients.searchClients(db, 'soto')).length, 1);
   });
 
+  it('editar solo el apellido del pasajero conserva el teléfono actualizado de la ficha', async () => {
+    const id = await tickets.createTicket(db, BASE, []);
+    const [client] = await clients.searchClients(db, '');
+    await clients.updateClient(db, client.id, { ...client, phone: '1199998888' });
+    await tickets.updateTicket(db, id, { ...BASE, last_name: 'Sánchez' }, []);
+    const [corrected] = await clients.searchClients(db, 'sanchez');
+    assert.equal(corrected.phone, '1199998888');
+    assert.equal(corrected.id, client.id);
+    await tickets.updateTicket(db, id, { ...BASE, dni: 'AR23456' }, []);
+    const [other] = await clients.searchClients(db, 'AR23456');
+    assert.notEqual(other.id, client.id);
+    assert.equal((await tickets.getTicket(db, id))?.client_id, other.id);
+  });
+
   it('detecta DNI de otro cliente', async () => {
     const id = await tickets.createTicket(db, BASE, []);
     await tickets.createTicket(db, { ...BASE, dni: '28999111' }, []);
@@ -233,6 +269,15 @@ describe('agenda', () => {
 });
 
 describe('búsqueda', () => {
+  it('encuentra documentos alfanuméricos en boletos, clientes y lista del día', async () => {
+    const id = await tickets.createTicket(db, { ...BASE, dni: 'AR12345' }, []);
+    for (const q of ['ar-12345', 'AR12', '12345']) {
+      assert.ok((await tickets.searchTickets(db, q)).some((t) => t.id === id));
+      assert.ok((await clients.searchClients(db, q)).some((c) => c.dni === 'AR12345'));
+      assert.ok(matchesQuery((await tickets.getTicket(db, id))!, q));
+    }
+  });
+
   beforeEach(async () => {
     await tickets.createTicket(db, BASE, []);
     await tickets.createTicket(db, { ...BASE, seat: '12' }, []);
